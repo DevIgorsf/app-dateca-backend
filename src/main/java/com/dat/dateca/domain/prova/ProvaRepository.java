@@ -7,6 +7,9 @@ import java.util.UUID;
 
 public interface ProvaRepository extends JpaRepository<Prova, UUID> {
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    java.util.Optional<Prova> findLockedById(UUID id);
+
     List<Prova> findByCriadorIdOrderByCriadaEmDesc(UUID criadorId);
 
     List<Prova> findByPublicadaTrueOrderByCriadaEmDesc();

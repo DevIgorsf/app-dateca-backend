@@ -1,12 +1,11 @@
 package com.dat.dateca.domain.student;
 
-import com.dat.dateca.domain.email.EmailService;
 import com.dat.dateca.domain.user.RoleEnum;
 import com.dat.dateca.domain.user.User;
 import com.dat.dateca.domain.user.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -23,21 +22,18 @@ public class StudentService {
     private UserRepository userRepository;
 
     @Autowired
-    private EmailService emailService;
+    private PasswordEncoder encoder;
 
-    public StudentDTO cadastroAluno(StudentCadastro studentCadastro) {
+    public StudentDTO cadastroAluno(StudentRegistration cadastro) {
+        var studentCadastro = cadastro.perfil();
         var student = new Student(studentCadastro);
         studentRepository.save(student);
 
         User usuario = new User();
-        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
         usuario.setLogin(studentCadastro.registrationNumber().toString());
-        usuario.setPassword(encoder.encode("123456"));
+        usuario.setPassword(encoder.encode(cadastro.password()));
         usuario.setRoles(RoleEnum.STUDENT);
         userRepository.save(usuario);
-
-        emailService.sendSimpleMessage(
-                studentCadastro.email(), "Novo cadastro dateca", "Sua senha é 123456");
 
         return new StudentDTO(student);
     }

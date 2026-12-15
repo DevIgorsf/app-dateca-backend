@@ -44,33 +44,44 @@ public class ImportacaoController {
 
     @GetMapping("/{jobId}")
     public ResponseEntity<ImportJobStatusView> status(@PathVariable UUID jobId) {
+        importJobApplicationService.verificarAutor(jobId, currentUserId());
         return ResponseEntity.ok(importJobApplicationService.getStatus(jobId));
     }
 
     @GetMapping("/{jobId}/rascunho")
     public ResponseEntity<ExamDraftReviewView> draft(@PathVariable UUID jobId) {
+        importJobApplicationService.verificarAutor(jobId, currentUserId());
         return ResponseEntity.ok(importJobApplicationService.getDraft(jobId));
     }
 
     @PutMapping("/{jobId}/rascunho")
     public ResponseEntity<ExamDraftReviewView> updateDraft(@PathVariable UUID jobId,
                                                              @RequestBody @Valid UpdateExamDraftCommand command) {
+        importJobApplicationService.verificarAutor(jobId, currentUserId());
         return ResponseEntity.ok(importJobApplicationService.updateDraft(jobId, command));
     }
 
     @PostMapping("/{jobId}/publicar")
-    public ResponseEntity<PublishResult> publish(@PathVariable UUID jobId) {
-        return ResponseEntity.ok(importJobApplicationService.publish(jobId, currentUserId()));
+    public ResponseEntity<PublishResult> publish(@PathVariable UUID jobId,
+            @RequestBody(required = false) Publicacao opcoes) {
+        importJobApplicationService.verificarAutor(jobId, currentUserId());
+        return ResponseEntity.ok(importJobApplicationService.publish(jobId, currentUserId(),
+                opcoes != null && opcoes.paraAlunos()));
+    }
+
+    public record Publicacao(boolean paraAlunos) {
     }
 
     @DeleteMapping("/{jobId}")
     public ResponseEntity<Void> cancel(@PathVariable UUID jobId) {
+        importJobApplicationService.verificarAutor(jobId, currentUserId());
         importJobApplicationService.cancel(jobId);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{jobId}/rascunho/imagens/{imageId}")
     public ResponseEntity<byte[]> image(@PathVariable UUID jobId, @PathVariable UUID imageId) {
+        importJobApplicationService.verificarAutor(jobId, currentUserId());
         ImageContent image = importJobApplicationService.getDraftImage(jobId, imageId);
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(image.contentType()))

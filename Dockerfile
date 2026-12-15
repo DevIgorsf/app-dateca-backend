@@ -1,13 +1,13 @@
-FROM maven:3.8.1-openjdk-17 AS build
+FROM eclipse-temurin:25-jdk AS build
+WORKDIR /build
+COPY .mvn .mvn
+COPY mvnw pom.xml ./
+COPY src src
+RUN sh mvnw -B -DskipTests package
 
-COPY src /home/app/src
-COPY pom.xml /home/app
-RUN mvn -f /home/app/pom.xml clean package
-
-FROM openjdk:17-jdk-alpine
+FROM eclipse-temurin:25-jre
 WORKDIR /app
-COPY --from=build /home/app/target/dateca-0.0.2.jar /app/dateca.jar
+COPY --from=build /build/target/dateca-*.jar /app/dateca.jar
+ENV SPRING_PROFILES_ACTIVE=prod
 EXPOSE 8080
-CMD ["java", "-jar", "/app/dateca.jar"]
-
-
+ENTRYPOINT ["java", "-jar", "/app/dateca.jar"]

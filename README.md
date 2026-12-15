@@ -1,2 +1,48 @@
-# app-dateca-backend
-Aplicativo de exercícos acadêmicos feito para estudar e revisar as matérias do curso de Engenharia de Controle e Automação.
+# DATECA · API
+
+API de exercícios, provas, importação de PDFs e ranking. Usa Java 25, Spring Boot 4.1 e MySQL 8.4.
+
+## Ambiente novo com Docker Compose
+
+No diretório do backend, crie um arquivo .env a partir de .env.example. Preencha DATABASE_PASSWORD e JWT_SECRET com valores independentes. Em Bash, para criar o arquivo apenas se ainda não existir, execute
+
+~~~bash
+if [ ! -e .env ]; then
+  (umask 077
+   printf 'DATABASE_PASSWORD=%s\nJWT_SECRET=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" > .env)
+fi
+docker compose up --build -d
+docker compose logs -f api
+~~~
+
+A API fica em http://localhost:8080 e a saúde em http://localhost:8080/actuator/health. O Compose usa o perfil dev. O MySQL fica na rede interna. Os volumes mysql e arquivos persistem entre reinícios. Use docker compose down para parar sem apagar os volumes. A primeira execução não cadastra usuários. Cadastre um aluno pelo cliente. O POST /aluno/cadastrar exige o campo password com pelo menos 12 caracteres e até 72 bytes. O cadastro não usa SMTP. As senhas das contas antigas permanecem inalteradas.
+
+Para e-mail, defina SPRING_MAIL_USERNAME e SPRING_MAIL_PASSWORD. Em desenvolvimento, ative DATECA_MAIL_HEALTH_ENABLED=true para incluir o SMTP no indicador de saúde. Para importar PDFs no perfil dev, disponibilize o Ollama com o modelo minicpm-v na porta 11434 do host. O perfil dev,local tem comportamento diferente e pode enviar páginas escaneadas à Anthropic. Confira application-local.properties antes de usá-lo.
+
+## Execução sem Docker
+
+Use um MySQL dedicado e exporte DATABASE_USER, DATABASE_PASSWORD e JWT_SECRET. Os padrões de desenvolvimento são localhost, porta 3306 e banco dateca. Para mudar, defina DATABASE_HOST, DATABASE_PORT e DATABASE_NAME. O Maven não lê .env automaticamente.
+
+~~~bash
+sh mvnw spring-boot:run
+~~~
+
+Para testes, use um banco descartável **separado**. O teste de contexto inicializa o esquema. Com as variáveis apontando para esse banco, execute
+
+~~~bash
+DATECA_FLYWAY_ENABLED=true sh mvnw -B verify
+~~~
+
+O teste manual de comparação de IA exige RUN_VISION_COMPARISON=true e credenciais externas. A suíte normal não precisa delas.
+
+## Bancos existentes e produção
+
+O Compose habilita o Flyway para bancos novos. As migrações V1 a V3 cobrem amizades, importações e exames. As demais tabelas ainda dependem de Hibernate update. Fora do Compose, habilite DATECA_FLYWAY_ENABLED=true apenas após conferir o histórico e as tabelas existentes. Antes de migrar dados antigos, faça backup e ensaie em uma cópia. Não aplique V1 a V3 sobre tabelas já existentes. DATECA_DDL_AUTO controla o modo do Hibernate.
+
+A imagem usa o perfil prod. Defina DATABASE_HOST, DATABASE_PORT, DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD, JWT_SECRET, SPRING_MAIL_USERNAME e SPRING_MAIL_PASSWORD. Monte armazenamento persistente em /app/dateca-storage. Substitua credenciais antigas antes de publicar.
+
+## Provas importadas
+
+A revisão permite criar também uma atividade para os alunos. O POST /importacao/provas/{jobId}/publicar recebe o campo booleano paraAlunos. Sem essa opção, preserva a publicação apenas no acervo de exames. Com a opção, retorna examId e provaId na mesma transação. Questões anuladas ficam apenas no acervo. A atividade pública usa dificuldade média, exige gabarito e aceita de duas a cinco alternativas identificadas de A a E. Exames antigos não são publicados retroativamente.
+
+No cliente, acesse Minhas provas e depois Ver provas disponíveis com outra conta de aluno. O participante responde uma vez e vê correção e ranking após o envio.

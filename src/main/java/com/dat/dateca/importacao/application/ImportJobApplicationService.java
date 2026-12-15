@@ -135,7 +135,7 @@ public class ImportJobApplicationService {
 
         ExamDraft draft = job.getExamDraft();
         draft.replaceMetadata(command.title(), command.institution(), command.year(), command.edition(), command.subjectArea());
-        draft.replaceQuestions(buildQuestionDrafts(command.questions()));
+        draft.replaceQuestions(buildQuestionDrafts(draft, command.questions()));
 
         importJobRepository.save(job);
         return ExamDraftReviewView.from(job);
@@ -143,6 +143,11 @@ public class ImportJobApplicationService {
 
     @Transactional
     public PublishResult publish(UUID jobId, Long publishedByUserId) {
+        return publish(jobId, publishedByUserId, false);
+    }
+
+    @Transactional
+    public PublishResult publish(UUID jobId, Long publishedByUserId, boolean paraAlunos) {
         ImportJob job = getJobOrThrow(jobId);
         if (!job.isReadyForReview()) {
             throw new ImportJobStateConflictException("Só é possível publicar um rascunho que está aguardando revisão");
@@ -151,13 +156,13 @@ public class ImportJobApplicationService {
         ExamDraft draft = job.getExamDraft();
         validateDraftForPublication(draft);
 
-        ExamPublicationRequest request = buildPublicationRequest(job, draft, publishedByUserId);
+        ExamPublicationRequest request = buildPublicationRequest(job, draft, publishedByUserId, paraAlunos);
         PublishedExamResult result = examPublicationPort.publish(request);
 
         job.markPublished(result.examId());
         importJobRepository.save(job);
 
-        return new PublishResult(result.examId());
+        return new PublishResult(result.examId(), result.provaId());
     }
 
     @Transactional
@@ -187,7 +192,7 @@ public class ImportJobApplicationService {
         throw new ImportJobNotFoundException("Imagem não encontrada: " + imageId);
     }
 
-    private List<QuestionDraft> buildQuestionDrafts(List<UpdateQuestionDraftCommand> commands) {
+    private List<QuestionDraft> buildQuestionDrafts(ExamDraft draft, List<UpdateQuestionDraftCommand> commands) {
         List<QuestionDraft> questions = new ArrayList<>();
         int ordem = 0;
         for (UpdateQuestionDraftCommand questionCommand : commands) {
@@ -200,7 +205,17 @@ public class ImportJobApplicationService {
                 question.addAlternative(new AlternativeDraft(alternativeCommand.label(), alternativeCommand.text(), altOrdem++));
             }
 
-            questions.add(question);
+            // A revisão altera o texto sem descartar as figuras extraídas do PDF.
+            if (questionCommand.id() != null) {
+                QuestionDraft original = draft.getQuestions().stream()
+                        .filter(q -> questionCommand.id().equals(q.getId())).findFirst()
+                        .orElseThrow(() -> new ImportJobStateConflictException("Recarregue o rascunho antes de salvar"));
+                original.updateContent(question);
+                original.reorder(question.getOrdem());
+                questions.add(original);
+            } else {
+                questions.add(question);
+            }
         }
         return questions;
     }
@@ -235,7 +250,7 @@ public class ImportJobApplicationService {
         }
     }
 
-    private ExamPublicationRequest buildPublicationRequest(ImportJob job, ExamDraft draft, Long publishedByUserId) {
+    private ExamPublicationRequest buildPublicationRequest(ImportJob job, ExamDraft draft, Long publishedByUserId, boolean paraAlunos) {
         List<ExamPublicationRequest.QuestionPublicationData> questions = new ArrayList<>();
         for (QuestionDraft question : draft.getQuestions()) {
             List<ExamPublicationRequest.AlternativePublicationData> alternatives = question.getAlternatives().stream()
@@ -247,12 +262,19 @@ public class ImportJobApplicationService {
                     .toList();
 
             questions.add(new ExamPublicationRequest.QuestionPublicationData(
-                    question.getNumber(), question.getStatement(), question.getCorrectAlternativeLabel(),
+                    question.getNumber(), question.getStatement(), question.isAnnulled() ? null : question.getCorrectAlternativeLabel(),
+                    question.isAnnulled(),
                     question.getSourcePageNumber(), question.getOrdem(), alternatives, images));
         }
 
         return new ExamPublicationRequest(job.getId(), draft.getTitle(), draft.getInstitution(), draft.getYear(),
-                draft.getEdition(), draft.getSubjectArea(), publishedByUserId, questions);
+                draft.getEdition(), draft.getSubjectArea(), publishedByUserId, paraAlunos, questions);
+    }
+
+    public void verificarAutor(UUID jobId, Long userId) {
+        if (!importJobRepository.existsByIdAndCreatedByUserIdAndDeletedAtIsNull(jobId, userId)) {
+            throw new ImportJobNotFoundException("Importação não encontrada: " + jobId);
+        }
     }
 
     private ImportJob getJobOrThrow(UUID jobId) {

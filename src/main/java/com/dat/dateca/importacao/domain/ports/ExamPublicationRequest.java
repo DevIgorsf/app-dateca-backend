@@ -4,10 +4,10 @@ import java.util.List;
 import java.util.UUID;
 
 public record ExamPublicationRequest(UUID sourceImportJobId, String title, String institution, Integer year,
-                                      String edition, String subjectArea, Long publishedByUserId,
+                                      String edition, String subjectArea, Long publishedByUserId, boolean paraAlunos,
                                       List<QuestionPublicationData> questions) {
 
-    public record QuestionPublicationData(int number, String statement, Character correctAlternativeLabel,
+    public record QuestionPublicationData(int number, String statement, Character correctAlternativeLabel, boolean annulled,
                                            Integer sourcePageNumber, int ordem,
                                            List<AlternativePublicationData> alternatives,
                                            List<ImagePublicationData> images) {

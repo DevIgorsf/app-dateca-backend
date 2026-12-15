@@ -1,5 +1,6 @@
 package com.dat.dateca.domain.prova;
 
+import com.dat.dateca.shared.storage.FileStoragePort;
 import com.dat.dateca.domain.friendship.FriendshipRepository;
 import com.dat.dateca.domain.friendship.FriendshipStatus;
 import com.dat.dateca.domain.student.Student;
@@ -37,6 +38,9 @@ public class ProvaService {
     @Autowired
     private FriendshipRepository friendshipRepository;
 
+    @Autowired
+    private FileStoragePort storage;
+
     public List<ProvaResumoDTO> listarMinhas(Student current) {
         return provaRepository.findByCriadorIdOrderByCriadaEmDesc(current.getId()).stream()
                 .map(prova -> new ProvaResumoDTO(prova, provaSubmissaoRepository.countByProva_Id(prova.getId())))
@@ -54,7 +58,7 @@ public class ProvaService {
 
     public ProvaDetalheDTO buscarDetalhe(UUID id, Student current) {
         Prova prova = getProvaOrThrow(id);
-        checkVisualizacao(prova, current);
+        checkEdicao(prova, current);
         return new ProvaDetalheDTO(prova, provaSubmissaoRepository.countByProva_Id(id));
     }
 
@@ -70,7 +74,7 @@ public class ProvaService {
                 .map(prova -> new ProvaAdminResumoDTO(
                         prova,
                         provaSubmissaoRepository.countByProva_Id(prova.getId()),
-                        nomesPorCriador.getOrDefault(prova.getCriadorId(), "Desconhecido")))
+                        nomesPorCriador.getOrDefault(prova.getCriadorId(), nomeAlternativo(prova))))
                 .toList();
     }
 
@@ -79,7 +83,7 @@ public class ProvaService {
         Prova prova = getProvaOrThrow(id);
         String criadorNome = studentRepository.findById(prova.getCriadorId())
                 .map(Student::getName)
-                .orElse("Desconhecido");
+                .orElseGet(() -> nomeAlternativo(prova));
         return new ProvaAdminDetalheDTO(prova, provaSubmissaoRepository.countByProva_Id(id), criadorNome);
     }
 
@@ -157,6 +161,7 @@ public class ProvaService {
         return new ProvaCapaDTO(capaUrl);
     }
 
+    @Transactional(readOnly = true)
     public ProvaAlunoDTO buscarParaAluno(UUID id, Student current) {
         Prova prova = getProvaOrThrow(id);
         checkVisualizacao(prova, current);
@@ -165,12 +170,16 @@ public class ProvaService {
             throw new ProvaConflitoException("Esta prova não está disponível para respostas no momento");
         }
 
-        return new ProvaAlunoDTO(prova);
+        if (provaSubmissaoRepository.existsByProva_IdAndStudentId(id, current.getId())) {
+            throw new ProvaConflitoException("Você já respondeu esta prova");
+        }
+        return new ProvaAlunoDTO(prova, storage);
     }
 
     @Transactional
     public ProvaResultadoDTO responder(UUID id, ProvaResponderForm form, Student current) {
-        Prova prova = getProvaOrThrow(id);
+        Prova prova = provaRepository.findLockedById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Prova não encontrada: " + id));
         checkVisualizacao(prova, current);
 
         if (!"Ativo".equals(prova.getStatusCalculado())) {
@@ -188,7 +197,9 @@ public class ProvaService {
 
         Map<UUID, Character> respostasPorQuestao = new HashMap<>();
         for (ProvaRespostaForm resposta : form.respostas()) {
-            respostasPorQuestao.put(resposta.provaQuestaoId(), resposta.respostaEscolhida());
+            if (respostasPorQuestao.put(resposta.provaQuestaoId(), resposta.respostaEscolhida()) != null) {
+                throw new ProvaInvalidaException("Questão repetida nas respostas");
+            }
         }
 
         List<ProvaResposta> respostasSalvas = new ArrayList<>();
@@ -197,8 +208,10 @@ public class ProvaService {
 
         for (ProvaQuestao questao : prova.getQuestoes()) {
             Character escolhida = respostasPorQuestao.get(questao.getId());
-            boolean correta = escolhida != null
-                    && questao.getCorrectAnswer() != null
+            if (escolhida != null && !questao.possuiAlternativa(escolhida)) {
+                throw new ProvaInvalidaException("Selecione uma alternativa válida para cada questão");
+            }
+            boolean correta = escolhida != null && questao.getCorrectAnswer() != null
                     && Character.toUpperCase(questao.getCorrectAnswer()) == Character.toUpperCase(escolhida);
 
             if (correta) {
@@ -278,6 +291,10 @@ public class ProvaService {
         }
 
         return resultado;
+    }
+
+    private String nomeAlternativo(Prova prova) {
+        return prova.getUsuarioImportadorId() != null ? "Equipe DATECA" : "Desconhecido";
     }
 
     private boolean isFriend(UUID a, UUID b) {

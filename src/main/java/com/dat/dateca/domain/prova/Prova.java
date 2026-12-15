@@ -61,6 +61,12 @@ public class Prova {
 
     private boolean publicada;
 
+    private Long usuarioImportadorId;
+
+    public void registrarImportador(Long usuarioId) {
+        this.usuarioImportadorId = usuarioId;
+    }
+
     @Column(name = "criador_id", nullable = false)
     private UUID criadorId;
 
@@ -132,7 +138,8 @@ public class Prova {
 
         LocalDate hoje = LocalDate.now();
 
-        if (dataAbertura != null && dataAbertura.isAfter(hoje)) {
+        if (dataAbertura != null && (dataAbertura.isAfter(hoje) ||
+                (dataAbertura.equals(hoje) && horaAbertura != null && LocalTime.now().isBefore(horaAbertura)))) {
             return "Agendado";
         }
 

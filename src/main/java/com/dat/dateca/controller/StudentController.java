@@ -27,8 +27,8 @@ public class StudentController {
 
     @PostMapping("/cadastrar")
     @Transactional
-    public ResponseEntity<StudentDTO> cadastroAluno(@RequestBody @Valid StudentCadastro studentCadastro) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(studentService.cadastroAluno(studentCadastro));
+    public ResponseEntity<StudentDTO> cadastroAluno(@RequestBody @Valid StudentRegistration cadastro) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(studentService.cadastroAluno(cadastro));
     }
 
     @GetMapping

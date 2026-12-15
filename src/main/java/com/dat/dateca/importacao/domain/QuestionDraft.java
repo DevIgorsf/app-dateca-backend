@@ -104,6 +104,14 @@ public class QuestionDraft {
     }
 
     public void mergeFrom(QuestionDraft other) {
+        updateContent(other);
+        this.images.clear();
+        for (QuestionImageDraft image : other.images) {
+            addImage(new QuestionImageDraft(image.getStorageKey(), image.getContentType(), image.getOrdem()));
+        }
+    }
+
+    public void updateContent(QuestionDraft other) {
         this.statement = other.statement;
         this.annulled = other.annulled;
         this.correctAlternativeLabel = other.correctAlternativeLabel;
@@ -112,10 +120,6 @@ public class QuestionDraft {
         this.alternatives.clear();
         for (AlternativeDraft alternative : other.alternatives) {
             addAlternative(new AlternativeDraft(alternative.getLabel(), alternative.getAlternativeText(), alternative.getOrdem()));
-        }
-        this.images.clear();
-        for (QuestionImageDraft image : other.images) {
-            addImage(new QuestionImageDraft(image.getStorageKey(), image.getContentType(), image.getOrdem()));
         }
     }
 

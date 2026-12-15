@@ -1,5 +1,6 @@
 package com.dat.dateca.domain.prova;
 
+import com.dat.dateca.exam.domain.ExamQuestion;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -33,14 +34,19 @@ public class ProvaQuestao {
     @Column(columnDefinition = "TEXT")
     private String statement;
 
+    @Column(columnDefinition = "TEXT")
     private String alternativeA;
 
+    @Column(columnDefinition = "TEXT")
     private String alternativeB;
 
+    @Column(columnDefinition = "TEXT")
     private String alternativeC;
 
+    @Column(columnDefinition = "TEXT")
     private String alternativeD;
 
+    @Column(columnDefinition = "TEXT")
     private String alternativeE;
 
     private Character correctAnswer;
@@ -50,6 +56,25 @@ public class ProvaQuestao {
     private String comment;
 
     private int ordem;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    private ExamQuestion origem;
+
+    public boolean possuiAlternativa(char letra) {
+        String texto = switch (Character.toUpperCase(letra)) {
+            case 'A' -> alternativeA;
+            case 'B' -> alternativeB;
+            case 'C' -> alternativeC;
+            case 'D' -> alternativeD;
+            case 'E' -> alternativeE;
+            default -> null;
+        };
+        return texto != null && !texto.isBlank();
+    }
+
+    public void vincularOrigem(ExamQuestion origem) {
+        this.origem = origem;
+    }
 
     public ProvaQuestao(Prova prova, ProvaQuestaoForm form, int ordem) {
         this.prova = prova;

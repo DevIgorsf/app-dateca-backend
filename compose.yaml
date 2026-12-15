@@ -1,0 +1,41 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DATABASE_NAME:-dateca}
+      MYSQL_USER: ${DATABASE_USER:-dateca}
+      MYSQL_PASSWORD: ${DATABASE_PASSWORD:?Defina DATABASE_PASSWORD}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost --silent"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DATABASE_HOST: db
+      DATABASE_NAME: ${DATABASE_NAME:-dateca}
+      DATABASE_USER: ${DATABASE_USER:-dateca}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Defina DATABASE_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET}
+      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
+      DATECA_MAIL_HEALTH_ENABLED: ${DATECA_MAIL_HEALTH_ENABLED:-false}
+      DATECA_FLYWAY_ENABLED: "true"
+      DATECA_AI_OLLAMA_BASE_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8080"
+    volumes:
+      - arquivos:/app/dateca-storage
+volumes:
+  mysql:
+  arquivos:

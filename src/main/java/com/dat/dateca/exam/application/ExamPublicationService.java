@@ -21,7 +21,10 @@ public class ExamPublicationService implements ExamPublicationPort {
 
     private final ExamRepository examRepository;
 
-    public ExamPublicationService(ExamRepository examRepository) {
+    private final ProvaImportadaService atividades;
+
+    public ExamPublicationService(ExamRepository examRepository, ProvaImportadaService atividades) {
+        this.atividades = atividades;
         this.examRepository = examRepository;
     }
 
@@ -47,6 +50,7 @@ public class ExamPublicationService implements ExamPublicationPort {
         }
 
         examRepository.save(exam);
-        return new PublishedExamResult(exam.getId());
+        return new PublishedExamResult(exam.getId(),
+                request.paraAlunos() ? atividades.criar(exam, request) : null);
     }
 }

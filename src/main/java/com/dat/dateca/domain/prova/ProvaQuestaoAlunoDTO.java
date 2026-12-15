@@ -1,5 +1,6 @@
 package com.dat.dateca.domain.prova;
 
+import java.util.List;
 import java.util.UUID;
 
 public record ProvaQuestaoAlunoDTO(
@@ -10,9 +11,10 @@ public record ProvaQuestaoAlunoDTO(
         String alternativeC,
         String alternativeD,
         String alternativeE,
+        List<String> imagens,
         int ordem
 ) {
-    public ProvaQuestaoAlunoDTO(ProvaQuestao questao) {
+    public ProvaQuestaoAlunoDTO(ProvaQuestao questao, List<String> imagens) {
         this(
                 questao.getId(),
                 questao.getStatement(),
@@ -21,7 +23,7 @@ public record ProvaQuestaoAlunoDTO(
                 questao.getAlternativeC(),
                 questao.getAlternativeD(),
                 questao.getAlternativeE(),
-                questao.getOrdem()
+                imagens, questao.getOrdem()
         );
     }
 }

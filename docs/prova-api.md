@@ -179,11 +179,12 @@ interface ProvaDetalheDTO extends ProvaResumoDTO {
 interface ProvaQuestaoAlunoDTO {
   id: string;
   statement: string;
-  alternativeA: string;
-  alternativeB: string;
-  alternativeC: string;
-  alternativeD: string;
-  alternativeE: string;
+  alternativeA: string | null;
+  alternativeB: string | null;
+  alternativeC: string | null;
+  alternativeD: string | null;
+  alternativeE: string | null;
+  imagens: string[]; // URLs de dados das figuras do PDF
   ordem: number;
   // sem correctAnswer, sem comment
 }
@@ -214,7 +215,7 @@ interface ProvaResponderForm {
 
 Não é obrigatório responder todas as questões — as que não vierem no array contam como erradas no
 resultado. Enviar um `provaQuestaoId` que não pertence à prova não quebra a resposta, ele
-simplesmente é ignorado no cálculo.
+é ignorado no cálculo. Questões repetidas e alternativas inexistentes são recusadas. O aplicativo pede o preenchimento completo antes de enviar.
 
 ### `ProvaResultadoDTO` (retorno de `POST /prova/{id}/responder`)
 
@@ -288,12 +289,9 @@ GET /prova/{id}
 200 OK -> ProvaDetalheDTO
 ```
 
-Usado tanto para abrir o formulário de edição quanto para a tela "Visualizar Prova". Inclui o
-gabarito (`correctAnswer`/`comment`) — não usar essa resposta para renderizar a tela de resolução
-do aluno, usar `GET /prova/{id}/questoes/aluno` para isso.
-
-Erros: `404` (não existe), `403` (é rascunho de outro usuário, ou é `AMIGOS` e você não é amigo do
-criador).
+O detalhe com gabarito é exclusivo do criador. Os participantes usam
+`GET /prova/{id}/questoes/aluno`. A API retorna 404 quando a prova não existe e 403
+quando o usuário não é o criador.
 
 ### Criar prova
 
@@ -370,7 +368,7 @@ GET /prova/{id}/questoes/aluno
 
 Só retorna dados quando a prova está com `status = "Ativo"` — fora dessa janela, retorna erro.
 Erros: `404`, `403` (sem permissão de visibilidade), `409` (prova não está ativa no momento —
-ainda não abriu, já encerrou, ou está em rascunho).
+ainda não abriu, já encerrou, está em rascunho ou o aluno já respondeu).
 
 ### Responder prova
 

@@ -35,4 +35,7 @@ mysql-data
 # Outros arquivos e diretórios que você deseja ignorar
 HELP.md
 
-
+.env
+.env.*
+!.env.example
+/dateca-storage/
