@@ -78,10 +78,12 @@ public class DesempenhoConsultaService {
         Collection<UUID> alunos = todosAlunos ? SEM_FILTRO : filtro.alunos();
         Collection<UUID> provas = todasProvas ? SEM_FILTRO : filtro.provas();
 
+        LocalDate hoje = LocalDate.now(clock);
         List<ContagemTopicoDia> contagens = repository.contarPorTopicoEDia(semanaInicial, ate, filtro.fontes(),
-                todosAlunos, alunos, todasProvas, provas, filtro.disciplina());
+                todosAlunos, alunos, todasProvas, provas, filtro.disciplina(), filtro.ocultarModoProvaAberto(), hoje);
         Map<String, Long> alunosPorTopico = repository.contarAlunosPorTopico(semanaInicial, ate, filtro.fontes(),
-                        todosAlunos, alunos, todasProvas, provas, filtro.disciplina()).stream()
+                        todosAlunos, alunos, todasProvas, provas, filtro.disciplina(),
+                        filtro.ocultarModoProvaAberto(), hoje).stream()
                 .collect(Collectors.toMap(ContagemAlunosTopico::topico, ContagemAlunosTopico::alunos));
 
         return EvolucaoCalculator.calcular(contagens, alunosPorTopico, semanaInicial, semanas);

@@ -2,6 +2,7 @@ package com.dat.dateca.exam.application;
 
 import com.dat.dateca.domain.prova.Prova;
 import com.dat.dateca.domain.prova.ProvaForm;
+import com.dat.dateca.domain.prova.ProvaPublicadaEvent;
 import com.dat.dateca.domain.prova.ProvaQuestaoForm;
 import com.dat.dateca.domain.prova.ProvaRepository;
 import com.dat.dateca.domain.prova.VisibilidadeProva;
@@ -14,6 +15,7 @@ import com.dat.dateca.exam.domain.ExamQuestion;
 import com.dat.dateca.importacao.domain.exceptions.PublishValidationException;
 import com.dat.dateca.importacao.domain.ports.ExamPublicationRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
@@ -28,6 +30,7 @@ class ProvaImportadaService {
     private final ProvaRepository provas;
     private final UserRepository usuarios;
     private final StudentRepository alunos;
+    private final ApplicationEventPublisher eventos;
 
     UUID criar(Exam exam, ExamPublicationRequest request) {
         return gravar(exam, request, null);
@@ -61,7 +64,12 @@ class ProvaImportadaService {
         for (int i = 0; i < origens.size(); i++) {
             prova.getQuestoes().get(i).vincularOrigem(origens.get(i));
         }
-        return provas.save(prova).getId();
+        boolean nova = prova.getId() == null;
+        UUID id = provas.save(prova).getId();
+        if (nova) {
+            eventos.publishEvent(new ProvaPublicadaEvent(id));
+        }
+        return id;
     }
 
     private UUID criador(Long userId) {

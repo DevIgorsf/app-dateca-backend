@@ -119,6 +119,9 @@ public class ProvaService {
 
         Prova prova = new Prova(form, current.getId(), publicar);
         provaRepository.save(prova);
+        if (publicar) {
+            eventos.publishEvent(new ProvaPublicadaEvent(prova.getId()));
+        }
 
         return new ProvaDetalheDTO(prova, 0);
     }
@@ -132,8 +135,12 @@ public class ProvaService {
         validarQuestoesParaPublicacao(form.questoes(), publicar);
         validarModoProva(form);
 
+        boolean jaPublicada = prova.isPublicada();
         prova.atualizar(form, publicar);
         provaRepository.save(prova);
+        if (publicar && !jaPublicada) {
+            eventos.publishEvent(new ProvaPublicadaEvent(prova.getId()));
+        }
 
         return new ProvaDetalheDTO(prova, provaSubmissaoRepository.countByProva_Id(id));
     }
@@ -161,6 +168,7 @@ public class ProvaService {
 
         prova.publicar();
         provaRepository.save(prova);
+        eventos.publishEvent(new ProvaPublicadaEvent(prova.getId()));
 
         return new ProvaDetalheDTO(prova, provaSubmissaoRepository.countByProva_Id(id));
     }

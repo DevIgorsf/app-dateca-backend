@@ -1,0 +1,14 @@
+package com.dat.dateca.domain.notificacao;
+
+public enum TipoNotificacao {
+    /** Prova publicada que já está aberta. */
+    PROVA_PUBLICADA,
+    /** Prova publicada que abre mais tarde. */
+    PROVA_AGENDADA,
+    /** Prova agendada que acabou de abrir. */
+    PROVA_INICIADA,
+    /** Um amigo fez mais pontos que você numa prova. */
+    AMIGO_SUPEROU_PROVA,
+    /** Um amigo passou você no ranking semanal de acertos. */
+    AMIGO_SUPEROU_SEMANA
+}

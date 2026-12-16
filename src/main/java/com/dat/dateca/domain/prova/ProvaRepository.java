@@ -16,6 +16,9 @@ public interface ProvaRepository extends JpaRepository<Prova, UUID> {
 
     List<Prova> findByPublicadaTrueOrderByCriadaEmDesc();
 
+    /** Candidatas ao aviso de abertura: publicadas e com abertura entre os dois dias. */
+    List<Prova> findByPublicadaTrueAndDataAberturaBetween(java.time.LocalDate de, java.time.LocalDate ate);
+
     List<Prova> findAllByOrderByCriadaEmDesc();
 
     @Query("""
