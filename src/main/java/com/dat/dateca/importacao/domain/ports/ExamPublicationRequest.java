@@ -10,7 +10,7 @@ public record ExamPublicationRequest(UUID sourceImportJobId, String title, Strin
     public record QuestionPublicationData(int number, String statement, Character correctAlternativeLabel, boolean annulled,
                                            Integer sourcePageNumber, int ordem,
                                            List<AlternativePublicationData> alternatives,
-                                           List<ImagePublicationData> images) {
+                                           List<ImagePublicationData> images, String topic) {
     }
 
     public record AlternativePublicationData(char label, String text, int ordem) {

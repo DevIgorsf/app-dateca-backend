@@ -4,20 +4,20 @@ API de exercícios, provas, importação de PDFs e ranking. Usa Java 25, Spring 
 
 ## Ambiente novo com Docker Compose
 
-No diretório do backend, crie um arquivo .env a partir de .env.example. Preencha DATABASE_PASSWORD e JWT_SECRET com valores independentes. Em Bash, para criar o arquivo apenas se ainda não existir, execute
+No diretório do backend, crie um arquivo .env a partir de .env.example. Preencha DATECA_DATABASE_PASSWORD e DATECA_JWT_SECRET com valores independentes. O prefixo DATECA_ evita que variáveis globais do Windows sobrescrevam os dados do projeto. Para atualizar um .env antigo, acrescente DATECA_ aos nomes conforme .env.example e preserve os valores. Use um usuário MySQL comum, como dateca. Em Bash, para criar o arquivo apenas se ainda não existir, execute
 
 ~~~bash
 if [ ! -e .env ]; then
   (umask 077
-   printf 'DATABASE_PASSWORD=%s\nJWT_SECRET=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" > .env)
+   printf 'DATECA_DATABASE_PASSWORD=%s\nDATECA_JWT_SECRET=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" > .env)
 fi
 docker compose up --build -d
 docker compose logs -f api
 ~~~
 
-A API fica em http://localhost:8080 e a saúde em http://localhost:8080/actuator/health. O Compose usa o perfil dev. O MySQL fica na rede interna. Os volumes mysql e arquivos persistem entre reinícios. Use docker compose down para parar sem apagar os volumes. A primeira execução não cadastra usuários. Cadastre um aluno pelo cliente. O POST /aluno/cadastrar exige o campo password com pelo menos 12 caracteres e até 72 bytes. O cadastro não usa SMTP. As senhas das contas antigas permanecem inalteradas.
+A API fica em http://localhost:8080 e a saúde em http://localhost:8080/actuator/health. O Compose usa o perfil dev. O MySQL aceita conexões locais em `127.0.0.1:3307` e atende a API em `db:3306` na rede do Compose. No VS Code, selecione MySQL, use `dateca` como usuário e banco padrão e informe a senha `DATECA_DATABASE_PASSWORD` do arquivo `.env`. Para mudar a porta do Windows, defina `DATECA_DB_PORT` no mesmo arquivo. Os volumes mysql e arquivos persistem entre reinícios. Use docker compose down para parar sem apagar os volumes. A primeira execução não cadastra usuários. Cadastre um aluno pelo cliente. O POST /aluno/cadastrar exige o campo password com pelo menos 12 caracteres e até 72 bytes. O cadastro não usa SMTP. As senhas das contas antigas permanecem inalteradas.
 
-Para e-mail, defina SPRING_MAIL_USERNAME e SPRING_MAIL_PASSWORD. Em desenvolvimento, ative DATECA_MAIL_HEALTH_ENABLED=true para incluir o SMTP no indicador de saúde. Para importar PDFs no perfil dev, disponibilize o Ollama com o modelo minicpm-v na porta 11434 do host. O perfil dev,local tem comportamento diferente e pode enviar páginas escaneadas à Anthropic. Confira application-local.properties antes de usá-lo.
+Para e-mail, defina DATECA_SPRING_MAIL_USERNAME e DATECA_SPRING_MAIL_PASSWORD. Em desenvolvimento, ative DATECA_MAIL_HEALTH_ENABLED=true para incluir o SMTP no indicador de saúde. Para importar PDFs no perfil dev, disponibilize o Ollama com o modelo minicpm-v na porta 11434 do host. O perfil dev,local tem comportamento diferente e pode enviar páginas escaneadas à Anthropic. Confira application-local.properties antes de usá-lo.
 
 ## Execução sem Docker
 

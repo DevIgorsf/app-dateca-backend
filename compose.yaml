@@ -2,14 +2,16 @@ services:
   db:
     image: mysql:8.4
     environment:
-      MYSQL_DATABASE: ${DATABASE_NAME:-dateca}
-      MYSQL_USER: ${DATABASE_USER:-dateca}
-      MYSQL_PASSWORD: ${DATABASE_PASSWORD:?Defina DATABASE_PASSWORD}
+      MYSQL_DATABASE: ${DATECA_DATABASE_NAME:-dateca}
+      MYSQL_USER: ${DATECA_DATABASE_USER:-dateca}
+      MYSQL_PASSWORD: ${DATECA_DATABASE_PASSWORD:?Defina DATECA_DATABASE_PASSWORD}
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      - "127.0.0.1:${DATECA_DB_PORT:-3307}:3306"
     volumes:
       - mysql:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost --silent"]
+      test: ["CMD-SHELL", "mysqladmin ping --protocol=tcp -h 127.0.0.1 --silent"]
       interval: 5s
       timeout: 4s
       retries: 30
@@ -21,12 +23,12 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: dev
       DATABASE_HOST: db
-      DATABASE_NAME: ${DATABASE_NAME:-dateca}
-      DATABASE_USER: ${DATABASE_USER:-dateca}
-      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Defina DATABASE_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET}
-      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
-      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
+      DATABASE_NAME: ${DATECA_DATABASE_NAME:-dateca}
+      DATABASE_USER: ${DATECA_DATABASE_USER:-dateca}
+      DATABASE_PASSWORD: ${DATECA_DATABASE_PASSWORD:?Defina DATECA_DATABASE_PASSWORD}
+      JWT_SECRET: ${DATECA_JWT_SECRET:?Defina DATECA_JWT_SECRET}
+      SPRING_MAIL_USERNAME: ${DATECA_SPRING_MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${DATECA_SPRING_MAIL_PASSWORD:-}
       DATECA_MAIL_HEALTH_ENABLED: ${DATECA_MAIL_HEALTH_ENABLED:-false}
       DATECA_FLYWAY_ENABLED: "true"
       DATECA_AI_OLLAMA_BASE_URL: http://host.docker.internal:11434

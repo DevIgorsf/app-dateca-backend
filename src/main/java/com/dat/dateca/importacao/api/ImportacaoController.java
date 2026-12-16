@@ -72,6 +72,30 @@ public class ImportacaoController {
     public record Publicacao(boolean paraAlunos) {
     }
 
+    @GetMapping
+    public java.util.List<ImportJobApplicationService.Summary> drafts() {
+        return importJobApplicationService.drafts(currentUserId());
+    }
+
+    @PostMapping("/rascunhos")
+    public ExamDraftReviewView create(@RequestParam String title,
+            @RequestParam(required = false) MultipartFile file) {
+        return importJobApplicationService.createDraft(title, file, currentUserId());
+    }
+
+    @GetMapping(value = "/{jobId}/original", produces = MediaType.APPLICATION_PDF_VALUE)
+    public byte[] original(@PathVariable UUID jobId) {
+        importJobApplicationService.verificarAutor(jobId, currentUserId());
+        return importJobApplicationService.original(jobId);
+    }
+
+    @PostMapping("/{jobId}/rascunho/questoes/{questionId}/imagens")
+    public ExamDraftReviewView attach(@PathVariable UUID jobId, @PathVariable UUID questionId,
+                                      @RequestParam MultipartFile file) throws java.io.IOException {
+        importJobApplicationService.verificarAutor(jobId, currentUserId());
+        return importJobApplicationService.attachImage(jobId, questionId, file);
+    }
+
     @DeleteMapping("/{jobId}")
     public ResponseEntity<Void> cancel(@PathVariable UUID jobId) {
         importJobApplicationService.verificarAutor(jobId, currentUserId());

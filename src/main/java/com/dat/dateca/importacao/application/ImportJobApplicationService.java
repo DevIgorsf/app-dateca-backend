@@ -62,6 +62,13 @@ public class ImportJobApplicationService {
 
     @Transactional
     public UploadImportResult startImport(MultipartFile file, Long createdByUserId) {
+        ImportJob job = storePdf(file, createdByUserId);
+        importJobRepository.save(job);
+        dispatchAfterCommit(job.getId());
+        return new UploadImportResult(job.getId(), job.getStatus());
+    }
+
+    private ImportJob storePdf(MultipartFile file, Long createdByUserId) {
         validateUpload(file);
 
         byte[] content;
@@ -84,12 +91,67 @@ public class ImportJobApplicationService {
         }
 
         String storageKey = fileStoragePort.store(content, file.getOriginalFilename());
-        ImportJob job = new ImportJob(file.getOriginalFilename(), file.getSize(), storageKey, createdByUserId);
-        importJobRepository.save(job);
+        return new ImportJob(file.getOriginalFilename(), file.getSize(), storageKey, createdByUserId);
+    }
 
-        dispatchAfterCommit(job.getId());
+    @Transactional
+    public ExamDraftReviewView createDraft(String title, MultipartFile file, Long author) {
+        if (title.isBlank() || title.length() > 255) {
+            throw new PublishValidationException("Informe um título com até 255 caracteres");
+        }
+        ImportJob job = file == null ? new ImportJob("Manual", 0, "", author) : storePdf(file, author);
+        job.attachDraft(new ExamDraft(title.strip(), null, null, null, null, null));
+        return ExamDraftReviewView.from(importJobRepository.saveAndFlush(job));
+    }
 
-        return new UploadImportResult(job.getId(), job.getStatus());
+    public record Summary(UUID id, String title, boolean pdf, int count) {}
+
+    @Transactional(readOnly = true)
+    public List<Summary> drafts(Long author) {
+        return importJobRepository.findByCreatedByUserIdAndDeletedAtIsNullOrderByCreatedAtDesc(author)
+                .stream().filter(ImportJob::isReadyForReview)
+                .map(j -> new Summary(j.getId(), j.getExamDraft().getTitle(), j.getFileSizeBytes() > 0,
+                        j.getExamDraft().getQuestions().size())).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public byte[] original(UUID id) {
+        ImportJob job = getJobOrThrow(id);
+        if (job.getFileSizeBytes() == 0) throw new ImportJobNotFoundException("Rascunho sem PDF");
+        return fileStoragePort.load(job.getStorageKey());
+    }
+
+    @Transactional
+    public ExamDraftReviewView attachImage(UUID id, UUID questionId, MultipartFile file) throws IOException {
+        ImportJob job = getJobOrThrow(id);
+        if (!job.isReadyForReview()) throw new ImportJobStateConflictException("Rascunho indisponível");
+        return attachImage(job, questionId, file);
+    }
+
+    ExamDraftReviewView attachImage(ImportJob job, UUID questionId, MultipartFile file) throws IOException {
+        QuestionDraft question = job.getExamDraft().getQuestions().stream()
+                .filter(q -> q.getId().equals(questionId)).findFirst()
+                .orElseThrow(() -> new ImportJobNotFoundException("Questão não encontrada"));
+        if (file.getSize() > 5 * 1024 * 1024) throw new UnsupportedFileTypeException("Imagem maior que 5 MB");
+        try (var stream = javax.imageio.ImageIO.createImageInputStream(file.getInputStream())) {
+            var readers = javax.imageio.ImageIO.getImageReaders(stream);
+            if (!readers.hasNext()) throw new UnsupportedFileTypeException("Imagem inválida");
+            var reader = readers.next();
+            try {
+                reader.setInput(stream);
+                if (!"png".equalsIgnoreCase(reader.getFormatName())
+                        || (long) reader.getWidth(0) * reader.getHeight(0) > 12000000) {
+                    throw new UnsupportedFileTypeException("Use PNG de até 12 megapixels");
+                }
+                var bytes = new java.io.ByteArrayOutputStream();
+                javax.imageio.ImageIO.write(reader.read(0), "png", bytes);
+                String key = fileStoragePort.store(bytes.toByteArray(), "recorte.png");
+                question.addImage(new QuestionImageDraft(key, "image/png", question.getImages().size()));
+            } finally {
+                reader.dispose();
+            }
+        }
+        return ExamDraftReviewView.from(importJobRepository.saveAndFlush(job));
     }
 
     /**
@@ -133,11 +195,15 @@ public class ImportJobApplicationService {
             throw new ImportJobStateConflictException("O rascunho só pode ser editado enquanto aguarda revisão");
         }
 
+        return updateDraft(job, command);
+    }
+
+    ExamDraftReviewView updateDraft(ImportJob job, UpdateExamDraftCommand command) {
         ExamDraft draft = job.getExamDraft();
         draft.replaceMetadata(command.title(), command.institution(), command.year(), command.edition(), command.subjectArea());
         draft.replaceQuestions(buildQuestionDrafts(draft, command.questions()));
 
-        importJobRepository.save(job);
+        importJobRepository.saveAndFlush(job);
         return ExamDraftReviewView.from(job);
     }
 
@@ -198,7 +264,8 @@ public class ImportJobApplicationService {
         for (UpdateQuestionDraftCommand questionCommand : commands) {
             QuestionDraft question = new QuestionDraft(questionCommand.number(), questionCommand.statement(),
                     questionCommand.annulled(), questionCommand.correctAlternativeLabel(),
-                    questionCommand.sourcePageNumber(), false, ordem++);
+                    questionCommand.sourcePageNumber(), questionCommand.needsReview(), ordem++);
+            question.setTopic(questionCommand.topic());
 
             int altOrdem = 0;
             for (UpdateAlternativeDraftCommand alternativeCommand : questionCommand.alternatives()) {
@@ -211,6 +278,9 @@ public class ImportJobApplicationService {
                         .filter(q -> questionCommand.id().equals(q.getId())).findFirst()
                         .orElseThrow(() -> new ImportJobStateConflictException("Recarregue o rascunho antes de salvar"));
                 original.updateContent(question);
+                if (questionCommand.imageIds() != null) {
+                    original.getImages().removeIf(image -> !questionCommand.imageIds().contains(image.getId()));
+                }
                 original.reorder(question.getOrdem());
                 questions.add(original);
             } else {
@@ -244,10 +314,19 @@ public class ImportJobApplicationService {
             if (question.getStatement() == null || question.getStatement().isBlank()) {
                 throw new PublishValidationException("A questão " + question.getNumber() + " está com o enunciado vazio");
             }
+            if (question.isNeedsReview() || question.getAlternatives().stream()
+                    .anyMatch(a -> a.getAlternativeText().isBlank())) {
+                throw new PublishValidationException("Revise a questão " + question.getNumber());
+            }
             if (question.getAlternatives().size() < 2) {
                 throw new PublishValidationException("A questão " + question.getNumber() + " precisa de ao menos 2 alternativas");
             }
         }
+    }
+
+    ExamPublicationRequest revision(ImportJob job) {
+        validateDraftForPublication(job.getExamDraft());
+        return buildPublicationRequest(job, job.getExamDraft(), job.getCreatedByUserId(), true);
     }
 
     private ExamPublicationRequest buildPublicationRequest(ImportJob job, ExamDraft draft, Long publishedByUserId, boolean paraAlunos) {
@@ -264,7 +343,7 @@ public class ImportJobApplicationService {
             questions.add(new ExamPublicationRequest.QuestionPublicationData(
                     question.getNumber(), question.getStatement(), question.isAnnulled() ? null : question.getCorrectAlternativeLabel(),
                     question.isAnnulled(),
-                    question.getSourcePageNumber(), question.getOrdem(), alternatives, images));
+                    question.getSourcePageNumber(), question.getOrdem(), alternatives, images, question.getTopic()));
         }
 
         return new ExamPublicationRequest(job.getId(), draft.getTitle(), draft.getInstitution(), draft.getYear(),

@@ -33,6 +33,7 @@ import static org.assertj.core.api.Assertions.*;
 @Transactional
 class ProvaImportadaTest {
     @Autowired ImportJobApplicationService importacao;
+    @Autowired com.dat.dateca.importacao.application.EdicaoProvaService edicao;
     @Autowired ImportJobRepository jobs;
     @Autowired ProvaService provas;
     @Autowired StudentRepository alunos;
@@ -41,6 +42,38 @@ class ProvaImportadaTest {
     @Autowired EntityManager em;
     @Autowired StudentService cadastro;
     @Autowired PasswordEncoder encoder;
+
+    @Test
+    void cadastroManualPermiteRetomarIncompletaSemPublicar() {
+        var draft = importacao.createDraft("Manual", null, 42L);
+        var id = draft.importJobId();
+        var q = new UpdateQuestionDraftCommand(null, 1, "", false, null, null,
+                List.of(new UpdateAlternativeDraftCommand('A', "")), true, null, "Saúde");
+        var saved = importacao.updateDraft(id, new UpdateExamDraftCommand("Manual", null, null, null, null, List.of(q)));
+        assertThat(saved.questions().getFirst().id()).isNotNull();
+        em.clear();
+        assertThat(importacao.getDraft(id).questions().getFirst().topic()).isEqualTo("Saúde");
+        assertThat(importacao.getDraft(id).questions().getFirst().needsReview()).isTrue();
+        assertThat(importacao.drafts(42L)).anyMatch(s -> s.id().equals(id) && !s.pdf());
+        assertThat(importacao.drafts(43L)).noneMatch(s -> s.id().equals(id));
+        assertThatThrownBy(() -> importacao.publish(id, 42L)).isInstanceOf(PublishValidationException.class);
+    }
+
+    @Test
+    void pdfAssistidoAbreDiretoNoRascunho() throws Exception {
+        try (var stream = getClass().getResourceAsStream("/importacao/2025_caderno_1_preliminar.pdf")) {
+            var pdf = new org.springframework.mock.web.MockMultipartFile("file", "original.pdf", "application/pdf", stream);
+            var draft = importacao.createDraft("Com PDF", pdf, 42L);
+            var id = draft.importJobId();
+            try {
+                assertThat(importacao.original(id)).isEqualTo(pdf.getBytes());
+                assertThat(importacao.drafts(42L)).anyMatch(s -> s.id().equals(id) && s.pdf());
+                assertThat(draft.questions()).isEmpty();
+            } finally {
+                storage.delete(jobs.findById(id).orElseThrow().getStorageKey());
+            }
+        }
+    }
 
     @Test
     void alunoEscolheSenhaSemDependerDeEmail() {
@@ -63,6 +96,45 @@ class ProvaImportadaTest {
         draft.addQuestion(questao);
         job.attachDraft(draft);
         return jobs.saveAndFlush(job);
+    }
+
+    @Test
+    void edicaoMantemLinkEOriginalAteAplicar() {
+        var autor = usuarios.save(new User(null, UUID.randomUUID().toString(), "teste", RoleEnum.ADMIN));
+        var aluno = alunos.save(new Student(new StudentCadastro(987654319L, "Teste", "123", "editar@example.org")));
+        String imagem = storage.store(new byte[]{1, 2, 3}, "edicao.png");
+        try {
+            var job = preparar(autor.getId(), imagem, 'A');
+            var publicado = importacao.publish(job.getId(), autor.getId(), true);
+            var id = publicado.provaId();
+            em.flush();
+            em.clear();
+            var original = edicao.abrir(id).draft().questions().getFirst();
+            var alternativas = List.of(new UpdateAlternativeDraftCommand('A', "Sim"),
+                    new UpdateAlternativeDraftCommand('B', "Não"));
+            var atualizada = new UpdateQuestionDraftCommand(original.id(), 1, "Corrigida", false, 'B', 1, alternativas);
+            var nova = new UpdateQuestionDraftCommand(null, 2, "Adicionada", false, 'A', 2, alternativas);
+            var comando = new UpdateExamDraftCommand("Título editado", null, 2026, null, "Física", List.of(atualizada, nova));
+            edicao.salvar(id, comando, false);
+            em.flush();
+            em.clear();
+            assertThat(edicao.abrir(id).draft().questions()).hasSize(2);
+            assertThat(provas.buscarParaAluno(id, aluno).questoes()).hasSize(1);
+            edicao.salvar(id, comando, true);
+            em.flush();
+            em.clear();
+            var prova = provas.buscarParaAluno(id, aluno);
+            assertThat(prova.titulo()).isEqualTo("Título editado");
+            assertThat(prova.questoes()).extracting(ProvaQuestaoAlunoDTO::statement).containsExactly("Corrigida", "Adicionada");
+            assertThat(prova.questoes().getFirst().imagens()).containsExactly("data:image/png;base64,AQID");
+            assertThat(edicao.abrir(id).draft().questions()).hasSize(2);
+            provas.responder(id, new ProvaResponderForm(List.of(new ProvaRespostaForm(prova.questoes().getFirst().id(), 'B'))), aluno);
+            em.flush();
+            em.clear();
+            assertThatThrownBy(() -> edicao.salvar(id, comando, true)).isInstanceOf(ProvaConflitoException.class);
+        } finally {
+            storage.delete(imagem);
+        }
     }
 
     @Test

@@ -34,9 +34,28 @@ public class ExamPublicationService implements ExamPublicationPort {
         Exam exam = new Exam(request.title(), request.institution(), request.year(), request.edition(),
                 request.subjectArea(), request.publishedByUserId(), request.sourceImportJobId());
 
+        populate(exam, request);
+        examRepository.save(exam);
+        return new PublishedExamResult(exam.getId(),
+                request.paraAlunos() ? atividades.criar(exam, request) : null);
+    }
+
+    @Transactional
+    public void revise(Exam exam, com.dat.dateca.domain.prova.Prova prova, ExamPublicationRequest request) {
+        // A FK de prova_questao aponta para as questões anteriores do exame.
+        prova.getQuestoes().clear();
+        examRepository.flush();
+        exam.revise(request.title(), request.institution(), request.year(), request.edition(), request.subjectArea());
+        populate(exam, request);
+        examRepository.saveAndFlush(exam);
+        atividades.gravar(exam, request, prova);
+    }
+
+    private void populate(Exam exam, ExamPublicationRequest request) {
         for (ExamPublicationRequest.QuestionPublicationData questionData : request.questions()) {
             ExamQuestion question = new ExamQuestion(questionData.number(), questionData.statement(),
                     questionData.correctAlternativeLabel(), questionData.sourcePageNumber(), questionData.ordem());
+            question.setTopic(questionData.topic());
 
             for (ExamPublicationRequest.AlternativePublicationData alternativeData : questionData.alternatives()) {
                 question.addAlternative(new ExamQuestionAlternative(alternativeData.label(), alternativeData.text(), alternativeData.ordem()));
@@ -49,8 +68,5 @@ public class ExamPublicationService implements ExamPublicationPort {
             exam.addQuestion(question);
         }
 
-        examRepository.save(exam);
-        return new PublishedExamResult(exam.getId(),
-                request.paraAlunos() ? atividades.criar(exam, request) : null);
     }
 }

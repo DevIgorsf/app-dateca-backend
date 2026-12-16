@@ -41,6 +41,9 @@ public class QuestionDraft {
     @Column(columnDefinition = "TEXT", nullable = false)
     private String statement;
 
+    @lombok.Setter
+    private String topic;
+
     @Column(nullable = false)
     private boolean annulled;
 
@@ -112,6 +115,8 @@ public class QuestionDraft {
     }
 
     public void updateContent(QuestionDraft other) {
+        this.number = other.number;
+        this.topic = other.topic;
         this.statement = other.statement;
         this.annulled = other.annulled;
         this.correctAlternativeLabel = other.correctAlternativeLabel;

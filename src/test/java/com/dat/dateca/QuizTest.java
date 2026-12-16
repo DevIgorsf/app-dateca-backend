@@ -1,0 +1,85 @@
+package com.dat.dateca;
+
+import com.dat.dateca.domain.course.*;
+import com.dat.dateca.domain.prova.*;
+import com.dat.dateca.domain.question.*;
+import com.dat.dateca.domain.student.*;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityNotFoundException;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.*;
+
+@SpringBootTest
+@Transactional
+class QuizTest {
+    @Autowired QuestionService quiz;
+    @Autowired ProvaRepository provas;
+    @Autowired StudentRepository alunos;
+    @Autowired EntityManager em;
+
+    @Test
+    void sorteiaQuestaoPublicaComDuasAlternativasECorrigeSemSubmeterProva() {
+        var id = criarProva(true, VisibilidadeProva.TODOS, null);
+        var aluno = alunos.save(new Student(null, 12345L, "Aluno", null, null, 1, 0));
+        var q = quiz.getQuestionAleatoria();
+        assertThat(q.id()).isEqualTo(id);
+        assertThat(q.statement()).isEqualTo("Pergunta");
+        assertThat(q.alternativeC()).isNull();
+        assertThatThrownBy(() -> quiz.answerQuestion(id.toString(), "D", "12345"))
+                .isInstanceOf(ProvaInvalidaException.class);
+        assertThat(quiz.answerQuestion(id.toString(), "B", "12345").result()).isFalse();
+        assertThat(quiz.answerQuestion(id.toString(), "A", "12345").result()).isTrue();
+        em.flush();
+        em.clear();
+        assertThat(alunos.findById(aluno.getId()).orElseThrow().getPoints()).isEqualTo(5);
+        assertThat(quiz.getQuestionResult()).isEqualTo(new QuestionResultDTO(2, 1));
+    }
+
+    @Test
+    void corrigeRespostaDeAdministradorSemPontuarNemRegistrar() {
+        var id = criarProva(true, VisibilidadeProva.TODOS, null);
+        var q = quiz.getQuestionAleatoria();
+        assertThat(q.provaTitulo()).isEqualTo("Quiz");
+        assertThat(q.numeroQuestao()).isEqualTo(1);
+        assertThat(quiz.answerQuestion(id.toString(), "A", "admin@dateca.com").result()).isTrue();
+        assertThat(quiz.getQuestionResult()).isEqualTo(new QuestionResultDTO(0, 0));
+    }
+
+    @Test
+    void naoSorteiaNemCorrigeQuestoesIndisponiveis() {
+        criarProva(false, VisibilidadeProva.TODOS, null);
+        criarProva(true, VisibilidadeProva.TODOS, LocalDate.now().plusDays(1));
+        var id = criarProva(true, VisibilidadeProva.AMIGOS, null);
+        assertThatThrownBy(quiz::getQuestionAleatoria).isInstanceOf(EntityNotFoundException.class);
+        assertThatThrownBy(() -> quiz.answerQuestion(id.toString(), "A", "12345"))
+                .isInstanceOf(EntityNotFoundException.class).hasMessageContaining("indisponível");
+    }
+
+    @Test
+    void mantemQuestoesAvulsas() {
+        var curso = new Course(new CourseForm(null, "QUIZ", "Quiz", 1, List.of()));
+        em.persist(curso);
+        var q = new QuestionMultipleChoice("Avulsa", PointsEnum.HARD, curso, null, 'B', "A", "B", "C", "D", "E");
+        em.persist(q);
+        alunos.save(new Student(null, 12345L, "Aluno", null, null, 1, 0));
+        em.flush();
+        em.clear();
+        assertThat(quiz.getQuestionAleatoria().id()).isEqualTo(q.getId());
+        assertThat(quiz.answerQuestion(q.getId().toString(), "B", "12345").result()).isTrue();
+    }
+
+    private UUID criarProva(boolean publicada, VisibilidadeProva acesso, LocalDate abertura) {
+        var q = new ProvaQuestaoForm("Pergunta", "Sim", "Não", null, null, null, 'A', null);
+        var form = new ProvaForm("Quiz", null, "Teste", PointsEnum.EASY, null, List.of(q),
+                abertura, null, null, null, acesso, null);
+        return provas.saveAndFlush(new Prova(form, UUID.randomUUID(), publicada)).getQuestoes().getFirst().getId();
+    }
+}

@@ -71,7 +71,7 @@ public class PdfImportProcessor {
     public void process(UUID importJobId) {
         ImportJob job = importJobRepository.findById(importJobId).orElse(null);
         if (job == null) {
-            log.warn("Importação {} não encontrada ao iniciar o processamento (possivelmente cancelada)", importJobId);
+            log.warn("Importação {}  não encontrada ao iniciar o processamento (possivelmente cancelada)", importJobId);
             return;
         }
 

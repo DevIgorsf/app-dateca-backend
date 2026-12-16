@@ -70,4 +70,13 @@ public class Exam {
         question.linkToExam(this);
         this.questions.add(question);
     }
+
+    public void revise(String title, String institution, Integer year, String edition, String subjectArea) {
+        this.title = title;
+        this.institution = institution;
+        this.year = year;
+        this.edition = edition;
+        this.subjectArea = subjectArea;
+        this.questions.clear();
+    }
 }

@@ -97,9 +97,13 @@ public class StudentService {
         return studentRepository.count();
     }
 
+    /** Aluno logado, ou {@code null} quando o usuário é administrador ou professor. */
     public Student getAuthenticatedStudent() {
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        String registrationNumber = ((User) principal).getLogin();
-        return studentRepository.findByRegistrationNumber(registrationNumber);
+        User user = (User) principal;
+        if (user.getRoles() != RoleEnum.STUDENT) {
+            return null;
+        }
+        return studentRepository.findByRegistrationNumber(user.getLogin());
     }
 }

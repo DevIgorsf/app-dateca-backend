@@ -7,13 +7,13 @@ import java.util.UUID;
 
 public record QuestionDraftView(UUID id, Integer number, String statement, boolean annulled,
                                  Character correctAlternativeLabel, Integer sourcePageNumber, boolean needsReview,
-                                 List<AlternativeDraftView> alternatives, List<QuestionImageView> images) {
+                                 List<AlternativeDraftView> alternatives, List<QuestionImageView> images, String topic) {
 
     public static QuestionDraftView from(QuestionDraft question) {
         return new QuestionDraftView(question.getId(), question.getNumber(), question.getStatement(),
                 question.isAnnulled(), question.getCorrectAlternativeLabel(), question.getSourcePageNumber(),
                 question.isNeedsReview(),
                 question.getAlternatives().stream().map(AlternativeDraftView::from).toList(),
-                question.getImages().stream().map(QuestionImageView::from).toList());
+                question.getImages().stream().map(QuestionImageView::from).toList(), question.getTopic());
     }
 }

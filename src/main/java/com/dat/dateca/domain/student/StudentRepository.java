@@ -14,7 +14,15 @@ public interface StudentRepository extends JpaRepository<Student, UUID> {
 
     long count();
 
-    Student findByRegistrationNumber(String registrationNumber);
+    Student findByRegistrationNumber(Long registrationNumber);
+
+    // O login de aluno é a matrícula; administradores entram com e-mail e não têm cadastro de aluno.
+    default Student findByRegistrationNumber(String login) {
+        if (login == null || !login.matches("[0-9]{1,18}")) {
+            return null;
+        }
+        return findByRegistrationNumber(Long.valueOf(login));
+    }
 
     List<Student> findAllByOrderByPointsDesc();
 

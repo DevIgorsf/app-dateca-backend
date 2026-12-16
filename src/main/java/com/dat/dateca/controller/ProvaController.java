@@ -6,6 +6,7 @@ import com.dat.dateca.domain.prova.ProvaAlunoDTO;
 import com.dat.dateca.domain.prova.ProvaCapaDTO;
 import com.dat.dateca.domain.prova.ProvaDetalheDTO;
 import com.dat.dateca.domain.prova.ProvaForm;
+import com.dat.dateca.domain.prova.ProvaQuestaoResumoDTO;
 import com.dat.dateca.domain.prova.ProvaRankingDTO;
 import com.dat.dateca.domain.prova.ProvaResponderForm;
 import com.dat.dateca.domain.prova.ProvaResultadoDTO;
@@ -57,6 +58,11 @@ public class ProvaController {
     @GetMapping("/admin")
     public ResponseEntity<List<ProvaAdminResumoDTO>> listarTodas() {
         return ResponseEntity.ok(provaService.listarTodas());
+    }
+
+    @GetMapping("/admin/questoes")
+    public List<ProvaQuestaoResumoDTO> listarQuestoesAdmin() {
+        return provaService.listarQuestoesAdmin();
     }
 
     @GetMapping("/admin/{id}")

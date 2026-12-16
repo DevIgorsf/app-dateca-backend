@@ -30,13 +30,18 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.time.LocalDateTime;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @ControllerAdvice
 @RestControllerAdvice
 public class GlobalExceptions {
 
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptions.class);
+
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<String> handleException(Exception e) {
+    public ResponseEntity<String> handleException(Exception e, HttpServletRequest request) {
+        log.error("Erro não tratado em {} {}", request.getMethod(), request.getRequestURI(), e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Ocorreu um erro interno no servidor.");
     }
 
@@ -72,6 +77,7 @@ public class GlobalExceptions {
 
     @ExceptionHandler(NullPointerException.class)
     public ResponseEntity<StandardError> nullPointerException(NullPointerException e, HttpServletRequest request) {
+        log.error("NullPointerException em {} {}", request.getMethod(), request.getRequestURI(), e);
         StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.INTERNAL_SERVER_ERROR.value(), HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase(), "Ocorreu uma NullPointerException", request.getRequestURI());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(se);
     }

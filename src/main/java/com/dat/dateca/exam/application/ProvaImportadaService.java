@@ -30,6 +30,10 @@ class ProvaImportadaService {
     private final StudentRepository alunos;
 
     UUID criar(Exam exam, ExamPublicationRequest request) {
+        return gravar(exam, request, null);
+    }
+
+    UUID gravar(Exam exam, ExamPublicationRequest request, Prova prova) {
         List<ProvaQuestaoForm> questoes = new ArrayList<>();
         List<ExamQuestion> origens = new ArrayList<>();
         for (int i = 0; i < request.questions().size(); i++) {
@@ -42,11 +46,18 @@ class ProvaImportadaService {
             throw new PublishValidationException("Inclua pelo menos uma questão não anulada.");
         }
         String disciplina = request.subjectArea();
-        var form = new ProvaForm(request.title(), request.institution(),
-                disciplina == null || disciplina.isBlank() ? "Geral" : disciplina,
-                PointsEnum.REGULAR, null, questoes, null, null, null, null, VisibilidadeProva.TODOS, null);
-        var prova = new Prova(form, criador(request.publishedByUserId()), true);
-        prova.registrarImportador(request.publishedByUserId());
+        if (disciplina == null || disciplina.isBlank()) disciplina = "Geral";
+        if (prova == null) {
+            var form = new ProvaForm(request.title(), request.institution(), disciplina,
+                    PointsEnum.REGULAR, null, questoes, null, null, null, null, VisibilidadeProva.TODOS, null);
+            prova = new Prova(form, criador(request.publishedByUserId()), true);
+            prova.registrarImportador(request.publishedByUserId());
+        } else {
+            prova.atualizar(new ProvaForm(request.title(), request.institution(), disciplina,
+                    prova.getDificuldade(), prova.getCapaUrl(), questoes, prova.getDataAbertura(),
+                    prova.getHoraAbertura(), prova.getDataEncerramento(), prova.getMaxParticipantes(),
+                    prova.getVisibilidade(), null), true);
+        }
         for (int i = 0; i < origens.size(); i++) {
             prova.getQuestoes().get(i).vincularOrigem(origens.get(i));
         }

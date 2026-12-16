@@ -42,16 +42,23 @@ public class ProvaService {
     private FileStoragePort storage;
 
     public List<ProvaResumoDTO> listarMinhas(Student current) {
+        if (current == null) {
+            return List.of();
+        }
         return provaRepository.findByCriadorIdOrderByCriadaEmDesc(current.getId()).stream()
                 .map(prova -> new ProvaResumoDTO(prova, provaSubmissaoRepository.countByProva_Id(prova.getId())))
                 .toList();
     }
 
+    /**
+     * Provas publicadas visíveis ao usuário. {@code current} é nulo para administradores e professores,
+     * que não têm cadastro de aluno: eles veem as provas abertas a todos.
+     */
     public List<ProvaResumoDTO> listarPublicas(Student current) {
         return provaRepository.findByPublicadaTrueOrderByCriadaEmDesc().stream()
-                .filter(prova -> !prova.getCriadorId().equals(current.getId()))
+                .filter(prova -> current == null || !prova.getCriadorId().equals(current.getId()))
                 .filter(prova -> prova.getVisibilidade() != VisibilidadeProva.AMIGOS
-                        || isFriend(prova.getCriadorId(), current.getId()))
+                        || (current != null && isFriend(prova.getCriadorId(), current.getId())))
                 .map(prova -> new ProvaResumoDTO(prova, provaSubmissaoRepository.countByProva_Id(prova.getId())))
                 .toList();
     }
@@ -60,6 +67,11 @@ public class ProvaService {
         Prova prova = getProvaOrThrow(id);
         checkEdicao(prova, current);
         return new ProvaDetalheDTO(prova, provaSubmissaoRepository.countByProva_Id(id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProvaQuestaoResumoDTO> listarQuestoesAdmin() {
+        return provaRepository.listarQuestoesAdmin();
     }
 
     @Transactional(readOnly = true)
@@ -170,7 +182,7 @@ public class ProvaService {
             throw new ProvaConflitoException("Esta prova não está disponível para respostas no momento");
         }
 
-        if (provaSubmissaoRepository.existsByProva_IdAndStudentId(id, current.getId())) {
+        if (current != null && provaSubmissaoRepository.existsByProva_IdAndStudentId(id, current.getId())) {
             throw new ProvaConflitoException("Você já respondeu esta prova");
         }
         return new ProvaAlunoDTO(prova, storage);
@@ -180,6 +192,9 @@ public class ProvaService {
     public ProvaResultadoDTO responder(UUID id, ProvaResponderForm form, Student current) {
         Prova prova = provaRepository.findLockedById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Prova não encontrada: " + id));
+        if (current == null) {
+            throw new ProvaAccessDeniedException("Apenas alunos podem responder provas");
+        }
         checkVisualizacao(prova, current);
 
         if (!"Ativo".equals(prova.getStatusCalculado())) {
@@ -202,6 +217,10 @@ public class ProvaService {
             }
         }
 
+        if (!prova.getQuestoes().stream().map(ProvaQuestao::getId).collect(java.util.stream.Collectors.toSet())
+                .containsAll(respostasPorQuestao.keySet())) {
+            throw new ProvaConflitoException("A prova foi atualizada. Reabra a prova antes de responder.");
+        }
         List<ProvaResposta> respostasSalvas = new ArrayList<>();
         List<ProvaResultadoItemDTO> gabarito = new ArrayList<>();
         int acertos = 0;
@@ -304,7 +323,7 @@ public class ProvaService {
     }
 
     private void checkVisualizacao(Prova prova, Student current) {
-        UUID currentId = current.getId();
+        UUID currentId = current != null ? current.getId() : null;
 
         if (prova.getCriadorId().equals(currentId)) {
             return;
@@ -314,13 +333,14 @@ public class ProvaService {
             throw new ProvaAccessDeniedException();
         }
 
-        if (prova.getVisibilidade() == VisibilidadeProva.AMIGOS && !isFriend(prova.getCriadorId(), currentId)) {
+        if (prova.getVisibilidade() == VisibilidadeProva.AMIGOS
+                && (currentId == null || !isFriend(prova.getCriadorId(), currentId))) {
             throw new ProvaAccessDeniedException();
         }
     }
 
     private void checkEdicao(Prova prova, Student current) {
-        if (!prova.getCriadorId().equals(current.getId())) {
+        if (current == null || !prova.getCriadorId().equals(current.getId())) {
             throw new ProvaAccessDeniedException();
         }
     }

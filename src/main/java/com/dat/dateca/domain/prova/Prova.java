@@ -67,6 +67,11 @@ public class Prova {
         this.usuarioImportadorId = usuarioId;
     }
 
+    public boolean importadaComOrigem() {
+        return publicada && usuarioImportadorId != null && !questoes.isEmpty()
+                && questoes.stream().allMatch(q -> q.getOrigem() != null);
+    }
+
     @Column(name = "criador_id", nullable = false)
     private UUID criadorId;
 

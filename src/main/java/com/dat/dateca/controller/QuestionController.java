@@ -2,13 +2,11 @@ package com.dat.dateca.controller;
 
 import com.dat.dateca.domain.question.*;
 import com.dat.dateca.domain.user.User;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -58,8 +56,7 @@ public class QuestionController {
     }
 
     @PostMapping("/answerQuestion/{id}")
-    @Transactional
-    public ResponseEntity<QuestionAnswerDTO> answerQuestion(HttpServletRequest request,@PathVariable Long id, @RequestBody Map<String, String> requestBody) {
+    public ResponseEntity<QuestionAnswerDTO> answerQuestion(@PathVariable String id, @RequestBody Map<String, String> requestBody) {
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         String registrationNumber = ((User)principal).getLogin();
         String correctAnswer = requestBody.get("correctAnswer");

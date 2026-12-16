@@ -41,6 +41,9 @@ public class ExamQuestion {
     @Column(columnDefinition = "TEXT", nullable = false)
     private String statement;
 
+    @lombok.Setter
+    private String topic;
+
     @Column(name = "correct_alternative_label")
     private Character correctAlternativeLabel;
 

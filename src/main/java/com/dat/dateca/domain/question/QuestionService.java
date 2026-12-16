@@ -2,35 +2,31 @@ package com.dat.dateca.domain.question;
 
 import com.dat.dateca.domain.course.Course;
 import com.dat.dateca.domain.course.CourseRepository;
-import com.dat.dateca.domain.enade.EnadeAllDTO;
-import com.dat.dateca.domain.enade.EnadeAnswerResult;
-import com.dat.dateca.domain.enade.ImageEnade;
 import com.dat.dateca.domain.professor.Professor;
 import com.dat.dateca.domain.professor.ProfessorRepository;
-import com.dat.dateca.domain.student.Student;
+import com.dat.dateca.domain.prova.ProvaInvalidaException;
+import com.dat.dateca.domain.prova.ProvaQuestao;
+import com.dat.dateca.domain.prova.ProvaQuestaoRepository;
 import com.dat.dateca.domain.student.StudentRepository;
-import com.dat.dateca.domain.user.UserRepository;
+import com.dat.dateca.shared.storage.FileStoragePort;
 import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import java.util.Random;
-import java.util.stream.Collectors;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class QuestionService {
 
     @Autowired
     private QuestionMultipleChoiceRepository questionMultipleChoiceRepository;
-
-    @Autowired
-    private UserRepository userRepository;
 
     @Autowired
     private ProfessorRepository professorRepository;
@@ -46,6 +42,12 @@ public class QuestionService {
 
     @Autowired
     private QuestionAnswerResultRepository questionAnswerResultRepository;
+
+    @Autowired
+    private ProvaQuestaoRepository provaQuestoes;
+
+    @Autowired
+    private FileStoragePort storage;
 
     public QuestionMultipleDTO createQuestion(QuestionForm questionForm, String registrationNumber) {
         Professor professor = professorRepository.findByRegistrationNumber(registrationNumber);
@@ -96,48 +98,70 @@ public class QuestionService {
         return "Excluido com sucesso";
     }
 
+    @Transactional(readOnly = true)
     public QuestionMultipleChoiceRandDTO getQuestionAleatoria() {
-        List<Long> multipleChoiceIds = questionMultipleChoiceRepository.findIdsOfMultipleChoiceQuestions();
-
-        if (multipleChoiceIds.isEmpty()) {
-            throw new EntityNotFoundException("Nenhuma pergunta do tipo MULTIPLE_CHOICE encontrada");
+        var avulsas = questionMultipleChoiceRepository.findIdsOfMultipleChoiceQuestions();
+        var agora = LocalDateTime.now();
+        var deProvas = provaQuestoes.idsParaQuiz(agora.toLocalDate(), agora.toLocalTime());
+        int total = avulsas.size() + deProvas.size();
+        if (total == 0) {
+            throw new EntityNotFoundException("Nenhuma questão disponível para o quiz");
         }
-
-        Random random = new Random();
-
-        int indiceSorteado = random.nextInt(multipleChoiceIds.size());
-
-        var question = questionMultipleChoiceRepository.findById(multipleChoiceIds.get(indiceSorteado)).get();
-
-        return new QuestionMultipleChoiceRandDTO(question);
+        int index = ThreadLocalRandom.current().nextInt(total);
+        if (index < avulsas.size()) {
+            var question = questionMultipleChoiceRepository.findById(avulsas.get(index))
+                    .orElseThrow(EntityNotFoundException::new);
+            return new QuestionMultipleChoiceRandDTO(question);
+        }
+        return new QuestionMultipleChoiceRandDTO(questaoDeProva(deProvas.get(index - avulsas.size()), agora), storage);
     }
 
-    public QuestionAnswerDTO answerQuestion(Long id, String answer, String registrationNumber) {
-        var optionalQuestion = questionMultipleChoiceRepository.findById(id);
-        Student stundent = studentRepository.findByRegistrationNumber(registrationNumber);
+    private ProvaQuestao questaoDeProva(UUID id, LocalDateTime agora) {
+        return provaQuestoes.buscarParaQuiz(id, agora.toLocalDate(), agora.toLocalTime())
+                .orElseThrow(() -> new EntityNotFoundException("Questão indisponível para o quiz"));
+    }
 
-        if (optionalQuestion.isEmpty()) {
-            throw new EntityNotFoundException("Nenhuma pergunta do tipo MULTIPLE_CHOICE encontrada");
+    @Transactional
+    public QuestionAnswerDTO answerQuestion(String id, String answer, String registrationNumber) {
+        if (answer == null || !answer.matches("[A-Ea-e]")) {
+            throw new ProvaInvalidaException("Selecione uma alternativa válida");
         }
-
-        QuestionMultipleChoice question = optionalQuestion.get();
-
-        char correctAnswerChar = answer.charAt(0);
-
-        int result =  Character.compare(question.getCorrectAnswer(), correctAnswerChar);
-        QuestionAnswerResult questionAnswerResult;
-        if(result == 0) {
-            questionAnswerResult = new QuestionAnswerResult(question, true);
-            stundent.addPontuacao(question.getPointsEnum().getKey());
+        char escolha = Character.toUpperCase(answer.charAt(0));
+        char gabarito;
+        PointsEnum dificuldade;
+        QuestionAnswerResult resultado;
+        final Long avulsaId;
+        final UUID provaId;
+        try {
+            avulsaId = id.matches("[0-9]+") ? Long.valueOf(id) : null;
+            provaId = avulsaId == null ? UUID.fromString(id) : null;
+        } catch (IllegalArgumentException e) {
+            throw new ProvaInvalidaException("Identificador de questão inválido");
         }
-        else {
-            questionAnswerResult = new QuestionAnswerResult(question, false);
+        if (avulsaId != null) {
+            var q = questionMultipleChoiceRepository.findById(avulsaId)
+                    .orElseThrow(EntityNotFoundException::new);
+            gabarito = Character.toUpperCase(q.getCorrectAnswer());
+            dificuldade = q.getPointsEnum();
+            resultado = new QuestionAnswerResult(q, escolha == gabarito);
+        } else {
+            var q = questaoDeProva(provaId, LocalDateTime.now());
+            if (!q.possuiAlternativa(escolha)) {
+                throw new ProvaInvalidaException("Selecione uma alternativa válida");
+            }
+            gabarito = Character.toUpperCase(q.getCorrectAnswer());
+            dificuldade = q.getProva().getDificuldade();
+            resultado = new QuestionAnswerResult(q.getId(), escolha == gabarito);
         }
-
-        questionAnswerResultRepository.save(questionAnswerResult);
-        studentRepository.save(stundent);
-
-        return new QuestionAnswerDTO(question.getCorrectAnswer(), correctAnswerChar, questionAnswerResult.getCorrect());
+        var aluno = studentRepository.findByRegistrationNumber(registrationNumber);
+        // Professores e administradores podem testar o quiz, mas só respostas de alunos pontuam e entram nas estatísticas.
+        if (aluno != null) {
+            if (resultado.getCorrect()) {
+                aluno.addPontuacao(dificuldade.getKey());
+            }
+            questionAnswerResultRepository.save(resultado);
+        }
+        return new QuestionAnswerDTO(gabarito, escolha, resultado.getCorrect());
     }
 
     public Long getQuestionData() {
