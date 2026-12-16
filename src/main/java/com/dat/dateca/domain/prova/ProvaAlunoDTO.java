@@ -1,10 +1,17 @@
 package com.dat.dateca.domain.prova;
 
-import java.util.Base64;
 import com.dat.dateca.shared.storage.FileStoragePort;
+
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Prova para o aluno responder.
+ *
+ * <p>Numa prova com duração ainda não iniciada, {@code tentativa} é nula e {@code questoes} vem vazia: as questões
+ * só aparecem depois de {@code POST /prova/{id}/iniciar}, que começa a contar o tempo.
+ */
 public record ProvaAlunoDTO(
         UUID id,
         String titulo,
@@ -12,9 +19,18 @@ public record ProvaAlunoDTO(
         String disciplina,
         String dificuldade,
         String capaUrl,
-        List<ProvaQuestaoAlunoDTO> questoes
+        List<ProvaQuestaoAlunoDTO> questoes,
+        int totalQuestoes,
+        Integer duracaoMinutos,
+        boolean gabaritoAoFinal,
+        LocalDateTime gabaritoLiberadoEm,
+        ProvaTentativaDTO tentativa
 ) {
     public ProvaAlunoDTO(Prova prova, FileStoragePort storage) {
+        this(prova, storage, null);
+    }
+
+    public ProvaAlunoDTO(Prova prova, FileStoragePort storage, ProvaTentativaDTO tentativa) {
         this(
                 prova.getId(),
                 prova.getTitulo(),
@@ -22,11 +38,19 @@ public record ProvaAlunoDTO(
                 prova.getDisciplina(),
                 prova.getDificuldade().getDescription(),
                 prova.getCapaUrl(),
-                prova.getQuestoes().stream().map(q -> new ProvaQuestaoAlunoDTO(q,
-                        q.getOrigem() == null ? List.of() : q.getOrigem().getImages().stream()
-                                .map(i -> "data:" + i.getContentType() + ";base64," +
-                                        Base64.getEncoder().encodeToString(storage.load(i.getStorageKey())))
-                                .toList())).toList()
+                prova.getQuestoes().stream().map(q -> ProvaQuestaoAlunoDTO.de(q, storage)).toList(),
+                prova.getQuestoes().size(),
+                prova.getDuracaoMinutos(),
+                prova.isGabaritoAoFinal(),
+                prova.getGabaritoLiberadoEm(),
+                tentativa
         );
+    }
+
+    /** Capa de uma prova com duração ainda não iniciada: sem as questões. */
+    public static ProvaAlunoDTO naoIniciada(Prova prova) {
+        return new ProvaAlunoDTO(prova.getId(), prova.getTitulo(), prova.getDescricao(), prova.getDisciplina(),
+                prova.getDificuldade().getDescription(), prova.getCapaUrl(), List.of(), prova.getQuestoes().size(),
+                prova.getDuracaoMinutos(), prova.isGabaritoAoFinal(), prova.getGabaritoLiberadoEm(), null);
     }
 }

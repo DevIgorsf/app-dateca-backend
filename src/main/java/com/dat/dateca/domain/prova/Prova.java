@@ -1,6 +1,7 @@
 package com.dat.dateca.domain.prova;
 
 import com.dat.dateca.domain.question.PointsEnum;
+import com.dat.dateca.infra.config.ClockConfig;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -16,6 +17,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.UuidGenerator;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -28,6 +31,8 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Prova {
+
+    public static final int DURACAO_MAXIMA_MINUTOS = 600;
 
     @Id
     @UuidGenerator
@@ -63,6 +68,14 @@ public class Prova {
 
     private Long usuarioImportadorId;
 
+    /** Tempo para responder a partir do início da tentativa. Nulo = sem limite. */
+    @Column(name = "duracao_minutos")
+    private Integer duracaoMinutos;
+
+    /** Modo prova: gabarito, nota e ranking só depois do encerramento. */
+    @Column(name = "gabarito_ao_final", nullable = false)
+    private boolean gabaritoAoFinal;
+
     public void registrarImportador(Long usuarioId) {
         this.usuarioImportadorId = usuarioId;
     }
@@ -94,6 +107,8 @@ public class Prova {
         this.maxParticipantes = form.maxParticipantes();
         this.visibilidade = form.visibilidade();
         this.publicada = publicada;
+        this.duracaoMinutos = form.duracaoMinutos();
+        this.gabaritoAoFinal = Boolean.TRUE.equals(form.gabaritoAoFinal());
         this.criadorId = criadorId;
         this.criadaEm = LocalDateTime.now();
         this.questoes = montarQuestoes(form);
@@ -111,6 +126,8 @@ public class Prova {
         this.maxParticipantes = form.maxParticipantes();
         this.visibilidade = form.visibilidade();
         this.publicada = publicada;
+        this.duracaoMinutos = form.duracaoMinutos();
+        this.gabaritoAoFinal = Boolean.TRUE.equals(form.gabaritoAoFinal());
 
         this.questoes.clear();
         this.questoes.addAll(montarQuestoes(form));
@@ -137,14 +154,19 @@ public class Prova {
     }
 
     public String getStatusCalculado() {
+        return getStatusCalculado(Clock.system(ClockConfig.FUSO));
+    }
+
+    /** Datas e horas da prova são de Brasília, mesmo quando a JVM roda em outro fuso. */
+    public String getStatusCalculado(Clock clock) {
         if (!publicada) {
             return "Rascunho";
         }
 
-        LocalDate hoje = LocalDate.now();
+        LocalDate hoje = LocalDate.now(clock);
 
         if (dataAbertura != null && (dataAbertura.isAfter(hoje) ||
-                (dataAbertura.equals(hoje) && horaAbertura != null && LocalTime.now().isBefore(horaAbertura)))) {
+                (dataAbertura.equals(hoje) && horaAbertura != null && LocalTime.now(clock).isBefore(horaAbertura)))) {
             return "Agendado";
         }
 
@@ -155,8 +177,26 @@ public class Prova {
         return "Ativo";
     }
 
+    /** Primeiro instante em que a prova está encerrada: meia-noite do dia seguinte ao encerramento. */
+    public Instant fimDoPeriodo() {
+        return dataEncerramento == null ? null
+                : dataEncerramento.plusDays(1).atStartOfDay(ClockConfig.FUSO).toInstant();
+    }
+
+    public boolean isGabaritoDisponivel(Clock clock) {
+        return !gabaritoAoFinal || "Encerrado".equals(getStatusCalculado(clock));
+    }
+
+    /** Quando o gabarito do modo prova é liberado, em horário de Brasília. Nulo fora do modo prova. */
+    public LocalDateTime getGabaritoLiberadoEm() {
+        return gabaritoAoFinal && dataEncerramento != null ? dataEncerramento.plusDays(1).atStartOfDay() : null;
+    }
+
     public boolean isRankingDisponivel() {
         String status = getStatusCalculado();
+        if (gabaritoAoFinal) {
+            return status.equals("Encerrado");
+        }
         return status.equals("Ativo") || status.equals("Encerrado");
     }
 }

@@ -7,7 +7,7 @@ TypeScript sugeridas — para substituir o mock em `localStorage` de
 
 ## Base URL
 
-Mesma base já usada para os demais endpoints do app (`/aluno`, `/login`, `/questao`, `/enade`
+Mesma base já usada para os demais endpoints do app (`/aluno`, `/login`, `/questao`
 etc.), variando por ambiente (dev/prod).
 
 ## Autenticação
@@ -46,7 +46,7 @@ Authorization: Bearer <token>
 
 ## Enums
 
-### `dificuldade` (reaproveita o `PointsEnum` já usado em Questão/Enade)
+### `dificuldade` (reaproveita o `PointsEnum` já usado em Questão)
 
 | Valor aceito/retornado | Pontuação por acerto |
 |---|---|

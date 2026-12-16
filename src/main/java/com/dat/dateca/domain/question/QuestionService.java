@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -48,6 +49,9 @@ public class QuestionService {
 
     @Autowired
     private FileStoragePort storage;
+
+    @Autowired
+    private ApplicationEventPublisher eventos;
 
     public QuestionMultipleDTO createQuestion(QuestionForm questionForm, String registrationNumber) {
         Professor professor = professorRepository.findByRegistrationNumber(registrationNumber);
@@ -160,6 +164,9 @@ public class QuestionService {
                 aluno.addPontuacao(dificuldade.getKey());
             }
             questionAnswerResultRepository.save(resultado);
+            if (provaId != null) {
+                eventos.publishEvent(new QuestaoQuizRespondidaEvent(aluno.getId(), provaId, escolha));
+            }
         }
         return new QuestionAnswerDTO(gabarito, escolha, resultado.getCorrect());
     }

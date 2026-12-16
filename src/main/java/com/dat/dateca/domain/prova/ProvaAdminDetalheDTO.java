@@ -26,7 +26,9 @@ public record ProvaAdminDetalheDTO(
         UUID criadorId,
         String criadorNome,
         LocalDateTime criadaEm,
-        List<ProvaQuestaoDTO> questoes
+        List<ProvaQuestaoDTO> questoes,
+        Integer duracaoMinutos,
+        boolean gabaritoAoFinal
 ) {
     public ProvaAdminDetalheDTO(Prova prova, long participantes, String criadorNome) {
         this(
@@ -49,7 +51,9 @@ public record ProvaAdminDetalheDTO(
                 prova.getCriadorId(),
                 criadorNome,
                 prova.getCriadaEm(),
-                prova.getQuestoes().stream().map(ProvaQuestaoDTO::new).toList()
+                prova.getQuestoes().stream().map(ProvaQuestaoDTO::new).toList(),
+                prova.getDuracaoMinutos(),
+                prova.isGabaritoAoFinal()
         );
     }
 }

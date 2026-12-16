@@ -1,6 +1,5 @@
 package com.dat.dateca.domain.question;
 
-import com.dat.dateca.domain.enade.EnadeAllDTO;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;

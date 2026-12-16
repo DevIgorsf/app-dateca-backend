@@ -7,11 +7,14 @@ import com.dat.dateca.domain.student.Student;
 import com.dat.dateca.domain.student.StudentRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
@@ -40,6 +43,15 @@ public class ProvaService {
 
     @Autowired
     private FileStoragePort storage;
+
+    @Autowired
+    private ApplicationEventPublisher eventos;
+
+    @Autowired
+    private ProvaTentativaRepository tentativaRepository;
+
+    @Autowired
+    private Clock clock;
 
     public List<ProvaResumoDTO> listarMinhas(Student current) {
         if (current == null) {
@@ -103,6 +115,7 @@ public class ProvaService {
     public ProvaDetalheDTO criar(ProvaForm form, Student current) {
         boolean publicar = deveSerPublicada(form);
         validarQuestoesParaPublicacao(form.questoes(), publicar);
+        validarModoProva(form);
 
         Prova prova = new Prova(form, current.getId(), publicar);
         provaRepository.save(prova);
@@ -117,6 +130,7 @@ public class ProvaService {
 
         boolean publicar = deveSerPublicada(form);
         validarQuestoesParaPublicacao(form.questoes(), publicar);
+        validarModoProva(form);
 
         prova.atualizar(form, publicar);
         provaRepository.save(prova);
@@ -128,6 +142,7 @@ public class ProvaService {
     public void excluir(UUID id, Student current) {
         Prova prova = getProvaOrThrow(id);
         checkEdicao(prova, current);
+        tentativaRepository.deleteByProvaId(id);
         provaRepository.delete(prova);
     }
 
@@ -173,21 +188,85 @@ public class ProvaService {
         return new ProvaCapaDTO(capaUrl);
     }
 
-    @Transactional(readOnly = true)
+    /**
+     * Abre a prova para o aluno. Numa prova sem duração, abrir já registra o início da tentativa. Numa prova
+     * com duração, só devolve a capa: o tempo começa em {@link #iniciar}.
+     */
+    @Transactional(noRollbackFor = ProvaConflitoException.class) // o envio automático precisa ser gravado
     public ProvaAlunoDTO buscarParaAluno(UUID id, Student current) {
-        Prova prova = getProvaOrThrow(id);
+        if (current == null) {
+            Prova prova = getProvaOrThrow(id);
+            checkVisualizacao(prova, current);
+            exigirAtiva(prova, "Esta prova não está disponível para respostas no momento");
+            return new ProvaAlunoDTO(prova, storage);
+        }
+        Prova prova = provaRepository.findLockedById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Prova não encontrada: " + id));
         checkVisualizacao(prova, current);
+        exigirSemSubmissao(prova, current);
 
-        if (!"Ativo".equals(prova.getStatusCalculado())) {
-            throw new ProvaConflitoException("Esta prova não está disponível para respostas no momento");
+        ProvaTentativa tentativa = tentativaRepository.findByProvaIdAndStudentId(id, current.getId()).orElse(null);
+        if (tentativa == null && prova.getDuracaoMinutos() != null) {
+            exigirAtiva(prova, "Esta prova não está disponível para respostas no momento");
+            return ProvaAlunoDTO.naoIniciada(prova);
         }
-
-        if (current != null && provaSubmissaoRepository.existsByProva_IdAndStudentId(id, current.getId())) {
-            throw new ProvaConflitoException("Você já respondeu esta prova");
-        }
-        return new ProvaAlunoDTO(prova, storage);
+        return abrirTentativa(prova, tentativa, current);
     }
 
+    /** Começa a contar o tempo. Idempotente: chamar de novo devolve a mesma tentativa, com o mesmo prazo. */
+    @Transactional(noRollbackFor = ProvaConflitoException.class) // o envio automático precisa ser gravado
+    public ProvaAlunoDTO iniciar(UUID id, Student current) {
+        if (current == null) {
+            throw new ProvaAccessDeniedException("Apenas alunos podem iniciar provas");
+        }
+        Prova prova = provaRepository.findLockedById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Prova não encontrada: " + id));
+        checkVisualizacao(prova, current);
+        exigirSemSubmissao(prova, current);
+        ProvaTentativa tentativa = tentativaRepository.findByProvaIdAndStudentId(id, current.getId()).orElse(null);
+        return abrirTentativa(prova, tentativa, current);
+    }
+
+    private ProvaAlunoDTO abrirTentativa(Prova prova, ProvaTentativa tentativa, Student current) {
+        Instant agora = clock.instant();
+        if (tentativa == null) {
+            tentativa = novaTentativa(prova, current, agora);
+        } else if (tentativa.prazoResposta().expirado(agora)) {
+            finalizar(prova, tentativa, respostasValidasDoRascunho(prova, tentativa), true, agora);
+            throw new ProvaConflitoException("O tempo acabou. As respostas salvas foram enviadas.");
+        } else if (tentativa.getPrazo() == null) {
+            exigirAtiva(prova, "Esta prova não está disponível para respostas no momento");
+        }
+        return new ProvaAlunoDTO(prova, storage, new ProvaTentativaDTO(tentativa, agora));
+    }
+
+    private ProvaTentativa novaTentativa(Prova prova, Student current, Instant agora) {
+        exigirAtiva(prova, "Esta prova não está disponível para respostas no momento");
+        exigirVaga(prova);
+        return tentativaRepository.save(new ProvaTentativa(prova, current.getId(), agora));
+    }
+
+    /** Salva as respostas marcadas até agora, para o envio automático quando o tempo acabar. */
+    @Transactional
+    public ProvaTentativaDTO salvarRascunho(UUID id, ProvaRascunhoForm form, Student current) {
+        if (current == null) {
+            throw new ProvaAccessDeniedException("Apenas alunos podem responder provas");
+        }
+        Prova prova = getProvaOrThrow(id);
+        ProvaTentativa tentativa = tentativaRepository.findByProvaIdAndStudentId(id, current.getId())
+                .orElseThrow(() -> new ProvaConflitoException("Inicie a prova antes de salvar respostas"));
+        Instant agora = clock.instant();
+        if (tentativa.isFinalizada() || !tentativa.prazoResposta().aceitaRespostas(agora)) {
+            throw new ProvaConflitoException("O tempo desta prova acabou");
+        }
+        tentativa.salvarRascunho(lerRespostas(prova, form.respostas()), agora);
+        return new ProvaTentativaDTO(tentativa, agora);
+    }
+
+    /**
+     * Corrige e grava a prova. Depois do fim do tempo (com a tolerância), as respostas enviadas são ignoradas e
+     * vale o rascunho salvo no servidor, como no envio automático.
+     */
     @Transactional
     public ProvaResultadoDTO responder(UUID id, ProvaResponderForm form, Student current) {
         Prova prova = provaRepository.findLockedById(id)
@@ -196,61 +275,148 @@ public class ProvaService {
             throw new ProvaAccessDeniedException("Apenas alunos podem responder provas");
         }
         checkVisualizacao(prova, current);
+        exigirSemSubmissao(prova, current);
 
-        if (!"Ativo".equals(prova.getStatusCalculado())) {
-            throw new ProvaConflitoException("Esta prova não está ativa para respostas no momento");
-        }
-
-        if (provaSubmissaoRepository.existsByProva_IdAndStudentId(id, current.getId())) {
-            throw new ProvaConflitoException("Você já respondeu esta prova");
-        }
-
-        if (prova.getMaxParticipantes() != null
-                && provaSubmissaoRepository.countByProva_Id(id) >= prova.getMaxParticipantes()) {
-            throw new ProvaConflitoException("O limite de participantes desta prova foi atingido");
-        }
-
-        Map<UUID, Character> respostasPorQuestao = new HashMap<>();
-        for (ProvaRespostaForm resposta : form.respostas()) {
-            if (respostasPorQuestao.put(resposta.provaQuestaoId(), resposta.respostaEscolhida()) != null) {
-                throw new ProvaInvalidaException("Questão repetida nas respostas");
+        Instant agora = clock.instant();
+        ProvaTentativa tentativa = tentativaRepository.findByProvaIdAndStudentId(id, current.getId()).orElse(null);
+        if (tentativa == null) {
+            if (prova.getDuracaoMinutos() != null) {
+                throw new ProvaConflitoException("Inicie a prova antes de responder");
             }
+            tentativa = novaTentativa(prova, current, agora);
         }
 
-        if (!prova.getQuestoes().stream().map(ProvaQuestao::getId).collect(java.util.stream.Collectors.toSet())
-                .containsAll(respostasPorQuestao.keySet())) {
-            throw new ProvaConflitoException("A prova foi atualizada. Reabra a prova antes de responder.");
+        if (tentativa.prazoResposta().expirado(agora)) {
+            return finalizar(prova, tentativa, respostasValidasDoRascunho(prova, tentativa), true, agora);
         }
+        if (tentativa.getPrazo() == null) {
+            exigirAtiva(prova, "Esta prova não está ativa para respostas no momento");
+        }
+        return finalizar(prova, tentativa, lerRespostas(prova, form.respostas()), false, agora);
+    }
+
+    /** Resultado da prova já respondida pelo aluno. No modo prova, o gabarito só vem depois do encerramento. */
+    @Transactional
+    public ProvaResultadoDTO resultado(UUID id, Student current) {
+        if (current == null) {
+            throw new ProvaAccessDeniedException("Apenas alunos têm resultado de prova");
+        }
+        Prova prova = getProvaOrThrow(id);
+        ProvaTentativa tentativa = tentativaRepository.findByProvaIdAndStudentId(id, current.getId()).orElse(null);
+        if (tentativa != null && !tentativa.isFinalizada()) {
+            finalizarSeVencida(tentativa.getId());
+        }
+        ProvaSubmissao submissao = provaSubmissaoRepository.findByProva_IdAndStudentId(id, current.getId())
+                .orElseThrow(() -> new EntityNotFoundException("Você ainda não respondeu esta prova"));
+        boolean automatico = tentativa != null && tentativa.isEnvioAutomatico();
+        return ProvaResultadoDTO.de(prova, submissao, automatico, clock);
+    }
+
+    /**
+     * Envia com o rascunho uma tentativa cujo tempo acabou. Seguro com várias instâncias: a prova fica travada e a
+     * existência da submissão é conferida depois da trava.
+     *
+     * @return se a tentativa foi enviada agora
+     */
+    @Transactional
+    public boolean finalizarSeVencida(UUID tentativaId) {
+        ProvaTentativa tentativa = tentativaRepository.findById(tentativaId).orElse(null);
+        if (tentativa == null || tentativa.isFinalizada()) {
+            return false;
+        }
+        Prova prova = provaRepository.findLockedById(tentativa.getProvaId()).orElse(null);
+        if (prova == null) {
+            tentativaRepository.delete(tentativa);
+            return false;
+        }
+        Instant agora = clock.instant();
+        if (!tentativa.prazoResposta().expirado(agora)
+                || provaSubmissaoRepository.existsByProva_IdAndStudentId(prova.getId(), tentativa.getStudentId())) {
+            return false;
+        }
+        finalizar(prova, tentativa, respostasValidasDoRascunho(prova, tentativa), true, agora);
+        return true;
+    }
+
+    private ProvaResultadoDTO finalizar(Prova prova, ProvaTentativa tentativa, Map<UUID, Character> respostas,
+                                        boolean automatico, Instant agora) {
         List<ProvaResposta> respostasSalvas = new ArrayList<>();
-        List<ProvaResultadoItemDTO> gabarito = new ArrayList<>();
         int acertos = 0;
-
         for (ProvaQuestao questao : prova.getQuestoes()) {
-            Character escolhida = respostasPorQuestao.get(questao.getId());
-            if (escolhida != null && !questao.possuiAlternativa(escolhida)) {
-                throw new ProvaInvalidaException("Selecione uma alternativa válida para cada questão");
-            }
-            boolean correta = escolhida != null && questao.getCorrectAnswer() != null
-                    && Character.toUpperCase(questao.getCorrectAnswer()) == Character.toUpperCase(escolhida);
-
-            if (correta) {
+            Character escolhida = respostas.get(questao.getId());
+            if (questao.acertou(escolhida)) {
                 acertos++;
             }
-
             if (escolhida != null) {
                 respostasSalvas.add(new ProvaResposta(questao.getId(), escolhida));
             }
-
-            gabarito.add(new ProvaResultadoItemDTO(
-                    questao.getId(), questao.getCorrectAnswer(), escolhida, correta, questao.getComment()));
         }
 
         int pontuacao = acertos * prova.getDificuldade().getKey();
-
-        ProvaSubmissao submissao = new ProvaSubmissao(prova, current.getId(), respostasSalvas, pontuacao, acertos);
+        ProvaSubmissao submissao = new ProvaSubmissao(prova, tentativa.getStudentId(), respostasSalvas, pontuacao, acertos);
         provaSubmissaoRepository.save(submissao);
+        tentativa.finalizar(agora, automatico);
+        eventos.publishEvent(new ProvaRespondidaEvent(submissao.getId(), prova.getId(), tentativa.getStudentId()));
 
-        return new ProvaResultadoDTO(pontuacao, prova.getQuestoes().size(), acertos, gabarito);
+        return ProvaResultadoDTO.de(prova, submissao, automatico, clock);
+    }
+
+    /** Valida as respostas enviadas: questões da versão atual da prova e alternativas existentes. */
+    private Map<UUID, Character> lerRespostas(Prova prova, List<ProvaRespostaForm> respostas) {
+        Map<UUID, ProvaQuestao> questoes = new HashMap<>();
+        prova.getQuestoes().forEach(q -> questoes.put(q.getId(), q));
+
+        Map<UUID, Character> respostasPorQuestao = new HashMap<>();
+        for (ProvaRespostaForm resposta : respostas) {
+            if (respostasPorQuestao.put(resposta.provaQuestaoId(), resposta.respostaEscolhida()) != null) {
+                throw new ProvaInvalidaException("Questão repetida nas respostas");
+            }
+            ProvaQuestao questao = questoes.get(resposta.provaQuestaoId());
+            if (questao == null) {
+                throw new ProvaConflitoException("A prova foi atualizada. Reabra a prova antes de responder.");
+            }
+            if (!questao.possuiAlternativa(resposta.respostaEscolhida())) {
+                throw new ProvaInvalidaException("Selecione uma alternativa válida para cada questão");
+            }
+        }
+        return respostasPorQuestao;
+    }
+
+    /** O rascunho já foi validado ao salvar; descarta só o que a edição da prova tornou inválido. */
+    private Map<UUID, Character> respostasValidasDoRascunho(Prova prova, ProvaTentativa tentativa) {
+        Map<UUID, Character> rascunho = tentativa.rascunhoPorQuestao();
+        Map<UUID, Character> validas = new HashMap<>();
+        for (ProvaQuestao questao : prova.getQuestoes()) {
+            Character letra = rascunho.get(questao.getId());
+            if (letra != null && questao.possuiAlternativa(letra)) {
+                validas.put(questao.getId(), letra);
+            }
+        }
+        return validas;
+    }
+
+    private void exigirAtiva(Prova prova, String mensagem) {
+        if (!"Ativo".equals(prova.getStatusCalculado(clock))) {
+            throw new ProvaConflitoException(mensagem);
+        }
+    }
+
+    private void exigirSemSubmissao(Prova prova, Student current) {
+        if (provaSubmissaoRepository.existsByProva_IdAndStudentId(prova.getId(), current.getId())) {
+            throw new ProvaConflitoException("Você já respondeu esta prova");
+        }
+    }
+
+    /** Uma tentativa em andamento já reserva a vaga. */
+    private void exigirVaga(Prova prova) {
+        if (prova.getMaxParticipantes() == null) {
+            return;
+        }
+        long ocupadas = provaSubmissaoRepository.countByProva_Id(prova.getId())
+                + tentativaRepository.countByProvaIdAndFinalizadaEmIsNull(prova.getId());
+        if (ocupadas >= prova.getMaxParticipantes()) {
+            throw new ProvaConflitoException("O limite de participantes desta prova foi atingido");
+        }
     }
 
     public List<ProvaRankingDTO> ranking(UUID id, Student current) {
@@ -312,6 +478,13 @@ public class ProvaService {
         return resultado;
     }
 
+    @Transactional(readOnly = true)
+    public ProvaRelatorioDTO relatorioAdmin(UUID id) {
+        Prova prova = getProvaOrThrow(id);
+        return ProvaRelatorioCalculator.calcular(
+                id, prova.getQuestoes(), provaSubmissaoRepository.findWithRespostasByProva_Id(id));
+    }
+
     private String nomeAlternativo(Prova prova) {
         return prova.getUsuarioImportadorId() != null ? "Equipe DATECA" : "Desconhecido";
     }
@@ -342,6 +515,13 @@ public class ProvaService {
     private void checkEdicao(Prova prova, Student current) {
         if (current == null || !prova.getCriadorId().equals(current.getId())) {
             throw new ProvaAccessDeniedException();
+        }
+    }
+
+    /** Sem data de encerramento, o gabarito do modo prova nunca seria liberado. */
+    private void validarModoProva(ProvaForm form) {
+        if (Boolean.TRUE.equals(form.gabaritoAoFinal()) && form.dataEncerramento() == null) {
+            throw new ProvaInvalidaException("O modo prova precisa de uma data de encerramento");
         }
     }
 

@@ -19,7 +19,9 @@ public record ProvaResumoDTO(
         LocalDate dataEncerramento,
         Integer maxParticipantes,
         String visibilidade,
-        LocalDateTime criadaEm
+        LocalDateTime criadaEm,
+        Integer duracaoMinutos,
+        boolean gabaritoAoFinal
 ) {
     public ProvaResumoDTO(Prova prova, long participantes) {
         this(
@@ -36,7 +38,9 @@ public record ProvaResumoDTO(
                 prova.getDataEncerramento(),
                 prova.getMaxParticipantes(),
                 prova.getVisibilidade().name(),
-                prova.getCriadaEm()
+                prova.getCriadaEm(),
+                prova.getDuracaoMinutos(),
+                prova.isGabaritoAoFinal()
         );
     }
 }

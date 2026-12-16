@@ -23,7 +23,9 @@ public record ProvaDetalheDTO(
         String visibilidade,
         UUID criadorId,
         LocalDateTime criadaEm,
-        List<ProvaQuestaoDTO> questoes
+        List<ProvaQuestaoDTO> questoes,
+        Integer duracaoMinutos,
+        boolean gabaritoAoFinal
 ) {
     public ProvaDetalheDTO(Prova prova, long participantes) {
         this(
@@ -43,7 +45,9 @@ public record ProvaDetalheDTO(
                 prova.getVisibilidade().name(),
                 prova.getCriadorId(),
                 prova.getCriadaEm(),
-                prova.getQuestoes().stream().map(ProvaQuestaoDTO::new).toList()
+                prova.getQuestoes().stream().map(ProvaQuestaoDTO::new).toList(),
+                prova.getDuracaoMinutos(),
+                prova.isGabaritoAoFinal()
         );
     }
 }

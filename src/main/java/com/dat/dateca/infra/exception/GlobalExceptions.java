@@ -1,5 +1,9 @@
 package com.dat.dateca.infra.exception;
 
+import com.dat.dateca.domain.caderno.CadernoConflitoException;
+import com.dat.dateca.domain.caderno.CadernoInvalidoException;
+import com.dat.dateca.domain.simulado.SimuladoConflitoException;
+import com.dat.dateca.domain.simulado.SimuladoInvalidoException;
 import com.dat.dateca.domain.friendship.BlockedUserException;
 import com.dat.dateca.domain.friendship.CannotFriendYourselfException;
 import com.dat.dateca.domain.friendship.DuplicateFriendshipException;
@@ -132,6 +136,30 @@ public class GlobalExceptions {
 
     @ExceptionHandler(ProvaInvalidaException.class)
     public ResponseEntity<StandardError> provaInvalidaException(ProvaInvalidaException e, HttpServletRequest request) {
+        StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.getReasonPhrase(), e.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(se);
+    }
+
+    @ExceptionHandler(CadernoConflitoException.class)
+    public ResponseEntity<StandardError> cadernoConflitoException(CadernoConflitoException e, HttpServletRequest request) {
+        StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.CONFLICT.value(), HttpStatus.CONFLICT.getReasonPhrase(), e.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(se);
+    }
+
+    @ExceptionHandler(CadernoInvalidoException.class)
+    public ResponseEntity<StandardError> cadernoInvalidoException(CadernoInvalidoException e, HttpServletRequest request) {
+        StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.getReasonPhrase(), e.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(se);
+    }
+
+    @ExceptionHandler(SimuladoConflitoException.class)
+    public ResponseEntity<StandardError> simuladoConflitoException(SimuladoConflitoException e, HttpServletRequest request) {
+        StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.CONFLICT.value(), HttpStatus.CONFLICT.getReasonPhrase(), e.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(se);
+    }
+
+    @ExceptionHandler(SimuladoInvalidoException.class)
+    public ResponseEntity<StandardError> simuladoInvalidoException(SimuladoInvalidoException e, HttpServletRequest request) {
         StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.getReasonPhrase(), e.getMessage(), request.getRequestURI());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(se);
     }

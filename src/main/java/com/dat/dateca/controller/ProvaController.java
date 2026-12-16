@@ -8,10 +8,13 @@ import com.dat.dateca.domain.prova.ProvaDetalheDTO;
 import com.dat.dateca.domain.prova.ProvaForm;
 import com.dat.dateca.domain.prova.ProvaQuestaoResumoDTO;
 import com.dat.dateca.domain.prova.ProvaRankingDTO;
+import com.dat.dateca.domain.prova.ProvaRascunhoForm;
+import com.dat.dateca.domain.prova.ProvaRelatorioDTO;
 import com.dat.dateca.domain.prova.ProvaResponderForm;
 import com.dat.dateca.domain.prova.ProvaResultadoDTO;
 import com.dat.dateca.domain.prova.ProvaResumoDTO;
 import com.dat.dateca.domain.prova.ProvaService;
+import com.dat.dateca.domain.prova.ProvaTentativaDTO;
 import com.dat.dateca.domain.student.Student;
 import com.dat.dateca.domain.student.StudentService;
 import jakarta.validation.Valid;
@@ -75,6 +78,11 @@ public class ProvaController {
         return ResponseEntity.ok(provaService.rankingAdmin(id));
     }
 
+    @GetMapping("/admin/{id}/relatorio")
+    public ResponseEntity<ProvaRelatorioDTO> relatorioAdmin(@PathVariable UUID id) {
+        return ResponseEntity.ok(provaService.relatorioAdmin(id));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<ProvaDetalheDTO> buscarDetalhe(@PathVariable UUID id) {
         Student current = studentService.getAuthenticatedStudent();
@@ -120,6 +128,26 @@ public class ProvaController {
     public ResponseEntity<ProvaAlunoDTO> buscarParaAluno(@PathVariable UUID id) {
         Student current = studentService.getAuthenticatedStudent();
         return ResponseEntity.ok(provaService.buscarParaAluno(id, current));
+    }
+
+    /** Começa a contar o tempo de uma prova com duração. Idempotente. */
+    @PostMapping("/{id}/iniciar")
+    public ResponseEntity<ProvaAlunoDTO> iniciar(@PathVariable UUID id) {
+        Student current = studentService.getAuthenticatedStudent();
+        return ResponseEntity.ok(provaService.iniciar(id, current));
+    }
+
+    @PutMapping("/{id}/tentativa/respostas")
+    public ResponseEntity<ProvaTentativaDTO> salvarRascunho(@PathVariable UUID id,
+                                                            @RequestBody @Valid ProvaRascunhoForm form) {
+        Student current = studentService.getAuthenticatedStudent();
+        return ResponseEntity.ok(provaService.salvarRascunho(id, form, current));
+    }
+
+    @GetMapping("/{id}/resultado")
+    public ResponseEntity<ProvaResultadoDTO> resultado(@PathVariable UUID id) {
+        Student current = studentService.getAuthenticatedStudent();
+        return ResponseEntity.ok(provaService.resultado(id, current));
     }
 
     @PostMapping("/{id}/responder")

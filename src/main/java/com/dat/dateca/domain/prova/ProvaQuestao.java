@@ -72,6 +72,12 @@ public class ProvaQuestao {
         return texto != null && !texto.isBlank();
     }
 
+    /** Uma resposta em branco ({@code null}) conta como erro. */
+    public boolean acertou(Character escolhida) {
+        return escolhida != null && correctAnswer != null
+                && Character.toUpperCase(correctAnswer) == Character.toUpperCase(escolhida);
+    }
+
     public void vincularOrigem(ExamQuestion origem) {
         this.origem = origem;
     }

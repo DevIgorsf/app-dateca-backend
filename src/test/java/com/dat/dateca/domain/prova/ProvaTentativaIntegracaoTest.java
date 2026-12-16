@@ -1,0 +1,215 @@
+package com.dat.dateca.domain.prova;
+
+import com.dat.dateca.domain.question.PointsEnum;
+import com.dat.dateca.infra.config.ClockConfig;
+import com.dat.dateca.domain.student.Student;
+import com.dat.dateca.domain.student.StudentCadastro;
+import com.dat.dateca.domain.student.StudentRepository;
+import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/** Usa o MySQL do perfil dev; cada teste é desfeito no fim. O fim do tempo é simulado recuando o prazo gravado. */
+@SpringBootTest
+@Transactional
+class ProvaTentativaIntegracaoTest {
+
+    @Autowired ProvaService provaService;
+    @Autowired ProvaRepository provas;
+    @Autowired ProvaTentativaRepository tentativas;
+    @Autowired ProvaQuestaoRepository questoes;
+    @Autowired StudentRepository alunos;
+    @Autowired EntityManager em;
+
+    @Test
+    void provaComDuracaoSoMostraAsQuestoesDepoisDeIniciarEOPrazoNaoMuda() {
+        Student aluno = aluno(990000701L);
+        Prova prova = prova(30, false);
+
+        ProvaAlunoDTO capa = provaService.buscarParaAluno(prova.getId(), aluno);
+        assertThat(capa.questoes()).isEmpty();
+        assertThat(capa.tentativa()).isNull();
+        assertThat(capa.totalQuestoes()).isEqualTo(2);
+        assertThatThrownBy(() -> provaService.responder(prova.getId(), respostas(prova, 'A', 'B'), aluno))
+                .isInstanceOf(ProvaConflitoException.class).hasMessageContaining("Inicie");
+
+        ProvaAlunoDTO iniciada = provaService.iniciar(prova.getId(), aluno);
+        assertThat(iniciada.questoes()).hasSize(2);
+        assertThat(Duration.between(iniciada.tentativa().iniciadoEm(), iniciada.tentativa().prazo()))
+                .isEqualTo(Duration.ofMinutes(30));
+
+        ProvaAlunoDTO deNovo = provaService.iniciar(prova.getId(), aluno);
+        assertThat(deNovo.tentativa().prazo()).isEqualTo(iniciada.tentativa().prazo());
+    }
+
+    @Test
+    void dentroDoPrazoValemAsRespostasEnviadasComQuestaoEmBranco() {
+        Student aluno = aluno(990000702L);
+        Prova prova = prova(30, false);
+        provaService.iniciar(prova.getId(), aluno);
+
+        UUID q1 = prova.getQuestoes().getFirst().getId();
+        ProvaResultadoDTO resultado = provaService.responder(prova.getId(),
+                new ProvaResponderForm(List.of(new ProvaRespostaForm(q1, 'A'))), aluno);
+
+        assertThat(resultado.acertos()).isEqualTo(1);
+        assertThat(resultado.gabarito()).hasSize(2);
+        assertThat(resultado.envioAutomatico()).isFalse();
+    }
+
+    @Test
+    void depoisDoPrazoValeORascunhoEAsRespostasEnviadasSaoIgnoradas() {
+        Student aluno = aluno(990000703L);
+        Prova prova = prova(30, false);
+        provaService.iniciar(prova.getId(), aluno);
+        UUID q1 = prova.getQuestoes().get(0).getId();
+        provaService.salvarRascunho(prova.getId(),
+                new ProvaRascunhoForm(List.of(new ProvaRespostaForm(q1, 'A'))), aluno);
+
+        acabarOTempo(prova, aluno, PrazoResposta.TOLERANCIA.plusSeconds(1));
+
+        assertThatThrownBy(() -> provaService.salvarRascunho(prova.getId(),
+                new ProvaRascunhoForm(List.of(new ProvaRespostaForm(q1, 'B'))), aluno))
+                .isInstanceOf(ProvaConflitoException.class);
+        ProvaResultadoDTO resultado = provaService.responder(prova.getId(), respostas(prova, 'A', 'B'), aluno);
+        assertThat(resultado.envioAutomatico()).isTrue();
+        assertThat(resultado.acertos()).isEqualTo(1);
+        assertThat(resultado.gabarito().get(1).respostaEscolhida()).isNull();
+    }
+
+    @Test
+    void dentroDaToleranciaAindaValemAsRespostasEnviadas() {
+        Student aluno = aluno(990000704L);
+        Prova prova = prova(30, false);
+        provaService.iniciar(prova.getId(), aluno);
+
+        acabarOTempo(prova, aluno, PrazoResposta.TOLERANCIA.minusSeconds(5));
+
+        ProvaResultadoDTO resultado = provaService.responder(prova.getId(), respostas(prova, 'A', 'B'), aluno);
+        assertThat(resultado.envioAutomatico()).isFalse();
+        assertThat(resultado.acertos()).isEqualTo(2);
+    }
+
+    @Test
+    void envioAutomaticoDaTentativaVencidaAconteceUmaVezSo() {
+        Student aluno = aluno(990000705L);
+        Prova prova = prova(30, false);
+        provaService.iniciar(prova.getId(), aluno);
+        acabarOTempo(prova, aluno, Duration.ofMinutes(5));
+        UUID tentativa = tentativas.findByProvaIdAndStudentId(prova.getId(), aluno.getId()).orElseThrow().getId();
+
+        assertThat(tentativas.idsVencidas(Instant.now().minus(PrazoResposta.TOLERANCIA))).contains(tentativa);
+        assertThat(provaService.finalizarSeVencida(tentativa)).isTrue();
+        assertThat(provaService.finalizarSeVencida(tentativa)).isFalse();
+
+        ProvaResultadoDTO resultado = provaService.resultado(prova.getId(), aluno);
+        assertThat(resultado.envioAutomatico()).isTrue();
+        assertThat(resultado.acertos()).isZero();
+        assertThatThrownBy(() -> provaService.iniciar(prova.getId(), aluno))
+                .isInstanceOf(ProvaConflitoException.class).hasMessageContaining("já respondeu");
+    }
+
+    @Test
+    void modoProvaEscondeNotaGabaritoERankingAteOEncerramento() {
+        Student aluno = aluno(990000706L);
+        Prova prova = prova(null, true);
+        provaService.buscarParaAluno(prova.getId(), aluno);
+
+        ProvaResultadoDTO resultado = provaService.responder(prova.getId(), respostas(prova, 'A', 'B'), aluno);
+
+        assertThat(resultado.gabaritoDisponivel()).isFalse();
+        assertThat(resultado.acertos()).isNull();
+        assertThat(resultado.pontuacao()).isNull();
+        assertThat(resultado.gabarito()).isEmpty();
+        assertThat(resultado.totalQuestoes()).isEqualTo(2);
+        assertThat(resultado.gabaritoLiberadoEm()).isEqualTo(prova.getDataEncerramento().plusDays(1).atStartOfDay());
+        assertThat(provaService.resultado(prova.getId(), aluno).gabarito()).isEmpty();
+        assertThatThrownBy(() -> provaService.ranking(prova.getId(), aluno))
+                .isInstanceOf(ProvaConflitoException.class);
+    }
+
+    @Test
+    void modoProvaPrecisaDeEncerramento() {
+        Student criador = aluno(990000707L);
+        var form = new ProvaForm("Modo prova", null, "Geral", PointsEnum.EASY, null, questoes(), null, null, null,
+                null, VisibilidadeProva.TODOS, null, null, true);
+
+        assertThatThrownBy(() -> provaService.criar(form, criador))
+                .isInstanceOf(ProvaInvalidaException.class).hasMessageContaining("encerramento");
+    }
+
+    @Test
+    void resultadoDeOutroAlunoNaoExiste() {
+        Student ana = aluno(990000708L);
+        Student bia = aluno(990000709L);
+        Prova prova = prova(null, false);
+        provaService.responder(prova.getId(), respostas(prova, 'A', 'B'), ana);
+
+        assertThatThrownBy(() -> provaService.resultado(prova.getId(), bia))
+                .isInstanceOf(jakarta.persistence.EntityNotFoundException.class);
+        assertThatThrownBy(() -> provaService.resultado(prova.getId(), null))
+                .isInstanceOf(ProvaAccessDeniedException.class);
+    }
+
+    @Test
+    void quizNaoUsaQuestoesDeProvaComTempoOuEmModoProva() {
+        Prova livre = prova(null, false);
+        Prova cronometrada = prova(30, false);
+        Prova modoProva = prova(null, true);
+        LocalDate hoje = LocalDate.now(ClockConfig.FUSO);
+        LocalTime hora = LocalTime.now(ClockConfig.FUSO);
+
+        assertThat(questoes.buscarParaQuiz(livre.getQuestoes().getFirst().getId(), hoje, hora)).isPresent();
+        assertThat(questoes.buscarParaQuiz(cronometrada.getQuestoes().getFirst().getId(), hoje, hora)).isEmpty();
+        assertThat(questoes.buscarParaQuiz(modoProva.getQuestoes().getFirst().getId(), hoje, hora)).isEmpty();
+    }
+
+    /** Recua o início e o prazo da tentativa: o tempo acabou há {@code atraso}. */
+    private void acabarOTempo(Prova prova, Student aluno, Duration atraso) {
+        em.flush();
+        Instant prazo = Instant.now().minus(atraso);
+        em.createQuery("update ProvaTentativa t set t.prazo = :prazo, t.iniciadoEm = :inicio "
+                        + "where t.provaId = :prova and t.studentId = :aluno")
+                .setParameter("prazo", prazo)
+                .setParameter("inicio", prazo.minus(Duration.ofMinutes(prova.getDuracaoMinutos())))
+                .setParameter("prova", prova.getId())
+                .setParameter("aluno", aluno.getId())
+                .executeUpdate();
+        em.clear();
+    }
+
+    private ProvaResponderForm respostas(Prova prova, char primeira, char segunda) {
+        return new ProvaResponderForm(List.of(
+                new ProvaRespostaForm(prova.getQuestoes().get(0).getId(), primeira),
+                new ProvaRespostaForm(prova.getQuestoes().get(1).getId(), segunda)));
+    }
+
+    private static List<ProvaQuestaoForm> questoes() {
+        return List.of(
+                new ProvaQuestaoForm("Q1", "a", "b", "c", "d", "e", 'A', null),
+                new ProvaQuestaoForm("Q2", "a", "b", "c", "d", "e", 'B', "Comentário"));
+    }
+
+    private Prova prova(Integer duracao, boolean modoProva) {
+        var form = new ProvaForm("Prova", null, "Geral", PointsEnum.EASY, null, questoes(), null, null,
+                LocalDate.now().plusDays(3), null, VisibilidadeProva.TODOS, null, duracao, modoProva);
+        return provas.saveAndFlush(new Prova(form, UUID.randomUUID(), true));
+    }
+
+    private Student aluno(long matricula) {
+        return alunos.save(new Student(new StudentCadastro(matricula, "Aluno " + matricula, "1",
+                matricula + "@example.org")));
+    }
+}

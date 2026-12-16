@@ -1,6 +1,5 @@
 package com.dat.dateca.domain.question;
 
-import com.dat.dateca.domain.enade.Enade;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

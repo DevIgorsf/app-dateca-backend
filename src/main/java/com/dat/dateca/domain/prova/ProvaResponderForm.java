@@ -1,11 +1,12 @@
 package com.dat.dateca.domain.prova;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.List;
 
+/** Questões sem resposta podem ficar de fora: contam como erro. */
 public record ProvaResponderForm(
-        @NotEmpty @Valid List<ProvaRespostaForm> respostas
+        @NotNull @Valid List<ProvaRespostaForm> respostas
 ) {
 }

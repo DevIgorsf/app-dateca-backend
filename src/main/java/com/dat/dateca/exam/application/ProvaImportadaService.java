@@ -56,7 +56,7 @@ class ProvaImportadaService {
             prova.atualizar(new ProvaForm(request.title(), request.institution(), disciplina,
                     prova.getDificuldade(), prova.getCapaUrl(), questoes, prova.getDataAbertura(),
                     prova.getHoraAbertura(), prova.getDataEncerramento(), prova.getMaxParticipantes(),
-                    prova.getVisibilidade(), null), true);
+                    prova.getVisibilidade(), null, prova.getDuracaoMinutos(), prova.isGabaritoAoFinal()), true);
         }
         for (int i = 0; i < origens.size(); i++) {
             prova.getQuestoes().get(i).vincularOrigem(origens.get(i));

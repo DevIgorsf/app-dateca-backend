@@ -2,7 +2,6 @@ package com.dat.dateca.domain.question;
 
 import com.dat.dateca.domain.course.Course;
 import com.dat.dateca.domain.course.CourseDTO;
-import com.dat.dateca.domain.enade.ImageEnadeDTO;
 
 import java.util.List;
 
