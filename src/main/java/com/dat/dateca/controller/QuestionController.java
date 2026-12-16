@@ -1,5 +1,6 @@
 package com.dat.dateca.controller;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.dat.dateca.domain.question.*;
 import com.dat.dateca.domain.user.User;
 import jakarta.validation.Valid;
@@ -23,6 +24,9 @@ public class QuestionController {
     @Autowired
     private ImageQuestionRepository imageQuestionRepository;
 
+    @Autowired
+    private QuestaoBancoService questaoBancoService;
+
     @PostMapping
     public ResponseEntity<QuestionMultipleDTO> createQuestion(@RequestBody @Valid QuestionForm questionForm) {
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -38,6 +42,12 @@ public class QuestionController {
     @GetMapping
     public ResponseEntity<List<QuestionMultipleAllDTO>> getAllQuestion() {
         return ResponseEntity.ok().body(questionService.getAllQuestion());
+    }
+
+    /** Banco de questões do painel, com a dificuldade calibrada pelo histórico de acertos. */
+    @GetMapping("/banco")
+    public ResponseEntity<List<QuestaoBancoDTO>> getBanco(@AuthenticationPrincipal User usuario) {
+        return ResponseEntity.ok(questaoBancoService.listar(usuario));
     }
 
     @GetMapping("/{id}")
