@@ -1,0 +1,33 @@
+services:
+  api:
+    environment:
+      DATECA_METRICS_TOKEN: ${DATECA_METRICS_TOKEN:?Defina DATECA_METRICS_TOKEN}
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${DATECA_PROMETHEUS_PORT:-9090}:9090"
+    secrets:
+      - metrics_token
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+  grafana:
+    image: grafana/grafana:12.1.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${DATECA_GRAFANA_PORT:-3000}:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${DATECA_GRAFANA_PASSWORD:?Defina DATECA_GRAFANA_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/dateca.json
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+secrets:
+  metrics_token:
+    environment: DATECA_METRICS_TOKEN
+volumes:
+  prometheus-data:
+  grafana-data:

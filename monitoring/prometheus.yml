@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: dateca
+    metrics_path: /actuator/prometheus
+    http_headers:
+      X-Dateca-Metrics:
+        files: [/run/secrets/metrics_token]
+    static_configs:
+      - targets: ['api:8080']

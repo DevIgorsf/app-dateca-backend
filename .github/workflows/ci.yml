@@ -30,3 +30,4 @@ jobs:
           DATABASE_USER: dateca
           DATABASE_PASSWORD: ephemeral-ci-only
           DATECA_FLYWAY_ENABLED: "true"
+          DATECA_DDL_AUTO: validate

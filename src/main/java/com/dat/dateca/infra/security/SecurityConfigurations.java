@@ -36,6 +36,15 @@ public class SecurityConfigurations implements WebMvcConfigurer {
         registry.addInterceptor(limiter);
     }
 
+    @org.springframework.beans.factory.annotation.Value("${DATECA_METRICS_TOKEN:}")
+    private String metricsToken;
+
+    private boolean coletaAutorizada(String token) {
+        return !metricsToken.isBlank() && token != null && java.security.MessageDigest.isEqual(
+                metricsToken.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                token.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http.cors(Customizer.withDefaults())
@@ -44,6 +53,9 @@ public class SecurityConfigurations implements WebMvcConfigurer {
                         response.setStatus(request.getHeader("Authorization") == null ? 403 : 401)))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers("/actuator/prometheus").access((authentication, context) ->
+                                new org.springframework.security.authorization.AuthorizationDecision(
+                                        coletaAutorizada(context.getRequest().getHeader("X-Dateca-Metrics"))))
                         .requestMatchers(HttpMethod.POST, "/login", "/login/refresh", "/login/logout", "/login/recuperar", "/login/redefinir").permitAll()
                         .requestMatchers(HttpMethod.POST, "/aluno/cadastrar").permitAll()
                         .requestMatchers(HttpMethod.GET, "/prova/admin/{id}/relatorio", "/prova/admin/{id}/impressao").hasAnyAuthority("ADMIN", "PROFESSOR")

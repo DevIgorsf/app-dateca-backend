@@ -32,6 +32,7 @@ services:
       DATECA_CLIENT_URL: ${DATECA_CLIENT_URL:-http://localhost:4200}
       DATECA_MAIL_HEALTH_ENABLED: ${DATECA_MAIL_HEALTH_ENABLED:-false}
       DATECA_FLYWAY_ENABLED: "true"
+      DATECA_DDL_AUTO: validate
       DATECA_AI_OLLAMA_BASE_URL: http://host.docker.internal:11434
     extra_hosts:
       - "host.docker.internal:host-gateway"

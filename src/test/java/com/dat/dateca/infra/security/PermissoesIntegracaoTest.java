@@ -41,7 +41,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
  * segurança e regras de URL. "Liberado" quer dizer que a requisição passou da segurança (nem 401 nem 403),
  * mesmo que o endpoint responda outro erro por falta de dados.
  */
-@SpringBootTest
+@SpringBootTest(properties = "DATECA_METRICS_TOKEN=teste-coleta")
 @Transactional
 class PermissoesIntegracaoTest {
     private static final int PROIBIDO = 403;
@@ -64,6 +64,15 @@ class PermissoesIntegracaoTest {
         admin = token(RoleEnum.ADMIN);
         professor = token(RoleEnum.PROFESSOR);
         aluno = token(RoleEnum.STUDENT);
+    }
+
+    @Test
+    void coletaExigeCredencialPropria() throws Exception {
+        String rota = "/actuator/prometheus";
+        assertThat(status(get(rota), null)).isEqualTo(PROIBIDO);
+        assertThat(status(get(rota), admin)).isEqualTo(PROIBIDO);
+        assertThat(status(get(rota).header("X-Dateca-Metrics", "errado"), null)).isEqualTo(PROIBIDO);
+        assertThat(status(get(rota).header("X-Dateca-Metrics", "teste-coleta"), null)).isEqualTo(200);
     }
 
     @Test

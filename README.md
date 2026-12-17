@@ -30,14 +30,16 @@ sh mvnw spring-boot:run
 Para testes, use um banco descartável **separado**. O teste de contexto inicializa o esquema. Com as variáveis apontando para esse banco, execute
 
 ~~~bash
-DATECA_FLYWAY_ENABLED=true sh mvnw -B verify
+DATECA_FLYWAY_ENABLED=true DATECA_DDL_AUTO=validate sh mvnw -B verify
 ~~~
 
 O teste manual de comparação de IA exige RUN_VISION_COMPARISON=true e credenciais externas. A suíte normal não precisa delas.
 
 ## Bancos existentes e produção
 
-O Compose habilita o Flyway para bancos novos. As migrações V1 a V3 cobrem amizades, importações e exames. As demais tabelas ainda dependem de Hibernate update. Fora do Compose, habilite DATECA_FLYWAY_ENABLED=true apenas após conferir o histórico e as tabelas existentes. Antes de migrar dados antigos, faça backup e ensaie em uma cópia. Não aplique V1 a V3 sobre tabelas já existentes. DATECA_DDL_AUTO controla o modo do Hibernate.
+As migrações criam o esquema inteiro. A V12 cria as tabelas que antes só o Hibernate criava, com IF NOT EXISTS: onde elas já existem, só alarga quatro colunas de texto para o tamanho das entidades. O Compose e o CI usam o Flyway com DATECA_DDL_AUTO=validate: o Hibernate só confere se as entidades batem com o banco, e a aplicação não sobe se houver diferença. Por isso, toda mudança de entidade precisa de uma nova migration.
+
+Fora do Compose o Flyway continua desligado por padrão e o Hibernate usa update. Para ligar o Flyway num banco que ainda não tem o histórico dele, faça backup e ensaie numa cópia antes: as migrações V1 a V4 não podem rodar sobre tabelas que já existem.
 
 A imagem usa o perfil prod. Defina DATABASE_HOST, DATABASE_PORT, DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD, JWT_SECRET, SPRING_MAIL_USERNAME e SPRING_MAIL_PASSWORD. Monte armazenamento persistente em /app/dateca-storage. Substitua credenciais antigas antes de publicar.
 
@@ -46,6 +48,28 @@ A imagem usa o perfil prod. Defina DATABASE_HOST, DATABASE_PORT, DATABASE_NAME, 
 A revisão permite criar também uma atividade para os alunos. O POST /importacao/provas/{jobId}/publicar recebe o campo booleano paraAlunos. Sem essa opção, preserva a publicação apenas no acervo de exames. Com a opção, retorna examId e provaId na mesma transação. Questões anuladas ficam apenas no acervo. A atividade pública usa dificuldade média, exige gabarito e aceita de duas a cinco alternativas identificadas de A a E. Exames antigos não são publicados retroativamente.
 
 No cliente, acesse Minhas provas e depois Ver provas disponíveis com outra conta de aluno. O participante responde uma vez e vê correção e ranking após o envio.
+
+## Monitoramento local
+
+Para ativar a coleta, preencha `DATECA_METRICS_TOKEN` e `DATECA_GRAFANA_PASSWORD` em `.env`. Use dois valores independentes, por exemplo com duas execuções de `openssl rand -hex 32`. Não versione esse arquivo. Inicie a pilha com
+
+```bash
+docker compose -f compose.yaml -f compose.monitoring.yaml up -d --build
+```
+
+O [Grafana](http://localhost:3000/d/dateca-api) usa o login `admin` e a senha definida na primeira inicialização do volume. O painel mostra a disponibilidade da coleta, o tráfego, a latência p95, os erros 5xx, o heap da JVM e as conexões ativas. Os gráficos de taxa precisam de ao menos duas coletas. O [Prometheus](http://localhost:9090/targets) consulta a API a cada 15 segundos. Confira se `up{job="dateca"}` vale 1. As portas ficam restritas ao computador local e são configuráveis por `DATECA_GRAFANA_PORT` e `DATECA_PROMETHEUS_PORT`.
+
+A rota `GET /actuator/prometheus` exige o cabeçalho `X-Dateca-Metrics` com o segredo de coleta. Sem o segredo na API, a rota fica fechada. O Compose fornece o segredo ao Prometheus por arquivo. Para manter a coleta nas próximas inicializações, inclua os dois arquivos Compose.
+
+## Listagens do painel
+
+Os GETs de `/aluno`, `/professor`, `/materia`, `/questao` e `/questao/banco` retornam `content`, `number`, `size` e `totalElements`. Use `page` a partir de zero, `size` de 1 a 100 e `sort` no formato `name,asc`. O banco recebe também `busca`, `materia`, `dificuldade` e `origem`. Retorna as matérias e a contagem sem filtros dentro do escopo autorizado. Para sortear uma amostra, use `sort=sorteio,asc&page=0`. O seletor de professores usa `/professor/opcoes` com apenas os IDs e nomes.
+
+## Montagem de provas
+
+Em **Questões → Montar prova**, o professor pode selecionar questões de várias páginas ou sortear entre os resultados filtrados. O sorteio substitui a seleção. Confira a ordem, o título, a disciplina, a dificuldade e as datas antes de publicar. A duração é opcional. Para adiar a divulgação das notas e do gabarito é preciso definir o encerramento. A publicação disponibiliza a prova a todos os alunos no período escolhido, no horário de Brasília.
+
+O POST `/prova/montar` recebe as referências `origem` e `id` de até 100 questões em ordem. O servidor busca os enunciados e gabaritos e confere o acesso às provas de origem. O professor pode usar questões avulsas e as das próprias provas. O administrador pode usar todas. Quando `embaralharAlternativas` está ativo, cada aluno vê uma ordem estável por questão. O rascunho e o resultado usam as letras exibidas ao aluno. A submissão salva as letras originais para a análise por alternativa.
 
 ## Sessão, recuperação de senha e auditoria
 
