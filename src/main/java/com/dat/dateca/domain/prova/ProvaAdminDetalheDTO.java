@@ -18,6 +18,7 @@ public record ProvaAdminDetalheDTO(
         boolean importada,
         String visibilidade,
         long participantes,
+        long emAndamento,
         boolean rankingDisponivel,
         LocalDate dataAbertura,
         LocalTime horaAbertura,
@@ -30,7 +31,8 @@ public record ProvaAdminDetalheDTO(
         Integer duracaoMinutos,
         boolean gabaritoAoFinal
 ) {
-    public ProvaAdminDetalheDTO(Prova prova, long participantes, String criadorNome) {
+    public ProvaAdminDetalheDTO(Prova prova, long participantes,
+        long emAndamento, String criadorNome) {
         this(
                 prova.getId(),
                 prova.getTitulo(),
@@ -43,6 +45,7 @@ public record ProvaAdminDetalheDTO(
                 prova.importadaComOrigem(),
                 prova.getVisibilidade().name(),
                 participantes,
+                emAndamento,
                 prova.isRankingDisponivel(),
                 prova.getDataAbertura(),
                 prova.getHoraAbertura(),

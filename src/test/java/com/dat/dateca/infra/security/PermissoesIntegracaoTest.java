@@ -200,6 +200,11 @@ class PermissoesIntegracaoTest {
 
     @Test
     void importacaoExigeLogin() throws Exception {
+        assertThat(status(get("/importacao/provas"), aluno)).isEqualTo(PROIBIDO);
+        assertThat(status(post("/importacao/provas/" + UUID.randomUUID() + "/publicar"), aluno)).isEqualTo(PROIBIDO);
+        assertThat(status(get("/exames"), aluno)).isEqualTo(PROIBIDO);
+        assertThat(status(get("/exames/" + UUID.randomUUID()), professor)).isEqualTo(PROIBIDO);
+        assertLiberado(status(get("/exames"), admin));
         assertThat(status(get("/importacao/provas/" + UUID.randomUUID() + "/rascunho"), null)).isEqualTo(PROIBIDO);
         assertLiberado(status(get("/importacao/provas/" + UUID.randomUUID() + "/rascunho"), professor));
     }

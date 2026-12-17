@@ -119,7 +119,7 @@ class ProvaImportadaTest {
             em.flush();
             em.clear();
             assertThat(edicao.abrir(id).draft().questions()).hasSize(2);
-            assertThat(provas.buscarParaAluno(id, aluno).questoes()).hasSize(1);
+            assertThat(provas.buscarDetalheAdmin(id).questoes()).hasSize(1);
             edicao.salvar(id, comando, true);
             em.flush();
             em.clear();
@@ -127,7 +127,8 @@ class ProvaImportadaTest {
             assertThat(prova.titulo()).isEqualTo("Título editado");
             assertThat(prova.questoes()).extracting(ProvaQuestaoAlunoDTO::statement).containsExactly("Corrigida", "Adicionada");
             assertThat(prova.questoes().getFirst().imagens()).containsExactly("data:image/png;base64,AQID");
-            assertThat(edicao.abrir(id).draft().questions()).hasSize(2);
+            assertThat(provas.buscarDetalheAdmin(id).emAndamento()).isOne();
+            assertThatThrownBy(() -> edicao.salvar(id, comando, true)).isInstanceOf(ProvaConflitoException.class);
             provas.responder(id, new ProvaResponderForm(List.of(new ProvaRespostaForm(prova.questoes().getFirst().id(), 'B'))), aluno);
             em.flush();
             em.clear();
@@ -163,6 +164,18 @@ class ProvaImportadaTest {
         } finally {
             storage.delete(imagem);
         }
+    }
+
+    @Test
+    void disponibilizaExameDoAcervoUmaUnicaVez() {
+        var autor = usuarios.save(new User(null, UUID.randomUUID().toString(), "teste", RoleEnum.ADMIN));
+        var job = preparar(autor.getId(), null, 'A');
+        var exame = importacao.publish(job.getId(), autor.getId()).examId();
+        var prova = edicao.disponibilizar(exame);
+        em.flush();
+        em.clear();
+        assertThat(edicao.disponibilizar(exame)).isEqualTo(prova);
+        assertThat(provas.buscarDetalheAdmin(prova).questoes()).hasSize(1);
     }
 
     @Test

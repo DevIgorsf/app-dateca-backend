@@ -95,6 +95,7 @@ public class ProvaService {
                 .map(prova -> new ProvaAdminResumoDTO(
                         prova,
                         provaSubmissaoRepository.countByProva_Id(prova.getId()),
+                        tentativaRepository.countByProvaIdAndFinalizadaEmIsNull(prova.getId()),
                         nomesPorCriador.getOrDefault(prova.getCriadorId(), nomeAlternativo(prova))))
                 .toList();
     }
@@ -105,7 +106,8 @@ public class ProvaService {
         String criadorNome = studentRepository.findById(prova.getCriadorId())
                 .map(Student::getName)
                 .orElseGet(() -> nomeAlternativo(prova));
-        return new ProvaAdminDetalheDTO(prova, provaSubmissaoRepository.countByProva_Id(id), criadorNome);
+        return new ProvaAdminDetalheDTO(prova, provaSubmissaoRepository.countByProva_Id(id),
+                tentativaRepository.countByProvaIdAndFinalizadaEmIsNull(id), criadorNome);
     }
 
     @Transactional
@@ -125,8 +127,7 @@ public class ProvaService {
 
     @Transactional
     public ProvaDetalheDTO atualizar(UUID id, ProvaForm form, Student current) {
-        Prova prova = getProvaOrThrow(id);
-        checkEdicao(prova, current);
+        Prova prova = bloquearParaAlteracao(id, current);
 
         boolean publicar = deveSerPublicada(form);
         validarQuestoesParaPublicacao(form.questoes(), publicar);
@@ -144,9 +145,7 @@ public class ProvaService {
 
     @Transactional
     public void excluir(UUID id, Student current) {
-        Prova prova = getProvaOrThrow(id);
-        checkEdicao(prova, current);
-        tentativaRepository.deleteByProvaId(id);
+        Prova prova = bloquearParaAlteracao(id, current);
         provaRepository.delete(prova);
     }
 
@@ -531,6 +530,17 @@ public class ProvaService {
                 && (currentId == null || !isFriend(prova.getCriadorId(), currentId))) {
             throw new ProvaAccessDeniedException();
         }
+    }
+
+    private Prova bloquearParaAlteracao(UUID id, Student current) {
+        Prova prova = provaRepository.findLockedById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Prova não encontrada"));
+        checkEdicao(prova, current);
+        if (tentativaRepository.countByProvaIdAndFinalizadaEmIsNull(id) > 0
+                || provaSubmissaoRepository.countByProva_Id(id) > 0) {
+            throw new ProvaConflitoException("Um aluno já iniciou a prova. A edição e a exclusão estão bloqueadas.");
+        }
+        return prova;
     }
 
     private void checkEdicao(Prova prova, Student current) {

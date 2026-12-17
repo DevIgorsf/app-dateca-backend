@@ -1,6 +1,7 @@
 package com.dat.dateca.importacao.application;
 
 import com.dat.dateca.domain.prova.Prova;
+import com.dat.dateca.domain.prova.ProvaTentativaRepository;
 import com.dat.dateca.domain.prova.ProvaConflitoException;
 import com.dat.dateca.domain.prova.ProvaRepository;
 import com.dat.dateca.domain.prova.ProvaSubmissaoRepository;
@@ -25,10 +26,23 @@ import java.util.UUID;
 @Transactional
 public class EdicaoProvaService {
     private final ProvaRepository provas;
+    private final com.dat.dateca.exam.infrastructure.persistence.ExamRepository exames;
+    private final ProvaTentativaRepository tentativas;
     private final ProvaSubmissaoRepository respostas;
     private final ImportJobRepository jobs;
     private final ImportJobApplicationService importacao;
     private final ExamPublicationService publicacao;
+
+    public UUID disponibilizar(UUID examId) {
+        var exam = exames.findLockedById(examId)
+                .orElseThrow(() -> new EntityNotFoundException("Exame não encontrado."));
+        var atividades = provas.atividadesDoExame(examId);
+        if (!atividades.isEmpty()) return atividades.getFirst();
+        var job = jobs.findById(exam.getSourceImportJobId())
+                .filter(j -> j.isPublished() && examId.equals(j.getPublishedExamId()))
+                .orElseThrow(() -> new ProvaConflitoException("Importação original indisponível."));
+        return publicacao.criarAtividade(exam, importacao.revision(job));
+    }
 
     public record Edicao(ExamDraftReviewView draft, boolean pdf) {}
     private record Origem(Prova prova, Exam exam, ImportJob job) {}
@@ -37,8 +51,8 @@ public class EdicaoProvaService {
         var prova = (gravar ? provas.findLockedById(id) : provas.findById(id))
                 .orElseThrow(() -> new EntityNotFoundException("Prova não encontrada"));
         if (!prova.importadaComOrigem()) throw new ProvaConflitoException("Prova sem importação vinculada.");
-        if (respostas.countByProva_Id(id) > 0) {
-            throw new ProvaConflitoException("A prova já recebeu respostas. A versão publicada foi preservada.");
+        if (respostas.countByProva_Id(id) > 0 || tentativas.countByProvaIdAndFinalizadaEmIsNull(id) > 0) {
+            throw new ProvaConflitoException("Um aluno já iniciou a prova. A versão publicada foi preservada.");
         }
         var exam = prova.getQuestoes().getFirst().getOrigem().getExam();
         var job = jobs.findById(exam.getSourceImportJobId())

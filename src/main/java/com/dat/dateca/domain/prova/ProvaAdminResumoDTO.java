@@ -12,8 +12,10 @@ public record ProvaAdminResumoDTO(
         String status,
         boolean publicada,
         boolean importada,
+        UUID examId,
         String visibilidade,
         long participantes,
+        long emAndamento,
         int totalQuestoes,
         UUID criadorId,
         String criadorNome,
@@ -21,7 +23,8 @@ public record ProvaAdminResumoDTO(
         LocalDate dataEncerramento,
         LocalDateTime criadaEm
 ) {
-    public ProvaAdminResumoDTO(Prova prova, long participantes, String criadorNome) {
+    public ProvaAdminResumoDTO(Prova prova, long participantes,
+        long emAndamento, String criadorNome) {
         this(
                 prova.getId(),
                 prova.getTitulo(),
@@ -30,8 +33,10 @@ public record ProvaAdminResumoDTO(
                 prova.getStatusCalculado(),
                 prova.isPublicada(),
                 prova.importadaComOrigem(),
+                prova.importadaComOrigem() ? prova.getQuestoes().getFirst().getOrigem().getExam().getId() : null,
                 prova.getVisibilidade().name(),
                 participantes,
+                emAndamento,
                 prova.getQuestoes().size(),
                 prova.getCriadorId(),
                 criadorNome,

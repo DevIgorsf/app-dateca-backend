@@ -51,6 +51,11 @@ public class ExamPublicationService implements ExamPublicationPort {
         atividades.gravar(exam, request, prova);
     }
 
+    @Transactional
+    public java.util.UUID criarAtividade(Exam exam, ExamPublicationRequest request) {
+        return atividades.criar(exam, request);
+    }
+
     private void populate(Exam exam, ExamPublicationRequest request) {
         for (ExamPublicationRequest.QuestionPublicationData questionData : request.questions()) {
             ExamQuestion question = new ExamQuestion(questionData.number(), questionData.statement(),

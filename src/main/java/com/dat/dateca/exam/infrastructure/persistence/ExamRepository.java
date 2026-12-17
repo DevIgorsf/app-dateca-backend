@@ -9,5 +9,8 @@ import java.util.UUID;
 
 public interface ExamRepository extends JpaRepository<Exam, UUID> {
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    java.util.Optional<Exam> findLockedById(UUID id);
+
     Page<Exam> findAllByOrderByPublishedAtDesc(Pageable pageable);
 }

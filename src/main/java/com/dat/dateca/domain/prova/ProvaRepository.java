@@ -12,6 +12,9 @@ public interface ProvaRepository extends JpaRepository<Prova, UUID> {
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
     java.util.Optional<Prova> findLockedById(UUID id);
 
+    @Query("select distinct p.id from Prova p join p.questoes q where q.origem.exam.id = :examId and p.embaralharAlternativas is null")
+    List<UUID> atividadesDoExame(@org.springframework.data.repository.query.Param("examId") UUID examId);
+
     List<Prova> findByCriadorIdOrderByCriadaEmDesc(UUID criadorId);
 
     List<Prova> findByPublicadaTrueOrderByCriadaEmDesc();
