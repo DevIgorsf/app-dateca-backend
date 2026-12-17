@@ -1,84 +1,113 @@
 package com.dat.dateca.domain.question;
 
-import com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository;
-import com.dat.dateca.domain.desempenho.FonteDesempenho;
-import com.dat.dateca.domain.prova.ProvaRepository;
+import com.dat.dateca.domain.Pagina;
 import com.dat.dateca.domain.user.User;
+import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
-/**
- * Banco de questões do painel: questões avulsas e de provas numa lista só, com a dificuldade calibrada pelo
- * histórico de acertos. Admin vê todas as provas; professor, as avulsas e as provas que importou (mesma regra
- * do desempenho da turma).
- */
 @Service
+@RequiredArgsConstructor
 public class QuestaoBancoService {
+    private final NamedParameterJdbcTemplate jdbc;
 
-    private static final CalibracaoDificuldade SEM_RESPOSTAS = CalibracaoDificuldade.de(0, 0);
+    public record Resultado(List<QuestaoBancoDTO> content, long totalElements, int number, int size,
+                            long totalQuestoes, List<String> materias) {}
 
-    private final QuestionMultipleChoiceRepository avulsas;
-    private final QuestionAnswerResultRepository respostasAvulsas;
-    private final ProvaRepository provas;
-    private final DesempenhoQuestaoRepository desempenho;
+    // Aplica o escopo do usuário antes de combinar as duas origens, inclusive para os filtros e totais.
+    private static final String BASE = """
+            with banco as (
+              select bin_to_uuid(q.id) id, 'PROVA' origem, q.ordem + 1 numero,
+                     bin_to_uuid(p.id) prova, p.titulo, q.statement enunciado,
+                     p.disciplina materia, p.dificuldade declarada, p.criada_em criada
+              from prova_questao q join prova p on p.id = q.prova_id
+              where :admin or p.usuario_importador_id = :usuario
+              union all
+              select cast(q.id as char), 'AVULSA', q.id, null, null, q.statement, c.name, q.points_enum, null
+              from question q join question_multiple_choice m on m.id = q.id join course c on c.id = q.course_id
+            )
+            """;
 
-    public QuestaoBancoService(QuestionMultipleChoiceRepository avulsas, QuestionAnswerResultRepository respostasAvulsas,
-                               ProvaRepository provas, DesempenhoQuestaoRepository desempenho) {
-        this.avulsas = avulsas;
-        this.respostasAvulsas = respostasAvulsas;
-        this.provas = provas;
-        this.desempenho = desempenho;
-    }
+    private static final String FILTRADAS = BASE + """
+            , historico as (
+              select bin_to_uuid(prova_questao_id) id, 'PROVA' origem, count(*) respostas, sum(acertou) acertos
+              from desempenho_questao where fonte <> 'REVISAO' group by prova_questao_id
+              union all
+              select cast(question_id as char), 'AVULSA', count(*), sum(correct)
+              from question_answer_result where question_id is not null group by question_id
+            ), taxas as (
+              select b.*, h.respostas, h.acertos, round(cast(h.acertos as decimal(30,12)) / h.respostas, 3) taxa
+              from banco b left join historico h on b.origem = h.origem and b.id = h.id
+              where (:origem = '' or b.origem = :origem) and (:materia = '' or b.materia = :materia)
+                and (:busca = '' or convert(b.enunciado using utf8mb4) collate utf8mb4_0900_ai_ci like :padrao escape '!'
+                     or convert(b.titulo using utf8mb4) collate utf8mb4_0900_ai_ci like :padrao escape '!')
+            ), calibradas as (
+              select t.*, case when coalesce(respostas, 0) < :minimo then declarada
+                    when taxa >= :facil then 'EASY' when taxa >= :media then 'REGULAR' else 'HARD' end efetiva
+              from taxas t
+            )
+            select %s from calibradas where (:dificuldade = '' or efetiva = :dificuldade)
+            """;
 
     @Transactional(readOnly = true)
-    public List<QuestaoBancoDTO> listar(User usuario) {
-        Set<UUID> provasPermitidas = switch (usuario.getRoles()) {
-            case ADMIN -> null;
-            case PROFESSOR -> new HashSet<>(provas.idsImportadasPor(usuario.getId()));
-            default -> throw new AccessDeniedException("Apenas professores e administradores acessam o banco de questões");
+    public Resultado listar(User usuario, int page, int size, String sort, String busca, String materia,
+                            String dificuldade, String origem) {
+        boolean admin = switch (usuario.getRoles()) {
+            case ADMIN -> true;
+            case PROFESSOR -> false;
+            default -> throw new AccessDeniedException("Acesso restrito ao painel");
         };
-
-        List<QuestaoBancoDTO> banco = new ArrayList<>();
-
-        Map<Object, CalibracaoDificuldade> porProvaQuestao = calibrar(desempenho.contarPorQuestaoDeProva(FonteDesempenho.REVISAO));
-        for (Object[] linha : provas.listarQuestoesParaBanco()) {
-            UUID provaId = (UUID) linha[1];
-            if (provasPermitidas != null && !provasPermitidas.contains(provaId)) {
-                continue;
-            }
-            UUID questaoId = (UUID) linha[0];
-            banco.add(new QuestaoBancoDTO(
-                    questaoId.toString(), QuestaoBancoDTO.Origem.PROVA, (Integer) linha[3] + 1, provaId,
-                    (String) linha[2], (String) linha[4], (String) linha[5], (PointsEnum) linha[6],
-                    porProvaQuestao.getOrDefault(questaoId, SEM_RESPOSTAS)));
+        if (!List.of("", "Fácil", "Médio", "Difícil").contains(dificuldade)
+                || !List.of("", "AVULSA", "PROVA").contains(origem)) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST, "Filtro de questões inválido");
         }
-
-        Map<Object, CalibracaoDificuldade> porAvulsa = calibrar(respostasAvulsas.contarPorQuestaoAvulsa());
-        for (QuestionMultipleChoice questao : avulsas.findAll()) {
-            banco.add(new QuestaoBancoDTO(
-                    questao.getId().toString(), QuestaoBancoDTO.Origem.AVULSA, questao.getId().intValue(), null,
-                    null, questao.getStatement(), questao.getCourse().getName(), questao.getPointsEnum(),
-                    porAvulsa.getOrDefault(questao.getId(), SEM_RESPOSTAS)));
-        }
-
-        return banco;
+        var pedido = Pagina.pedido(page, size, sort, "sorteio", "padrao", "numero", "tituloProva", "materia",
+                "enunciado", "dificuldade", "taxaAcerto");
+        var ordem = pedido.getSort().iterator().next();
+        // Somente expressões conhecidas entram no ORDER BY. Os demais valores são parâmetros SQL.
+        String coluna = switch (ordem.getProperty()) {
+            case "tituloProva" -> "titulo";
+            case "dificuldade" -> "field(efetiva, 'EASY','REGULAR','HARD')";
+            case "taxaAcerto" -> "taxa";
+            case "padrao" -> "criada";
+            case "sorteio" -> "rand()";
+            default -> ordem.getProperty();
+        };
+        var params = new MapSqlParameterSource()
+                .addValue("admin", admin).addValue("usuario", usuario.getId())
+                .addValue("minimo", CalibracaoDificuldade.MINIMO_RESPOSTAS)
+                .addValue("facil", CalibracaoDificuldade.LIMITE_FACIL)
+                .addValue("media", CalibracaoDificuldade.LIMITE_DIFICIL)
+                .addValue("padrao", "%" + busca.trim().replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%")
+                .addValue("busca", busca.trim()).addValue("materia", materia).addValue("origem", origem)
+                .addValue("dificuldade", dificuldade.isBlank() ? "" : PointsEnum.fromString(dificuldade).name())
+                .addValue("size", size).addValue("offset", pedido.getOffset());
+        var grupos = jdbc.query(BASE + "select materia, count(*) from banco group by materia order by materia",
+                params, (rs, i) -> new Grupo(rs.getString(1), rs.getLong(2)));
+        long total = grupos.stream().mapToLong(Grupo::quantidade).sum();
+        var materias = grupos.stream().map(Grupo::materia).filter(m -> m != null && !m.isBlank()).toList();
+        long filtradas = busca.isBlank() && materia.isEmpty() && origem.isEmpty() && dificuldade.isBlank()
+                ? total : jdbc.queryForObject(FILTRADAS.formatted("count(*)"), params, Long.class);
+        var linhas = jdbc.query(FILTRADAS.formatted("*") + " order by " + coluna
+                + (ordem.isAscending() ? " asc" : " desc") + ", prova, numero, id limit :size offset :offset",
+                params, (rs, i) -> {
+                    String prova = rs.getString("prova");
+                    String declarada = rs.getString("declarada");
+                    return new QuestaoBancoDTO(rs.getString("id"), QuestaoBancoDTO.Origem.valueOf(rs.getString("origem")),
+                            rs.getInt("numero"), prova == null ? null : UUID.fromString(prova), rs.getString("titulo"),
+                            rs.getString("enunciado"), rs.getString("materia"),
+                            declarada == null ? null : PointsEnum.valueOf(declarada),
+                            CalibracaoDificuldade.de(rs.getLong("respostas"), rs.getLong("acertos")));
+                });
+        return new Resultado(linhas, filtradas, page, size, total, materias);
     }
 
-    private static Map<Object, CalibracaoDificuldade> calibrar(List<Object[]> contagens) {
-        Map<Object, CalibracaoDificuldade> resultado = new HashMap<>();
-        for (Object[] linha : contagens) {
-            resultado.put(linha[0], CalibracaoDificuldade.de(
-                    ((Number) linha[1]).longValue(), ((Number) linha[2]).longValue()));
-        }
-        return resultado;
-    }
+    private record Grupo(String materia, long quantidade) {}
 }

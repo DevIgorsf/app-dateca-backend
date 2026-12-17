@@ -27,10 +27,10 @@ public record ProvaAlunoDTO(
         ProvaTentativaDTO tentativa
 ) {
     public ProvaAlunoDTO(Prova prova, FileStoragePort storage) {
-        this(prova, storage, null);
+        this(prova, storage, null, null);
     }
 
-    public ProvaAlunoDTO(Prova prova, FileStoragePort storage, ProvaTentativaDTO tentativa) {
+    public ProvaAlunoDTO(Prova prova, FileStoragePort storage, ProvaTentativaDTO tentativa, UUID aluno) {
         this(
                 prova.getId(),
                 prova.getTitulo(),
@@ -38,7 +38,7 @@ public record ProvaAlunoDTO(
                 prova.getDisciplina(),
                 prova.getDificuldade().getDescription(),
                 prova.getCapaUrl(),
-                prova.getQuestoes().stream().map(q -> ProvaQuestaoAlunoDTO.de(q, storage)).toList(),
+                prova.getQuestoes().stream().map(q -> ProvaQuestaoAlunoDTO.de(q, storage, aluno)).toList(),
                 prova.getQuestoes().size(),
                 prova.getDuracaoMinutos(),
                 prova.isGabaritoAoFinal(),

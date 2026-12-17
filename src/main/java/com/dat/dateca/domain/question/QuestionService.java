@@ -1,5 +1,8 @@
 package com.dat.dateca.domain.question;
 
+import com.dat.dateca.domain.Pagina;
+
+
 import com.dat.dateca.domain.course.Course;
 import com.dat.dateca.domain.course.CourseRepository;
 import com.dat.dateca.domain.professor.Professor;
@@ -20,7 +23,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.multipart.MultipartFile;
 
 @Service
@@ -61,16 +63,11 @@ public class QuestionService {
         return new QuestionMultipleDTO(question);
     }
 
-    @GetMapping
-    public List<QuestionMultipleAllDTO> getAllQuestion() {
-        List<QuestionMultipleAllDTO> questionList = questionMultipleChoiceRepository.findAll()
-                .stream().map(QuestionMultipleAllDTO::new).toList();
-
-        if(questionList.isEmpty()) {
-            throw new EntityNotFoundException("Não há questões cadastradas");
-        }
-
-        return questionList;
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public Pagina<QuestionMultipleAllDTO> listar(int page, int size, String sort) {
+        var pedido = Pagina.pedido(page, size, sort, "id", "statement", "pointsEnum", "course.name");
+        var resultado = questionMultipleChoiceRepository.findAll(pedido);
+        return new Pagina<>(resultado.map(QuestionMultipleAllDTO::new));
     }
 
     public QuestionMultipleDTO getQuestion(Long id) {

@@ -1,5 +1,8 @@
 package com.dat.dateca.domain.student;
 
+import com.dat.dateca.domain.Pagina;
+
+
 import com.dat.dateca.domain.user.RoleEnum;
 import com.dat.dateca.domain.user.User;
 import com.dat.dateca.domain.user.UserRepository;
@@ -38,11 +41,11 @@ public class StudentService {
         return new StudentDTO(student);
     }
 
-    public List<StudentDTO> getAllStudents() {
-        return studentRepository.findAll()
-                .stream()
-                .map(StudentDTO::new)
-                .collect(Collectors.toList());
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public Pagina<StudentDTO> listar(int page, int size, String sort) {
+        var pedido = Pagina.pedido(page, size, sort, "name", "registrationNumber", "email", "phone", "semester");
+        var resultado = studentRepository.findAll(pedido);
+        return new Pagina<>(resultado.map(StudentDTO::new));
     }
 
     public List<StudentWithIndex> rankingStudent(String registrationNumber) {
@@ -63,7 +66,7 @@ public class StudentService {
         int endIndex = Math.min(allStudents.size() - 1, studentIndex + 2);
 
         return IntStream.rangeClosed(startIndex, endIndex)
-                .mapToObj(index -> new StudentWithIndex(allStudents.get(index), index))
+                .mapToObj(index -> new StudentWithIndex(allStudents.get(index), index + 1))
                 .collect(Collectors.toList());
     }
 

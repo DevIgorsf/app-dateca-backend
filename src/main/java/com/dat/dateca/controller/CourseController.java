@@ -1,5 +1,8 @@
 package com.dat.dateca.controller;
 
+import com.dat.dateca.domain.Pagina;
+import org.springframework.web.bind.annotation.RequestParam;
+
 import com.dat.dateca.domain.course.CourseDTO;
 import com.dat.dateca.domain.course.CourseForm;
 import com.dat.dateca.domain.course.CourseService;
@@ -38,12 +41,14 @@ public class CourseController {
     }
 
     @GetMapping
-    public ResponseEntity<List<CourseDTO>> getAllCourse() {
-        return ResponseEntity.ok().body(courseService.getAllCourse());
+    public Pagina<CourseDTO> listar(@RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "name,asc") String sort) {
+        return courseService.listar(page, size, sort);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> getAllCourse(@RequestParam Long id) {
+    public ResponseEntity<String> deleteCourse(@PathVariable Long id) {
         return ResponseEntity.ok().body(courseService.deleteCourse(id));
     }
 

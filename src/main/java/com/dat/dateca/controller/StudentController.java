@@ -1,5 +1,8 @@
 package com.dat.dateca.controller;
 
+import com.dat.dateca.domain.Pagina;
+import org.springframework.web.bind.annotation.RequestParam;
+
 import com.dat.dateca.domain.professor.ProfessorCreate;
 import com.dat.dateca.domain.professor.ProfessorDTO;
 import com.dat.dateca.domain.student.*;
@@ -32,8 +35,10 @@ public class StudentController {
     }
 
     @GetMapping
-    public ResponseEntity<List<StudentDTO>> getAll() {
-        return ResponseEntity.status(HttpStatus.OK).body(studentService.getAllStudents());
+    public Pagina<StudentDTO> listar(@RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "name,asc") String sort) {
+        return studentService.listar(page, size, sort);
     }
 
     @GetMapping("/ranking")

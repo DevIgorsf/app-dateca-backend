@@ -27,6 +27,48 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ProvaTentativaIntegracaoTest {
 
     @Autowired ProvaService provaService;
+    @Autowired MontagemProvaService montagem;
+    @Autowired ProvaSubmissaoRepository submissoes;
+
+    @Test
+    void montagemRespeitaAutorERetomadaCorrigeNaOrdemDoAluno() {
+        var professor = new com.dat.dateca.domain.user.User(81L, "prof", "x", com.dat.dateca.domain.user.RoleEnum.PROFESSOR);
+        var fonte = prova(null, false);
+        fonte.registrarImportador(82L);
+        var original = fonte.getQuestoes().getFirst();
+        var item = new MontagemProvaService.Item(com.dat.dateca.domain.question.QuestaoBancoDTO.Origem.PROVA, original.getId().toString());
+        var pedido = new MontagemProvaService.Pedido("Montada", "Geral", PointsEnum.EASY, 30,
+                null, null, false, true, List.of(item));
+        assertThatThrownBy(() -> montagem.publicar(pedido, professor)).isInstanceOf(ProvaAccessDeniedException.class);
+        fonte.registrarImportador(81L);
+        UUID id = montagem.publicar(pedido, professor).id();
+        em.flush();
+        em.clear();
+        var aluno = aluno(990000779L);
+        var apresentada = provaService.iniciar(id, aluno).questoes().getFirst();
+        assertThat(apresentada.id()).isNotEqualTo(original.getId());
+        var textos = List.of(apresentada.alternativeA(), apresentada.alternativeB(), apresentada.alternativeC(),
+                apresentada.alternativeD(), apresentada.alternativeE());
+        assertThat(textos).containsExactlyInAnyOrder("a", "b", "c", "d", "e");
+        char letra = (char) ('A' + textos.indexOf("a"));
+        var resposta = new ProvaRespostaForm(apresentada.id(), letra);
+        provaService.salvarRascunho(id, new ProvaRascunhoForm(List.of(resposta)), aluno);
+        var retomada = provaService.buscarParaAluno(id, aluno);
+        assertThat(retomada.questoes().getFirst()).isEqualTo(apresentada);
+        assertThat(retomada.tentativa().respostas()).containsExactly(resposta);
+        var prova = provas.findById(id).orElseThrow();
+        var q = prova.getQuestoes().getFirst();
+        assertThat(java.util.stream.LongStream.range(1, 20)
+                .mapToObj(i -> OrdemAlternativas.de(q, new UUID(0, i))).distinct().count()).isGreaterThan(1);
+        acabarOTempo(prova, aluno, Duration.ofMinutes(3));
+        var resultado = provaService.resultado(id, aluno);
+        assertThat(resultado.acertos()).isEqualTo(1);
+        assertThat(resultado.gabarito().getFirst().correctAnswer()).isEqualTo(letra);
+        assertThat(resultado.gabarito().getFirst().respostaEscolhida()).isEqualTo(letra);
+        assertThat(submissoes.findByProva_IdAndStudentId(id, aluno.getId()).orElseThrow()
+                .getRespostas().getFirst().getRespostaEscolhida()).isEqualTo('A');
+    }
+
     @Autowired ProvaRepository provas;
     @Autowired ProvaTentativaRepository tentativas;
     @Autowired ProvaQuestaoRepository questoes;

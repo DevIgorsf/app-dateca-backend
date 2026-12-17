@@ -1,5 +1,8 @@
 package com.dat.dateca.domain.professor;
 
+import com.dat.dateca.domain.Pagina;
+
+
 import com.dat.dateca.domain.email.EmailService;
 import com.dat.dateca.domain.user.RoleEnum;
 import com.dat.dateca.domain.user.User;
@@ -57,15 +60,15 @@ public class ProfessorService {
         return sb;
     }
 
-    public List<ProfessorDTO> getAllProfessors() {
-        List<ProfessorDTO> professorList = professorRepository.findAll()
-                .stream().map(ProfessorDTO::new).toList();
+    public List<ProfessorRepository.Opcao> opcoes() {
+        return professorRepository.findAllByOrderByNameAscIdAsc();
+    }
 
-        if(professorList.isEmpty()) {
-            throw new EntityNotFoundException("Não há professores cadastrados");
-        }
-
-        return professorList;
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public Pagina<ProfessorDTO> listar(int page, int size, String sort) {
+        var pedido = Pagina.pedido(page, size, sort, "name", "registrationNumber", "email", "phone");
+        var resultado = professorRepository.findAll(pedido);
+        return new Pagina<>(resultado.map(ProfessorDTO::new));
     }
 
     public String deleteProfessor(Long id) {

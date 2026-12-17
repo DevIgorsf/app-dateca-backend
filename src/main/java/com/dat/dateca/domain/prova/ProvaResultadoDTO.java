@@ -38,7 +38,9 @@ public record ProvaResultadoDTO(
         List<ProvaResultadoItemDTO> gabarito = prova.getQuestoes().stream()
                 .map(q -> {
                     Character escolhida = escolhas.get(q.getId());
-                    return new ProvaResultadoItemDTO(q.getId(), q.getCorrectAnswer(), escolhida, q.acertou(escolhida),
+                    var ordem = OrdemAlternativas.de(q, submissao.getStudentId());
+                    return new ProvaResultadoItemDTO(q.getId(), ordem.exibida(q.getCorrectAnswer()),
+                            ordem.exibida(escolhida), q.acertou(escolhida),
                             q.getComment());
                 })
                 .toList();

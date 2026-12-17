@@ -1,5 +1,8 @@
 package com.dat.dateca.controller;
 
+import com.dat.dateca.domain.Pagina;
+import org.springframework.web.bind.annotation.RequestParam;
+
 import com.dat.dateca.domain.professor.*;
 import com.dat.dateca.domain.student.StudentService;
 import com.dat.dateca.domain.student.StudentWithIndex;
@@ -43,8 +46,10 @@ public class ProfessorController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ProfessorDTO>> getAll() {
-        return ResponseEntity.status(HttpStatus.OK).body(professorService.getAllProfessors());
+    public Pagina<ProfessorDTO> listar(@RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "name,asc") String sort) {
+        return professorService.listar(page, size, sort);
     }
 
     @DeleteMapping("/{id}")
@@ -56,6 +61,11 @@ public class ProfessorController {
     @GetMapping("/dados")
     public ResponseEntity<Long> getProfessorData() {
         return ResponseEntity.status(HttpStatus.OK).body(professorService.getProfessorData());
+    }
+
+    @GetMapping("/opcoes")
+    public List<com.dat.dateca.domain.professor.ProfessorRepository.Opcao> opcoes() {
+        return professorService.opcoes();
     }
 
     @GetMapping("/perfil")

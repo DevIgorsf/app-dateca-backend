@@ -60,8 +60,15 @@ public class ProvaQuestao {
     @ManyToOne(fetch = FetchType.LAZY)
     private ExamQuestion origem;
 
-    public boolean possuiAlternativa(char letra) {
-        String texto = switch (Character.toUpperCase(letra)) {
+    @jakarta.persistence.ElementCollection
+    @jakarta.persistence.CollectionTable(name = "prova_questao_imagem", joinColumns = @JoinColumn(name = "questao_id"))
+    @jakarta.persistence.OrderColumn(name = "ordem")
+    @Lob
+    @Column(name = "imagem", columnDefinition = "LONGBLOB")
+    private java.util.List<byte[]> imagens = new java.util.ArrayList<>();
+
+    public String alternativa(char letra) {
+        return switch (Character.toUpperCase(letra)) {
             case 'A' -> alternativeA;
             case 'B' -> alternativeB;
             case 'C' -> alternativeC;
@@ -69,6 +76,10 @@ public class ProvaQuestao {
             case 'E' -> alternativeE;
             default -> null;
         };
+    }
+
+    public boolean possuiAlternativa(char letra) {
+        String texto = alternativa(letra);
         return texto != null && !texto.isBlank();
     }
 

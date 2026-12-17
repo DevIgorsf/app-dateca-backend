@@ -68,6 +68,13 @@ public class Prova {
 
     private Long usuarioImportadorId;
 
+    private Boolean embaralharAlternativas;
+
+    public void registrarMontagem(Long professor, boolean embaralhar) {
+        registrarImportador(professor);
+        this.embaralharAlternativas = embaralhar;
+    }
+
     /** Tempo para responder a partir do início da tentativa. Nulo = sem limite. */
     @Column(name = "duracao_minutos")
     private Integer duracaoMinutos;
@@ -81,7 +88,7 @@ public class Prova {
     }
 
     public boolean importadaComOrigem() {
-        return publicada && usuarioImportadorId != null && !questoes.isEmpty()
+        return embaralharAlternativas == null && publicada && usuarioImportadorId != null && !questoes.isEmpty()
                 && questoes.stream().allMatch(q -> q.getOrigem() != null);
     }
 

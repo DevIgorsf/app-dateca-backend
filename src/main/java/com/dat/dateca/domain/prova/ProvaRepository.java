@@ -21,22 +21,6 @@ public interface ProvaRepository extends JpaRepository<Prova, UUID> {
 
     List<Prova> findAllByOrderByCriadaEmDesc();
 
-    @Query("""
-            select new com.dat.dateca.domain.prova.ProvaQuestaoResumoDTO(
-                q.id, p.id, p.titulo, q.ordem, q.statement, p.dificuldade)
-            from ProvaQuestao q join q.prova p
-            order by p.criadaEm desc, p.id, q.ordem, q.id
-            """)
-    List<ProvaQuestaoResumoDTO> listarQuestoesAdmin();
-
-    /** [id da questão, id da prova, título, ordem, enunciado, disciplina, dificuldade] para o banco de questões. */
-    @Query("""
-            select q.id, p.id, p.titulo, q.ordem, q.statement, p.disciplina, p.dificuldade
-            from ProvaQuestao q join q.prova p
-            order by p.criadaEm desc, p.id, q.ordem, q.id
-            """)
-    List<Object[]> listarQuestoesParaBanco();
-
     @Query("select p.id from Prova p where p.usuarioImportadorId = :usuarioId")
     List<UUID> idsImportadasPor(@org.springframework.data.repository.query.Param("usuarioId") Long usuarioId);
 

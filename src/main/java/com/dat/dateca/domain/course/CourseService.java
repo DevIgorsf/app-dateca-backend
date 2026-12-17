@@ -1,5 +1,8 @@
 package com.dat.dateca.domain.course;
 
+import com.dat.dateca.domain.Pagina;
+
+
 import com.dat.dateca.domain.professor.Professor;
 import com.dat.dateca.domain.professor.ProfessorRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -23,15 +26,14 @@ public class CourseService {
         return new CourseDTO(courseSaved);
     }
 
-    public List<CourseDTO> getAllCourse() {
-        List<CourseDTO> courseList = courseRepository.findAll()
-                .stream().map(CourseDTO::new).toList();
-
-        if(courseList.isEmpty()) {
-            throw new EntityNotFoundException("Não há cursos cadastrados");
-        }
-
-        return courseList;
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public Pagina<CourseDTO> listar(int page, int size, String sort) {
+        var pedido = Pagina.pedido(page, size, sort, "name", "code", "semester", "professor.name");
+        var resultado = pedido.getSort().getOrderFor("professor.name") == null
+                ? courseRepository.findAll(pedido)
+                : courseRepository.porProfessor(pedido.getSort().getOrderFor("professor.name").isAscending(),
+                        org.springframework.data.domain.PageRequest.of(page, size));
+        return new Pagina<>(resultado.map(CourseDTO::new));
     }
 
     public String deleteCourse(Long id) {
@@ -52,7 +54,7 @@ public class CourseService {
     public CourseDTO updateCourse(Long id, CourseUpdate courseUpdate) {
         var courseOptional = courseRepository.findById(id);
         if( courseOptional.isEmpty()) {
-            throw new EntityNotFoundException("Professor não encontrado");
+            throw new EntityNotFoundException("Matéria não encontrada");
         }
         Course course =  courseOptional.get();
         course.updateCourse(courseUpdate);

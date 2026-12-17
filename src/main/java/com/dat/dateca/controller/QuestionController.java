@@ -1,5 +1,8 @@
 package com.dat.dateca.controller;
 
+import com.dat.dateca.domain.Pagina;
+import org.springframework.web.bind.annotation.RequestParam;
+
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.dat.dateca.domain.question.*;
 import com.dat.dateca.domain.user.User;
@@ -40,14 +43,20 @@ public class QuestionController {
     }
 
     @GetMapping
-    public ResponseEntity<List<QuestionMultipleAllDTO>> getAllQuestion() {
-        return ResponseEntity.ok().body(questionService.getAllQuestion());
+    public Pagina<QuestionMultipleAllDTO> listar(@RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id,asc") String sort) {
+        return questionService.listar(page, size, sort);
     }
 
     /** Banco de questões do painel, com a dificuldade calibrada pelo histórico de acertos. */
     @GetMapping("/banco")
-    public ResponseEntity<List<QuestaoBancoDTO>> getBanco(@AuthenticationPrincipal User usuario) {
-        return ResponseEntity.ok(questaoBancoService.listar(usuario));
+    public QuestaoBancoService.Resultado getBanco(@AuthenticationPrincipal User usuario,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "padrao,desc") String sort, @RequestParam(defaultValue = "") String busca,
+            @RequestParam(defaultValue = "") String materia, @RequestParam(defaultValue = "") String dificuldade,
+            @RequestParam(defaultValue = "") String origem) {
+        return questaoBancoService.listar(usuario, page, size, sort, busca, materia, dificuldade, origem);
     }
 
     @GetMapping("/{id}")

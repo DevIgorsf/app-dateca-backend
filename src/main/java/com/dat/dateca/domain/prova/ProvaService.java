@@ -4,6 +4,8 @@ import com.dat.dateca.shared.storage.FileStoragePort;
 import com.dat.dateca.domain.friendship.FriendshipRepository;
 import com.dat.dateca.domain.friendship.FriendshipStatus;
 import com.dat.dateca.domain.student.Student;
+import com.dat.dateca.domain.user.User;
+import com.dat.dateca.domain.user.RoleEnum;
 import com.dat.dateca.domain.student.StudentRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -79,11 +81,6 @@ public class ProvaService {
         Prova prova = getProvaOrThrow(id);
         checkEdicao(prova, current);
         return new ProvaDetalheDTO(prova, provaSubmissaoRepository.countByProva_Id(id));
-    }
-
-    @Transactional(readOnly = true)
-    public List<ProvaQuestaoResumoDTO> listarQuestoesAdmin() {
-        return provaRepository.listarQuestoesAdmin();
     }
 
     @Transactional(readOnly = true)
@@ -245,7 +242,7 @@ public class ProvaService {
         } else if (tentativa.getPrazo() == null) {
             exigirAtiva(prova, "Esta prova não está disponível para respostas no momento");
         }
-        return new ProvaAlunoDTO(prova, storage, new ProvaTentativaDTO(tentativa, agora));
+        return new ProvaAlunoDTO(prova, storage, new ProvaTentativaDTO(tentativa, agora), current.getId());
     }
 
     private ProvaTentativa novaTentativa(Prova prova, Student current, Instant agora) {
@@ -267,7 +264,7 @@ public class ProvaService {
         if (tentativa.isFinalizada() || !tentativa.prazoResposta().aceitaRespostas(agora)) {
             throw new ProvaConflitoException("O tempo desta prova acabou");
         }
-        tentativa.salvarRascunho(lerRespostas(prova, form.respostas()), agora);
+        tentativa.salvarRascunho(lerRespostas(prova, form.respostas(), current.getId()), agora);
         return new ProvaTentativaDTO(tentativa, agora);
     }
 
@@ -300,7 +297,7 @@ public class ProvaService {
         if (tentativa.getPrazo() == null) {
             exigirAtiva(prova, "Esta prova não está ativa para respostas no momento");
         }
-        return finalizar(prova, tentativa, lerRespostas(prova, form.respostas()), false, agora);
+        return finalizar(prova, tentativa, lerRespostas(prova, form.respostas(), current.getId()), false, agora);
     }
 
     /** Resultado da prova já respondida pelo aluno. No modo prova, o gabarito só vem depois do encerramento. */
@@ -351,7 +348,7 @@ public class ProvaService {
         List<ProvaResposta> respostasSalvas = new ArrayList<>();
         int acertos = 0;
         for (ProvaQuestao questao : prova.getQuestoes()) {
-            Character escolhida = respostas.get(questao.getId());
+            Character escolhida = OrdemAlternativas.de(questao, tentativa.getStudentId()).original(respostas.get(questao.getId()));
             if (questao.acertou(escolhida)) {
                 acertos++;
             }
@@ -370,7 +367,7 @@ public class ProvaService {
     }
 
     /** Valida as respostas enviadas: questões da versão atual da prova e alternativas existentes. */
-    private Map<UUID, Character> lerRespostas(Prova prova, List<ProvaRespostaForm> respostas) {
+    private Map<UUID, Character> lerRespostas(Prova prova, List<ProvaRespostaForm> respostas, UUID aluno) {
         Map<UUID, ProvaQuestao> questoes = new HashMap<>();
         prova.getQuestoes().forEach(q -> questoes.put(q.getId(), q));
 
@@ -383,7 +380,8 @@ public class ProvaService {
             if (questao == null) {
                 throw new ProvaConflitoException("A prova foi atualizada. Reabra a prova antes de responder.");
             }
-            if (!questao.possuiAlternativa(resposta.respostaEscolhida())) {
+            Character original = OrdemAlternativas.de(questao, aluno).original(resposta.respostaEscolhida());
+            if (original == null || !questao.possuiAlternativa(original)) {
                 throw new ProvaInvalidaException("Selecione uma alternativa válida para cada questão");
             }
         }
@@ -396,7 +394,8 @@ public class ProvaService {
         Map<UUID, Character> validas = new HashMap<>();
         for (ProvaQuestao questao : prova.getQuestoes()) {
             Character letra = rascunho.get(questao.getId());
-            if (letra != null && questao.possuiAlternativa(letra)) {
+            Character original = OrdemAlternativas.de(questao, tentativa.getStudentId()).original(letra);
+            if (original != null && questao.possuiAlternativa(original)) {
                 validas.put(questao.getId(), letra);
             }
         }
@@ -487,8 +486,22 @@ public class ProvaService {
     }
 
     @Transactional(readOnly = true)
-    public ProvaRelatorioDTO relatorioAdmin(UUID id) {
+    public ProvaAlunoDTO impressao(UUID id, User usuario) {
+        return new ProvaAlunoDTO(provaDoPainel(id, usuario), storage);
+    }
+
+    private Prova provaDoPainel(UUID id, User usuario) {
         Prova prova = getProvaOrThrow(id);
+        if (usuario.getRoles() != RoleEnum.ADMIN && (usuario.getRoles() != RoleEnum.PROFESSOR
+                || !usuario.getId().equals(prova.getUsuarioImportadorId()))) {
+            throw new ProvaAccessDeniedException();
+        }
+        return prova;
+    }
+
+    @Transactional(readOnly = true)
+    public ProvaRelatorioDTO relatorio(UUID id, User usuario) {
+        Prova prova = provaDoPainel(id, usuario);
         return ProvaRelatorioCalculator.calcular(
                 id, prova.getQuestoes(), provaSubmissaoRepository.findWithRespostasByProva_Id(id));
     }

@@ -55,8 +55,14 @@ class QuestaoBancoIntegracaoTest {
         }
         em.flush();
 
-        var lista = banco.listar(usuario(RoleEnum.ADMIN, 1L));
+        var lista = banco.listar(usuario(RoleEnum.ADMIN, 1L), 0, 100, "padrao,desc", "", "", "", "").content();
 
+        var pagina = banco.listar(usuario(RoleEnum.ADMIN, 1L), 0, 1, "taxaAcerto,desc", "facil", "Redes", "Fácil", "AVULSA");
+        assertThat(pagina.totalElements()).isEqualTo(1);
+        assertThat(pagina.content()).extracting(QuestaoBancoDTO::id).containsExactly(facil.getId().toString());
+        var segunda = banco.listar(usuario(RoleEnum.ADMIN, 1L), 1, 1, "numero,asc", "", "Redes", "", "AVULSA");
+        assertThat(segunda.totalElements()).isEqualTo(2);
+        assertThat(segunda.content()).extracting(QuestaoBancoDTO::id).containsExactly(poucas.getId().toString());
         var linhaFacil = linha(lista, facil.getId().toString());
         assertThat(linhaFacil.origem()).isEqualTo(QuestaoBancoDTO.Origem.AVULSA);
         assertThat(linhaFacil.materia()).isEqualTo("Redes");
@@ -90,7 +96,7 @@ class QuestaoBancoIntegracaoTest {
         var deOutro = prova("De outro", PointsEnum.EASY, 88L);
         em.flush();
 
-        var ids = banco.listar(usuario(RoleEnum.PROFESSOR, 77L)).stream().map(QuestaoBancoDTO::id).toList();
+        var ids = banco.listar(usuario(RoleEnum.PROFESSOR, 77L), 0, 100, "padrao,desc", "", "", "", "").content().stream().map(QuestaoBancoDTO::id).toList();
 
         assertThat(ids).contains(questaoAvulsa.getId().toString(),
                 daProfessora.getQuestoes().getFirst().getId().toString());
@@ -99,7 +105,7 @@ class QuestaoBancoIntegracaoTest {
 
     @Test
     void alunoNaoAcessaOBanco() {
-        assertThatThrownBy(() -> banco.listar(usuario(RoleEnum.STUDENT, 5L)))
+        assertThatThrownBy(() -> banco.listar(usuario(RoleEnum.STUDENT, 5L), 0, 100, "padrao,desc", "", "", "", "").content())
                 .isInstanceOf(AccessDeniedException.class);
     }
 

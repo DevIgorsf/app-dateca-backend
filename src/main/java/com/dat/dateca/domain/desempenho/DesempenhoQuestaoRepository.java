@@ -90,11 +90,4 @@ public interface DesempenhoQuestaoRepository extends JpaRepository<DesempenhoQue
                                        @Param("ate") LocalDate ate, @Param("revisao") FonteDesempenho revisao,
                                        @Param("hoje") LocalDate hoje);
 
-    /**
-     * [id da questão de prova, respostas, acertos] para calibrar a dificuldade. Revisões ficam de fora, como na
-     * evolução: o aluno revisa justamente o que errou, e a repetição inflaria a taxa de acerto.
-     */
-    @Query("select d.provaQuestaoId, count(d), sum(case when d.acertou = true then 1L else 0L end) "
-            + "from DesempenhoQuestao d where d.fonte <> :revisao group by d.provaQuestaoId")
-    List<Object[]> contarPorQuestaoDeProva(@Param("revisao") FonteDesempenho revisao);
 }

@@ -6,16 +6,18 @@ import com.dat.dateca.domain.prova.ProvaAlunoDTO;
 import com.dat.dateca.domain.prova.ProvaCapaDTO;
 import com.dat.dateca.domain.prova.ProvaDetalheDTO;
 import com.dat.dateca.domain.prova.ProvaForm;
-import com.dat.dateca.domain.prova.ProvaQuestaoResumoDTO;
 import com.dat.dateca.domain.prova.ProvaRankingDTO;
 import com.dat.dateca.domain.prova.ProvaRascunhoForm;
 import com.dat.dateca.domain.prova.ProvaRelatorioDTO;
 import com.dat.dateca.domain.prova.ProvaResponderForm;
 import com.dat.dateca.domain.prova.ProvaResultadoDTO;
 import com.dat.dateca.domain.prova.ProvaResumoDTO;
+import com.dat.dateca.domain.prova.MontagemProvaService;
 import com.dat.dateca.domain.prova.ProvaService;
 import com.dat.dateca.domain.prova.ProvaTentativaDTO;
 import com.dat.dateca.domain.student.Student;
+import com.dat.dateca.domain.user.User;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.dat.dateca.domain.student.StudentService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,6 +48,15 @@ public class ProvaController {
     @Autowired
     private StudentService studentService;
 
+    @Autowired
+    private MontagemProvaService montagem;
+
+    @PostMapping("/montar")
+    public ResponseEntity<MontagemProvaService.Publicada> montar(@Valid @RequestBody MontagemProvaService.Pedido pedido,
+                                                                 @AuthenticationPrincipal User usuario) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(montagem.publicar(pedido, usuario));
+    }
+
     @GetMapping("/minhas")
     public ResponseEntity<List<ProvaResumoDTO>> listarMinhas() {
         Student current = studentService.getAuthenticatedStudent();
@@ -63,11 +74,6 @@ public class ProvaController {
         return ResponseEntity.ok(provaService.listarTodas());
     }
 
-    @GetMapping("/admin/questoes")
-    public List<ProvaQuestaoResumoDTO> listarQuestoesAdmin() {
-        return provaService.listarQuestoesAdmin();
-    }
-
     @GetMapping("/admin/{id}")
     public ResponseEntity<ProvaAdminDetalheDTO> buscarDetalheAdmin(@PathVariable UUID id) {
         return ResponseEntity.ok(provaService.buscarDetalheAdmin(id));
@@ -78,9 +84,15 @@ public class ProvaController {
         return ResponseEntity.ok(provaService.rankingAdmin(id));
     }
 
+    @GetMapping("/admin/{id}/impressao")
+    public ResponseEntity<ProvaAlunoDTO> impressao(@PathVariable UUID id, @AuthenticationPrincipal User usuario) {
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+                .body(provaService.impressao(id, usuario));
+    }
+
     @GetMapping("/admin/{id}/relatorio")
-    public ResponseEntity<ProvaRelatorioDTO> relatorioAdmin(@PathVariable UUID id) {
-        return ResponseEntity.ok(provaService.relatorioAdmin(id));
+    public ResponseEntity<ProvaRelatorioDTO> relatorioAdmin(@PathVariable UUID id, @AuthenticationPrincipal User usuario) {
+        return ResponseEntity.ok(provaService.relatorio(id, usuario));
     }
 
     @GetMapping("/{id}")
