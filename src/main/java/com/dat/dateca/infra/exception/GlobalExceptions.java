@@ -43,6 +43,11 @@ public class GlobalExceptions {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptions.class);
 
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public ResponseEntity<String> statusException(org.springframework.web.server.ResponseStatusException erro) {
+        return ResponseEntity.status(erro.getStatusCode()).body(erro.getReason());
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<String> handleException(Exception e, HttpServletRequest request) {
         log.error("Erro não tratado em {} {}", request.getMethod(), request.getRequestURI(), e);
@@ -75,7 +80,7 @@ public class GlobalExceptions {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<StandardError> methodArgumentNotValidException(MethodArgumentNotValidException e, HttpServletRequest request) {
-        StandardError se = new StandardError(LocalDateTime.now(), 400, "Bad Request", e.getMessage(), request.getRequestURI());
+        StandardError se = new StandardError(LocalDateTime.now(), 400, "Bad Request", "Verifique os campos informados.", request.getRequestURI());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(se);
     }
 

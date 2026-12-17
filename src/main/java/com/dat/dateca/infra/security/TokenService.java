@@ -9,8 +9,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
+import com.auth0.jwt.interfaces.DecodedJWT;
 
 @Service
 public class TokenService {
@@ -24,7 +27,8 @@ public class TokenService {
             return JWT.create()
                     .withIssuer("API Dateca")
                     .withSubject(user.getLogin())
-                    .withExpiresAt(dataExpiracao())
+                    .withExpiresAt(Instant.now().plusSeconds(1800))
+                    .withClaim("version", version(user))
                     .withClaim("role", user.getRoles().name())
                     .sign(algoritmo);
         } catch (JWTCreationException exception){
@@ -32,21 +36,28 @@ public class TokenService {
         }
     }
 
-    public String getSubject(String tokenJWT) {
+    public DecodedJWT verify(String tokenJWT) {
         try {
             var algoritmo = Algorithm.HMAC256(secret);
             return JWT.require(algoritmo)
                     .withIssuer("API Dateca")
                     .build()
-                    .verify(tokenJWT)
-                    .getSubject();
+                    .verify(tokenJWT);
         } catch (JWTVerificationException exception) {
             throw new RuntimeException("Token JWT inválido ou expirado!");
         }
     }
 
-    private Instant dataExpiracao() {
-        return LocalDateTime.now().plusHours(6).toInstant(ZoneOffset.of("-03:00"));
+    static String version(User user) {
+        return digest(user.getId() + ":" + user.getRoles() + ":" + user.getPassword());
     }
 
+    static String digest(String value) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                    .digest(value.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
 }

@@ -1,0 +1,281 @@
+package com.dat.dateca.infra.security;
+
+import com.dat.dateca.domain.course.Course;
+import com.dat.dateca.domain.course.CourseForm;
+import com.dat.dateca.domain.email.EmailService;
+import com.dat.dateca.domain.professor.Professor;
+import com.dat.dateca.domain.professor.ProfessorCreate;
+import com.dat.dateca.domain.student.Student;
+import com.dat.dateca.domain.student.StudentRepository;
+import com.dat.dateca.domain.user.RoleEnum;
+import com.dat.dateca.domain.user.User;
+import com.dat.dateca.domain.user.UserRepository;
+import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.WebApplicationContext;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+
+/**
+ * Regras de acesso do SecurityConfigurations, pelo caminho real: token JWT gerado pelo TokenService, filtro de
+ * segurança e regras de URL. "Liberado" quer dizer que a requisição passou da segurança (nem 401 nem 403),
+ * mesmo que o endpoint responda outro erro por falta de dados.
+ */
+@SpringBootTest
+@Transactional
+class PermissoesIntegracaoTest {
+    private static final int PROIBIDO = 403;
+
+    @MockitoBean EmailService email;
+    @Autowired WebApplicationContext contexto;
+    @Autowired TokenService tokens;
+    @Autowired UserRepository usuarios;
+    @Autowired StudentRepository alunos;
+    @Autowired EntityManager em;
+
+    private MockMvc mvc;
+    private String admin;
+    private String professor;
+    private String aluno;
+
+    @BeforeEach
+    void preparar() {
+        mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
+        admin = token(RoleEnum.ADMIN);
+        professor = token(RoleEnum.PROFESSOR);
+        aluno = token(RoleEnum.STUDENT);
+    }
+
+    @Test
+    void paginacaoDaGestao() throws Exception {
+        for (var rota : List.of("/aluno", "/materia", "/professor", "/questao", "/questao/banco")) {
+            assertThat(status(get(rota).param("page", "0").param("size", "1"), professor)).as(rota).isEqualTo(200);
+            assertThat(status(get(rota).param("size", "101"), admin)).as(rota).isEqualTo(400);
+            assertThat(status(get(rota).param("sort", "invalido,desc"), admin)).as(rota).isEqualTo(400);
+            assertThat(status(get(rota).param("page", "0"), aluno)).as(rota).isEqualTo(PROIBIDO);
+        }
+        assertThat(status(get("/materia").param("sort", "professor.name,asc"), admin)).isEqualTo(200);
+    }
+
+    @Test
+    void semTokenSoAcessaAsRotasPublicas() throws Exception {
+        assertThat(status(get("/questao"), null)).isEqualTo(PROIBIDO);
+        assertThat(status(get("/prova/admin"), null)).isEqualTo(PROIBIDO);
+        assertThat(status(get("/actuator/health"), null)).isEqualTo(200);
+        // Rotas abertas: o login funciona sem token e o cadastro chega à validação do controller.
+        String login = String.valueOf(matricula());
+        usuarios.save(new User(null, login, new BCryptPasswordEncoder().encode("senha-certa"), RoleEnum.STUDENT));
+        String credenciais = "{\"login\":\"" + login + "\",\"password\":\"senha-certa\"}";
+        assertThat(status(post("/login").contentType(MediaType.APPLICATION_JSON).content(credenciais), null)).isEqualTo(200);
+        assertLiberado(status(post("/aluno/cadastrar").contentType(MediaType.APPLICATION_JSON).content("{}"), null));
+    }
+
+    @Test
+    void tokenInvalidoNaoAutenticaNinguem() throws Exception {
+        assertThat(status(get("/questao"), "token-adulterado")).isEqualTo(401);
+        assertThat(status(get("/prova/admin"), admin + "x")).isEqualTo(401);
+    }
+
+    @Test
+    void administracaoDeProvasEExclusivaDoAdmin() throws Exception {
+        assertThat(status(get("/prova/admin"), admin)).isEqualTo(200);
+        assertThat(status(get("/prova/admin"), professor)).isEqualTo(PROIBIDO);
+        assertThat(status(get("/prova/admin"), aluno)).isEqualTo(PROIBIDO);
+    }
+
+    @Test
+    void somenteLeituraDoRelatorioPassaPelaSegurancaParaProfessor() throws Exception {
+        String base = "/prova/admin/" + UUID.randomUUID();
+        assertLiberado(status(get(base + "/relatorio"), professor));
+        assertLiberado(status(get(base + "/relatorio"), admin));
+        assertThat(status(get(base + "/relatorio"), aluno)).isEqualTo(PROIBIDO);
+        assertThat(status(get(base + "/relatorio"), null)).isEqualTo(PROIBIDO);
+        for (String rota : List.of(base, base + "/ranking", base + "/edicao")) {
+            assertThat(status(get(rota), professor)).as(rota).isEqualTo(PROIBIDO);
+        }
+    }
+
+    @Test
+    void desempenhoDaTurmaEBancoDeQuestoesSaoDeAdminEProfessor() throws Exception {
+        for (String rota : List.of("/desempenho/turma/provas", "/questao/banco")) {
+            assertThat(status(get(rota), admin)).as(rota).isEqualTo(200);
+            assertThat(status(get(rota), professor)).as(rota).isEqualTo(200);
+            assertThat(status(get(rota), aluno)).as(rota).isEqualTo(PROIBIDO);
+        }
+    }
+
+    @Test
+    void soOAdminExcluiProfessorEMateria() throws Exception {
+        var outroProfessor = new Professor(new ProfessorCreate(matricula(), "Outro", null, "outro@example.org"));
+        em.persist(outroProfessor);
+        var curso = new Course(new CourseForm(null, "C" + matricula(), "Curso", 1, List.of()));
+        em.persist(curso);
+        em.flush();
+
+        assertThat(status(delete("/professor/" + outroProfessor.getId()), professor)).isEqualTo(PROIBIDO);
+        assertThat(status(delete("/materia/" + curso.getId()), professor)).isEqualTo(PROIBIDO);
+        assertThat(status(delete("/professor/" + outroProfessor.getId()), aluno)).isEqualTo(PROIBIDO);
+
+        assertThat(status(delete("/professor/" + outroProfessor.getId()), admin)).isEqualTo(200);
+        assertThat(status(delete("/materia/" + curso.getId()), admin)).isEqualTo(200);
+    }
+
+    @Test
+    void alunoNaoUsaAGestaoDoPainel() throws Exception {
+        String json = "{}";
+        assertThat(status(post("/professor").contentType(MediaType.APPLICATION_JSON).content(json), aluno)).isEqualTo(PROIBIDO);
+        assertThat(status(put("/professor/1").contentType(MediaType.APPLICATION_JSON).content(json), aluno)).isEqualTo(PROIBIDO);
+        assertThat(status(post("/materia").contentType(MediaType.APPLICATION_JSON).content(json), aluno)).isEqualTo(PROIBIDO);
+        assertThat(status(put("/materia/1").contentType(MediaType.APPLICATION_JSON).content(json), aluno)).isEqualTo(PROIBIDO);
+        assertThat(status(post("/questao").contentType(MediaType.APPLICATION_JSON).content(json), aluno)).isEqualTo(PROIBIDO);
+        assertThat(status(put("/questao/1").contentType(MediaType.APPLICATION_JSON).content(json), aluno)).isEqualTo(PROIBIDO);
+        assertThat(status(post("/questao/imagens"), aluno)).isEqualTo(PROIBIDO);
+        for (String rota : List.of("/professor", "/professor/dados", "/materia", "/materia/dados",
+                "/questao", "/questao/1", "/questao/dados", "/questao/resultados", "/aluno", "/aluno/dados")) {
+            assertThat(status(get(rota), aluno)).as(rota).isEqualTo(PROIBIDO);
+        }
+    }
+
+    @Test
+    void alunoContinuaUsandoAsProprias() throws Exception {
+        assertLiberado(status(get("/questao/aluno"), aluno));
+        assertLiberado(status(post("/questao/answerQuestion/999999").contentType(MediaType.APPLICATION_JSON).content("{}"), aluno));
+        for (String rota : List.of("/aluno/perfil", "/aluno/ranking", "/aluno/ranking-geral")) {
+            assertLiberado(status(get(rota), aluno));
+        }
+        assertLiberado(status(post("/professor/updatePassword").contentType(MediaType.APPLICATION_JSON).content("{}"), aluno));
+        assertThat(status(get("/aluno/perfil"), aluno)).isEqualTo(401);
+    }
+
+    @Test
+    void professorEAdminUsamAGestao() throws Exception {
+        for (String rota : List.of("/materia", "/professor")) {
+            assertThat(status(post(rota), professor)).isEqualTo(PROIBIDO);
+            assertThat(status(put(rota + "/1"), professor)).isEqualTo(PROIBIDO);
+            assertLiberado(status(post(rota).contentType(MediaType.APPLICATION_JSON).content("{}"), admin));
+        }
+        for (String token : List.of(professor, admin)) {
+            for (String rota : List.of("/professor/dados", "/materia", "/questao", "/aluno", "/aluno/dados")) {
+                // As listas podem vir 404 com o banco vazio; o que importa é a segurança deixar passar.
+                assertThat(status(get(rota), token)).as(rota).isNotIn(401, PROIBIDO);
+            }
+        }
+    }
+
+    @Test
+    void alunoNaoExcluiQuestao() throws Exception {
+        assertThat(status(delete("/questao/999999"), aluno)).isEqualTo(PROIBIDO);
+        assertLiberado(status(delete("/questao/999999"), professor));
+        assertLiberado(status(delete("/questao/999999"), admin));
+    }
+
+    @Test
+    void importacaoExigeLogin() throws Exception {
+        assertThat(status(get("/importacao/provas/" + UUID.randomUUID() + "/rascunho"), null)).isEqualTo(PROIBIDO);
+        assertLiberado(status(get("/importacao/provas/" + UUID.randomUUID() + "/rascunho"), professor));
+    }
+
+    @Autowired SessionService sessions;
+    @Autowired SecurityTokenRepository credentials;
+
+    @Test
+    void renovacaoRotacionaELogoutRevoga() {
+        var user = usuarios.save(new User(null, String.valueOf(matricula()), "hash", RoleEnum.STUDENT));
+        var initial = sessions.login(user);
+        var rotated = sessions.refresh(initial.refreshToken());
+        assertThat(rotated.refreshToken()).isNotEqualTo(initial.refreshToken());
+        sessions.logout(rotated.refreshToken());
+        em.flush();
+        assertThat(credentials.existsById(TokenService.digest(initial.refreshToken()))).isFalse();
+        assertThat(credentials.existsById(TokenService.digest(rotated.refreshToken()))).isFalse();
+    }
+
+    @Test
+    void redefinicaoInvalidaJwtEImpedeReuso() throws Exception {
+        var user = usuarios.save(new User(null, String.valueOf(matricula()), "hash", RoleEnum.STUDENT));
+        var jwt = tokens.gerarToken(user);
+        credentials.save(new SecurityToken(TokenService.digest("unico"), user.getId(), "reset",
+                TokenService.version(user), java.time.Instant.now().plusSeconds(900)));
+        sessions.reset("unico", "uma-senha-segura");
+        em.flush();
+        assertThat(new BCryptPasswordEncoder().matches("uma-senha-segura", user.getPassword())).isTrue();
+        assertThat(status(get("/login"), jwt)).isEqualTo(401);
+        assertThat(credentials.existsById(TokenService.digest("unico"))).isFalse();
+    }
+
+    @Test
+    void recuperacaoEnviaSomenteParaEmailCadastrado() {
+        long id = matricula();
+        var user = usuarios.save(new User(null, String.valueOf(id), "hash", RoleEnum.STUDENT));
+        alunos.save(new Student(null, id, "Teste", null, "aluno@example.org", 1, 0));
+        // Execução síncrona para usar os dados da transação de teste.
+        SessionService target = org.springframework.test.util.AopTestUtils.getTargetObject(sessions);
+        target.requestReset(user.getLogin());
+        var body = org.mockito.ArgumentCaptor.forClass(String.class);
+        org.mockito.Mockito.verify(email).sendSimpleMessage(org.mockito.ArgumentMatchers.eq("aluno@example.org"),
+                org.mockito.ArgumentMatchers.anyString(), body.capture());
+        String value = body.getValue().split("#token=")[1].lines().findFirst().orElseThrow();
+        assertThat(value).hasSize(43);
+        sessions.reset(value, "uma-senha-segura");
+        assertThat(new BCryptPasswordEncoder().matches("uma-senha-segura", user.getPassword())).isTrue();
+    }
+
+    @Test
+    void tentativasPorRota() throws Exception {
+        for (String path : List.of("/login", "/aluno/cadastrar")) {
+            int limit = path.equals("/login") ? 10 : 5;
+            for (int i = 0; i < limit; i++) {
+                assertThat(status(post(path).contentType(MediaType.APPLICATION_JSON).content("{}"), null))
+                        .isNotEqualTo(429);
+            }
+            var response = mvc.perform(post(path)).andReturn().getResponse();
+            assertThat(response.getStatus()).isEqualTo(429);
+            assertThat(response.getHeader("Retry-After")).isNotBlank();
+        }
+    }
+
+    private int status(MockHttpServletRequestBuilder requisicao, String token) throws Exception {
+        if (token != null) {
+            requisicao.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
+        }
+        return mvc.perform(requisicao).andReturn().getResponse().getStatus();
+    }
+
+    private static void assertLiberado(int status) {
+        assertThat(status).isNotIn(401, PROIBIDO);
+    }
+
+    /** Cria o usuário com o papel pedido (e o aluno correspondente, para STUDENT) e devolve um token válido. */
+    private String token(RoleEnum papel) {
+        long matricula = matricula();
+        var usuario = usuarios.save(new User(null, String.valueOf(matricula), "senha-nao-usada", papel));
+        if (papel == RoleEnum.STUDENT) {
+            alunos.save(new Student(null, matricula, "Aluno " + matricula, null, null, 1, 0));
+        }
+        return tokens.gerarToken(usuario);
+    }
+
+    private static long matricula() {
+        return ThreadLocalRandom.current().nextLong(100_000_000L, 999_999_999L);
+    }
+}

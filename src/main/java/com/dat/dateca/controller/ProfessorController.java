@@ -68,6 +68,15 @@ public class ProfessorController {
         return professorService.opcoes();
     }
 
+    @PutMapping("/perfil")
+    @Transactional
+    public ProfessorDTO updateProfile(@org.springframework.security.core.annotation.AuthenticationPrincipal User user,
+                                      @RequestBody @Valid ProfessorUpdate data) {
+        var profile = professorService.getProfile(user.getLogin());
+        return professorService.updateProfessor(profile.id(),
+                new ProfessorUpdate(null, data.name(), data.phone(), data.email()));
+    }
+
     @GetMapping("/perfil")
     public ResponseEntity<ProfessorDTO> getProfile() {
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();

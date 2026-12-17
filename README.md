@@ -46,3 +46,15 @@ A imagem usa o perfil prod. Defina DATABASE_HOST, DATABASE_PORT, DATABASE_NAME, 
 A revisão permite criar também uma atividade para os alunos. O POST /importacao/provas/{jobId}/publicar recebe o campo booleano paraAlunos. Sem essa opção, preserva a publicação apenas no acervo de exames. Com a opção, retorna examId e provaId na mesma transação. Questões anuladas ficam apenas no acervo. A atividade pública usa dificuldade média, exige gabarito e aceita de duas a cinco alternativas identificadas de A a E. Exames antigos não são publicados retroativamente.
 
 No cliente, acesse Minhas provas e depois Ver provas disponíveis com outra conta de aluno. O participante responde uma vez e vê correção e ranking após o envio.
+
+## Sessão, recuperação de senha e auditoria
+
+Aplique a migração Flyway V15 antes de subir a API com validação de esquema. Atualize os dois aplicativos junto com a API. Os tokens anteriores deixam de ser aceitos e os usuários precisam entrar novamente.
+
+O login devolve `token` (JWT de 30 minutos) e `refreshToken` (aleatório e de uso único). Os aplicativos mantêm ambos no sessionStorage da aba. Nos dois minutos finais, uma requisição à API ou a ação Renovar envia `{"refreshToken":"..."}` para `POST /login/refresh` e substitui o par. O prazo máximo de renovação é de sete dias desde o login. Sem renovação, o aplicativo encerra a sessão ao expirar o JWT. `POST /login/logout` recebe o mesmo formato e revoga a renovação. Um JWT já emitido pode continuar válido até expirar. Alterar a senha invalida os dois tipos de token.
+
+Para recuperar a senha, configure `DATECA_CLIENT_URL` com a origem HTTPS pública do aplicativo do aluno, sem barra final, e configure `SPRING_MAIL_USERNAME` e `SPRING_MAIL_PASSWORD` (no Compose, use as variáveis com prefixo DATECA_). O servidor web deve encaminhar `/recuperar-senha` ao Angular. O endereço local padrão é http://localhost:4200. O pedido em `POST /login/recuperar` recebe `login` (matrícula) e responde 202 para matrículas válidas, inclusive desconhecidas. O link enviado ao e-mail cadastrado vale 15 minutos. `POST /login/redefinir` recebe `token` e `password` (mínimo de 12 caracteres e máximo de 72 bytes).
+
+As cotas usam o IP remoto e janelas fixas de 15 minutos compartilhadas no MySQL. São 10 requisições por rota para login e redefinição e 5 por rota para cadastro e solicitação de link. Todas as tentativas contam. A resposta 429 inclui Retry-After em segundos. Atrás de um proxy configure o servidor para aceitar o endereço original apenas de proxies confiáveis. Caso contrário os clientes podem compartilhar a cota do proxy.
+
+O logger `dateca.audit` emite alterações, falhas HTTP e eventos de autenticação na saída da aplicação. Para consultar no Compose, use `docker compose logs api | grep dateca.audit`. Os registros HTTP incluem ID e perfil quando autenticado, IP, método, rota, ID de destino quando disponível e status. Não incluem corpo, query string nem credenciais. Restrinja o acesso aos logs e configure retenção no coletor do ambiente.

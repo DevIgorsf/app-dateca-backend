@@ -28,22 +28,42 @@ public class SecurityConfigurations implements WebMvcConfigurer {
     @Autowired
     private SecurityFilter securityFilter;
 
+    @Autowired
+    private AttemptLimiter limiter;
+
+    @Override
+    public void addInterceptors(org.springframework.web.servlet.config.annotation.InterceptorRegistry registry) {
+        registry.addInterceptor(limiter);
+    }
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http.cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
+                .exceptionHandling(errors -> errors.authenticationEntryPoint((request, response, cause) ->
+                        response.setStatus(request.getHeader("Authorization") == null ? 403 : 401)))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers(HttpMethod.POST, "/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/login", "/login/refresh", "/login/logout", "/login/recuperar", "/login/redefinir").permitAll()
                         .requestMatchers(HttpMethod.POST, "/aluno/cadastrar").permitAll()
                         .requestMatchers(HttpMethod.GET, "/prova/admin/{id}/relatorio", "/prova/admin/{id}/impressao").hasAnyAuthority("ADMIN", "PROFESSOR")
                         .requestMatchers(HttpMethod.POST, "/prova/montar").hasAnyAuthority("ADMIN", "PROFESSOR")
                         .requestMatchers("/prova/admin", "/prova/admin/**").hasAuthority("ADMIN")
                         .requestMatchers("/desempenho/turma/**").hasAnyAuthority("ADMIN", "PROFESSOR")
                         .requestMatchers(HttpMethod.GET, "/questao/banco").hasAnyAuthority("ADMIN", "PROFESSOR")
-                        .requestMatchers(HttpMethod.DELETE, "/professor/**").hasAuthority("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/materia/**").hasAuthority("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/questao/**").hasAnyAuthority("ADMIN", "PROFESSOR")
+                        // Rotas que o app do aluno usa dentro de prefixos da gestão.
+                        .requestMatchers(HttpMethod.POST, "/professor/updatePassword").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/questao/aluno").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/questao/answerQuestion/**").authenticated()
+                        // Gestão (painel admin): cadastro de professores, matérias, questões e lista de alunos.
+                        .requestMatchers(HttpMethod.PUT, "/professor/perfil").hasAnyAuthority("ADMIN", "PROFESSOR")
+                        .requestMatchers(HttpMethod.GET, "/professor", "/professor/**").hasAnyAuthority("ADMIN", "PROFESSOR")
+                        .requestMatchers("/professor", "/professor/**").hasAuthority("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/materia", "/materia/**").hasAnyAuthority("ADMIN", "PROFESSOR")
+                        .requestMatchers("/materia", "/materia/**").hasAuthority("ADMIN")
+                        .requestMatchers("/questao", "/questao/**").hasAnyAuthority("ADMIN", "PROFESSOR")
+                        .requestMatchers(HttpMethod.GET, "/aluno", "/aluno/dados").hasAnyAuthority("ADMIN", "PROFESSOR")
                         .requestMatchers("/importacao/**").authenticated()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**", "/", "/actuator/health").permitAll()
                         .requestMatchers("/v3/api-docs.yaml").permitAll()
