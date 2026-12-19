@@ -48,6 +48,12 @@ public class GlobalExceptions {
         return ResponseEntity.status(erro.getStatusCode()).body(erro.getReason());
     }
 
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<StandardError> acessoNegado(HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new StandardError(LocalDateTime.now(),
+                403, HttpStatus.FORBIDDEN.getReasonPhrase(), "Acesso não autorizado.", request.getRequestURI()));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<String> handleException(Exception e, HttpServletRequest request) {
         log.error("Erro não tratado em {} {}", request.getMethod(), request.getRequestURI(), e);

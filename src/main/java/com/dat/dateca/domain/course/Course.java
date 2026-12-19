@@ -52,6 +52,6 @@ public class Course {
     }
 
     public List<ProfessorDTO> getProfessorListDTO() {
-        return getProfessorList().stream().map(ProfessorDTO::new).toList();
+        return getProfessorList().stream().map(p -> new ProfessorDTO(p.getId(), null, p.getName(), null, null)).toList();
     }
 }

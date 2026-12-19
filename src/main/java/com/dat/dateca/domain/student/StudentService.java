@@ -27,6 +27,7 @@ public class StudentService {
     @Autowired
     private PasswordEncoder encoder;
 
+    @org.springframework.transaction.annotation.Transactional
     public StudentDTO cadastroAluno(StudentRegistration cadastro) {
         var studentCadastro = cadastro.perfil();
         var student = new Student(studentCadastro);
@@ -37,6 +38,7 @@ public class StudentService {
         usuario.setPassword(encoder.encode(cadastro.password()));
         usuario.setRoles(RoleEnum.STUDENT);
         userRepository.save(usuario);
+        student.vincular(usuario);
 
         return new StudentDTO(student);
     }
@@ -50,7 +52,7 @@ public class StudentService {
 
     public List<StudentWithIndex> rankingStudent(String registrationNumber) {
         List<Student> allStudents = studentRepository.findAllByOrderByPointsDesc();
-        Student student = studentRepository.findByRegistrationNumber(registrationNumber);
+        Student student = studentRepository.findByUserLogin(registrationNumber);
 
         if (student == null) {
             return null;
@@ -82,13 +84,13 @@ public class StudentService {
 
 
     public Student getPerfil(String registrationNumber) {
-        Student student = studentRepository.findByRegistrationNumber(registrationNumber);
-
+        Student student = studentRepository.findByUserLogin(registrationNumber);
+        if (student == null) throw new jakarta.persistence.EntityNotFoundException("Aluno sem vínculo acadêmico.");
         return student;
     }
 
     public StudentDTO updatePerfil(String registrationNumber,StudentCadastro studentCadastro) {
-        Student student = studentRepository.findByRegistrationNumber(registrationNumber);
+        Student student = getPerfil(registrationNumber);
 
         student.update(studentCadastro);
         studentRepository.save(student);
@@ -107,6 +109,6 @@ public class StudentService {
         if (user.getRoles() != RoleEnum.STUDENT) {
             return null;
         }
-        return studentRepository.findByRegistrationNumber(user.getLogin());
+        return studentRepository.findByUserLogin(user.getLogin());
     }
 }

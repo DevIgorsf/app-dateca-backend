@@ -62,7 +62,7 @@ public class BancoEditorialService {
         for (String id : ids) {
             if (user.getRoles() != RoleEnum.ADMIN && id.matches("[0-9]+")) {
                 var professor = avulsas.findById(Long.valueOf(id)).orElseThrow().getProfessorCreate();
-                if (professor == null || !user.getLogin().equals(String.valueOf(professor.getRegistrationNumber())))
+                if (professor == null || !user.getId().equals(professor.getUsuarioId()))
                     throw new AccessDeniedException("A questão avulsa pertence a outro professor.");
             }
             var params = new HashMap<String,Object>();
@@ -97,7 +97,7 @@ public class BancoEditorialService {
         if (user.getRoles() != RoleEnum.STUDENT) throw new AccessDeniedException("Apenas alunos.");
         if (!List.of("Gabarito","Enunciado","Alternativas","Imagem","Outro").contains(relato.motivo()))
             throw new ProvaInvalidaException("Motivo inválido.");
-        var aluno = alunos.findByRegistrationNumber(user.getLogin());
+        var aluno = alunos.findByUserLogin(user.getLogin());
         if (aluno == null) throw new AccessDeniedException("Aluno não encontrado.");
         if (id.matches("[1-9][0-9]{0,17}")) {
             if (!avulsas.existsById(Long.valueOf(id))) throw new EntityNotFoundException();

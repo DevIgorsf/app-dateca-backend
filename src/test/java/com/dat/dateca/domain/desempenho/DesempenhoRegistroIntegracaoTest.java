@@ -71,6 +71,10 @@ class DesempenhoRegistroIntegracaoTest {
     @Test
     void quizComQuestaoDeProvaGravaUmaLinhaPorRespostaSoParaAlunos() {
         Student aluno = alunos.save(new Student(new StudentCadastro(990000502L, "Quiz", "1", "q@example.org")));
+        var conta = new com.dat.dateca.domain.user.User(null, aluno.getRegistrationNumber().toString(), "teste",
+                com.dat.dateca.domain.user.RoleEnum.STUDENT);
+        em.persist(conta);
+        aluno.vincular(conta);
         var form = new ProvaForm("Prova", null, "Geometria", PointsEnum.EASY, null,
                 List.of(new ProvaQuestaoForm("Q1", "a", "b", "c", "d", "e", 'C', null)),
                 null, null, null, null, VisibilidadeProva.TODOS, null);

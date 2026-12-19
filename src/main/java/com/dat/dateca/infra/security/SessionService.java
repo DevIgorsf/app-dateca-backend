@@ -83,7 +83,7 @@ public class SessionService {
 
     @Async
     public void requestReset(String login) {
-        var student = students.findByRegistrationNumber(login);
+        var student = students.findByUserLogin(login);
         if (student == null || student.getEmail() == null || student.getEmail().isBlank()) return;
         var user = (User) users.findByLogin(login);
         if (user == null || user.getRoles() != RoleEnum.STUDENT) return;

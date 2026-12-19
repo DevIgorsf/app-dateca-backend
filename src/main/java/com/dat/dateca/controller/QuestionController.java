@@ -38,8 +38,8 @@ public class QuestionController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<QuestionMultipleDTO> updateQuestion(@PathVariable Long id, @RequestBody @Valid QuestionForm questionForm) {
-        return ResponseEntity.status(HttpStatus.OK).body(questionService.updateQuestion(id, questionForm));
+    public ResponseEntity<QuestionMultipleDTO> updateQuestion(@AuthenticationPrincipal User user, @PathVariable Long id, @RequestBody @Valid QuestionForm questionForm) {
+        return ResponseEntity.status(HttpStatus.OK).body(questionService.updateQuestion(user, id, questionForm));
     }
 
     @GetMapping
@@ -70,8 +70,8 @@ public class QuestionController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteQuestion(@PathVariable Long id) {
-        return ResponseEntity.status(HttpStatus.NO_CONTENT).body(questionService.deleteQuestion(id));
+    public ResponseEntity<String> deleteQuestion(@AuthenticationPrincipal User user, @PathVariable Long id) {
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).body(questionService.deleteQuestion(user, id));
     }
 
     @PostMapping("/answerQuestion/{id}")

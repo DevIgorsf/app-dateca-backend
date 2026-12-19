@@ -76,7 +76,7 @@ class ProvaImportadaService {
     private UUID criador(Long userId) {
         var usuario = usuarios.findById(userId).orElseThrow();
         if (usuario.getRoles() == RoleEnum.STUDENT) {
-            var aluno = alunos.findByRegistrationNumber(usuario.getLogin());
+            var aluno = alunos.findByUserLogin(usuario.getLogin());
             if (aluno == null) throw new PublishValidationException("Aluno não cadastrado.");
             return aluno.getId();
         }

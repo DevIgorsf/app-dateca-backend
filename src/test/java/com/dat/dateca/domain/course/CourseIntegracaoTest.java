@@ -56,8 +56,12 @@ class CourseIntegracaoTest {
     }
 
     @Test
-    void listaAsMateriasDoProfessorPelaMatricula() {
+    void listaAsMateriasDoProfessorPeloVinculo() {
         var maria = professor("Maria");
+        var conta = new com.dat.dateca.domain.user.User(null, maria.getRegistrationNumber().toString(), "teste",
+                com.dat.dateca.domain.user.RoleEnum.PROFESSOR);
+        em.persist(conta);
+        maria.vincular(conta);
         materias.createCourse(new CourseForm(null, codigo(), "Redes", 3, List.of(maria)));
         materias.createCourse(new CourseForm(null, codigo(), "Algoritmos", 1, List.of(professor("João"))));
         em.flush();

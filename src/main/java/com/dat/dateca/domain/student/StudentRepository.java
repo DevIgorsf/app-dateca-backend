@@ -12,6 +12,12 @@ import java.util.UUID;
 
 public interface StudentRepository extends JpaRepository<Student, UUID> {
 
+    @org.springframework.data.jpa.repository.Query("""
+            select p from Student p, Usuario u
+            where p.usuarioId = u.id and u.login = :login and u.roles = com.dat.dateca.domain.user.RoleEnum.STUDENT
+            """)
+    Student findByUserLogin(@org.springframework.data.repository.query.Param("login") String login);
+
     long count();
 
     Student findByRegistrationNumber(Long registrationNumber);

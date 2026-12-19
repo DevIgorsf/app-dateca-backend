@@ -29,6 +29,10 @@ class QuizTest {
     void sorteiaQuestaoPublicaComDuasAlternativasECorrigeSemSubmeterProva() {
         var id = criarProva(true, VisibilidadeProva.TODOS, null);
         var aluno = alunos.save(new Student(null, 12345L, "Aluno", null, null, 1, 0));
+        var conta = new com.dat.dateca.domain.user.User(null, aluno.getRegistrationNumber().toString(), "teste",
+                com.dat.dateca.domain.user.RoleEnum.STUDENT);
+        em.persist(conta);
+        aluno.vincular(conta);
         var q = quiz.getQuestionAleatoria();
         assertThat(q.id()).isEqualTo(id);
         assertThat(q.statement()).isEqualTo("Pergunta");

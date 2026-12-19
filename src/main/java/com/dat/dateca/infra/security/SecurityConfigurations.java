@@ -49,8 +49,11 @@ public class SecurityConfigurations implements WebMvcConfigurer {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http.cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
-                .exceptionHandling(errors -> errors.authenticationEntryPoint((request, response, cause) ->
-                        response.setStatus(request.getHeader("Authorization") == null ? 403 : 401)))
+                .exceptionHandling(errors -> errors
+                        // Evita o redespacho para /error, que transformaria a negativa em sessão expirada.
+                        .accessDeniedHandler((request, response, cause) -> response.setStatus(403))
+                        .authenticationEntryPoint((request, response, cause) ->
+                                response.setStatus(request.getHeader("Authorization") == null ? 403 : 401)))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/actuator/prometheus").access((authentication, context) ->
@@ -63,6 +66,7 @@ public class SecurityConfigurations implements WebMvcConfigurer {
                         .requestMatchers("/prova/admin", "/prova/admin/**").hasAuthority("ADMIN")
                         .requestMatchers("/desempenho/turma/**").hasAnyAuthority("ADMIN", "PROFESSOR")
                         .requestMatchers(HttpMethod.POST, "/questao/editorial/{id}/relatar").hasAuthority("STUDENT")
+                        .requestMatchers(HttpMethod.GET, "/questao/resultados").hasAuthority("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/questao/banco").hasAnyAuthority("ADMIN", "PROFESSOR")
                         .requestMatchers(HttpMethod.DELETE, "/questao/**").hasAnyAuthority("ADMIN", "PROFESSOR")
                         // Rotas que o app do aluno usa dentro de prefixos da gestão.
@@ -71,12 +75,13 @@ public class SecurityConfigurations implements WebMvcConfigurer {
                         .requestMatchers(HttpMethod.POST, "/questao/answerQuestion/**").authenticated()
                         // Gestão (painel admin): cadastro de professores, matérias, questões e lista de alunos.
                         .requestMatchers(HttpMethod.PUT, "/professor/perfil").hasAnyAuthority("ADMIN", "PROFESSOR")
-                        .requestMatchers(HttpMethod.GET, "/professor", "/professor/**").hasAnyAuthority("ADMIN", "PROFESSOR")
+                        .requestMatchers(HttpMethod.GET, "/professor/perfil", "/professor/ranking").hasAnyAuthority("ADMIN", "PROFESSOR")
                         .requestMatchers("/professor", "/professor/**").hasAuthority("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/materia", "/materia/**").hasAnyAuthority("ADMIN", "PROFESSOR")
                         .requestMatchers("/materia", "/materia/**").hasAuthority("ADMIN")
                         .requestMatchers("/questao", "/questao/**").hasAnyAuthority("ADMIN", "PROFESSOR")
-                        .requestMatchers(HttpMethod.GET, "/aluno", "/aluno/dados").hasAnyAuthority("ADMIN", "PROFESSOR")
+                        .requestMatchers(HttpMethod.GET, "/aluno", "/aluno/dados").hasAuthority("ADMIN")
+                        .requestMatchers("/aluno/perfil", "/aluno/ranking", "/aluno/ranking-geral").hasAuthority("STUDENT")
                         .requestMatchers("/importacao/**").hasAnyAuthority("ADMIN", "PROFESSOR")
                         .requestMatchers("/exames", "/exames/**").hasAuthority("ADMIN")
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**", "/", "/actuator/health").permitAll()

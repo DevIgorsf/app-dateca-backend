@@ -25,13 +25,15 @@ public class QuestaoBancoService {
             with banco as (
               select bin_to_uuid(q.id) id, 'PROVA' origem, q.ordem + 1 numero,
                      bin_to_uuid(p.id) prova, p.titulo, q.statement enunciado,
-                     coalesce(nullif(f.disciplina,''), p.disciplina) materia, p.dificuldade declarada, p.criada_em criada
+                     coalesce(nullif(f.disciplina,''), p.disciplina) materia, p.dificuldade declarada, p.criada_em criada, true editavel
               from prova_questao q join prova p on p.id = q.prova_id
               left join banco_editorial f on f.questao = bin_to_uuid(q.id)
               where :admin or p.usuario_importador_id = :usuario
               union all
-              select cast(q.id as char), 'AVULSA', q.id, null, null, q.statement, coalesce(nullif(f.disciplina,''), c.name), q.points_enum, null
+              select cast(q.id as char), 'AVULSA', q.id, null, null, q.statement, coalesce(nullif(f.disciplina,''), c.name), q.points_enum, null,
+                     (:admin or coalesce(autor.usuario_id = :usuario, false))
               from question q join question_multiple_choice m on m.id = q.id join course c on c.id = q.course_id
+              left join professors autor on autor.id = q.professor_create_id
               left join banco_editorial f on f.questao = cast(q.id as char)
             )
             """;
@@ -114,7 +116,7 @@ public class QuestaoBancoService {
                             CalibracaoDificuldade.de(rs.getLong("respostas"), rs.getLong("acertos")),
                             new BancoEditorialService.Ficha(rs.getString("disciplina"), rs.getString("especialidade"),
                                     rs.getString("assunto"), rs.getString("resolucao"), rs.getString("referencia")),
-                            rs.getLong("pendencias"));
+                            rs.getLong("pendencias"), rs.getBoolean("editavel"));
                 });
         return new Resultado(linhas, filtradas, page, size, total, materias);
     }

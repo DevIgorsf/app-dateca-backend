@@ -58,7 +58,7 @@ public class QuestionService {
     private ApplicationEventPublisher eventos;
 
     public QuestionMultipleDTO createQuestion(QuestionForm questionForm, String registrationNumber) {
-        Professor professor = professorRepository.findByRegistrationNumber(registrationNumber);
+        Professor professor = professorRepository.findByUserLogin(registrationNumber);
         Course course = courseRepository.findById(questionForm.course()).get();
         QuestionMultipleChoice question = new QuestionMultipleChoice(questionForm, professor, course);
         questionMultipleChoiceRepository.save(question);
@@ -81,12 +81,20 @@ public class QuestionService {
         return new QuestionMultipleDTO(question.get());
     }
 
-    public QuestionMultipleDTO updateQuestion(Long id, QuestionForm questionUpdate) {
-        var questionOptional = questionMultipleChoiceRepository.findById(id);
-        if( questionOptional.isEmpty()) {
-            throw new EntityNotFoundException("Professor não encontrado");
+    private QuestionMultipleChoice editavel(com.dat.dateca.domain.user.User usuario, Long id) {
+        var questao = questionMultipleChoiceRepository.findById(id).orElseThrow(EntityNotFoundException::new);
+        var autor = questao.getProfessorCreate();
+        if (usuario.getRoles() != com.dat.dateca.domain.user.RoleEnum.ADMIN &&
+                (usuario.getRoles() != com.dat.dateca.domain.user.RoleEnum.PROFESSOR || autor == null ||
+                        !usuario.getId().equals(autor.getUsuarioId()))) {
+            throw new org.springframework.security.access.AccessDeniedException("Questão de outro autor.");
         }
-        QuestionMultipleChoice questionMultipleChoice =  questionOptional.get();
+        return questao;
+    }
+
+    @Transactional
+    public QuestionMultipleDTO updateQuestion(com.dat.dateca.domain.user.User usuario, Long id, QuestionForm questionUpdate) {
+        var questionMultipleChoice = editavel(usuario, id);
         Course course = courseRepository.findById(questionUpdate.course()).get();
         questionMultipleChoice.updateQuestionMultipleChoice(questionUpdate, course);
         questionMultipleChoiceRepository.save(questionMultipleChoice);
@@ -94,8 +102,9 @@ public class QuestionService {
         return new QuestionMultipleDTO(questionMultipleChoice);
     }
 
-    public String deleteQuestion(Long id) {
-        QuestionMultipleChoice questionMultipleChoice = questionMultipleChoiceRepository.getReferenceById(id);
+    @Transactional
+    public String deleteQuestion(com.dat.dateca.domain.user.User usuario, Long id) {
+        QuestionMultipleChoice questionMultipleChoice = editavel(usuario, id);
         questionMultipleChoiceRepository.delete(questionMultipleChoice);
 
         return "Excluido com sucesso";
@@ -156,7 +165,7 @@ public class QuestionService {
             dificuldade = q.getProva().getDificuldade();
             resultado = new QuestionAnswerResult(q.getId(), escolha == gabarito);
         }
-        var aluno = studentRepository.findByRegistrationNumber(registrationNumber);
+        var aluno = studentRepository.findByUserLogin(registrationNumber);
         // Professores e administradores podem testar o quiz, mas só respostas de alunos pontuam e entram nas estatísticas.
         if (aluno != null) {
             if (resultado.getCorrect()) {
@@ -187,7 +196,7 @@ public class QuestionService {
             String alternativeD,
             String alternativeE) throws IOException {
 
-        Professor professor = professorRepository.findByRegistrationNumber(registrationNumber);
+        Professor professor = professorRepository.findByUserLogin(registrationNumber);
         Course courseSaved = courseRepository.findById(course).get();
 
         var questionMultipleChoice = new QuestionMultipleChoice(statement,

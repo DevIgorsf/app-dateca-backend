@@ -10,6 +10,12 @@ public interface ProfessorRepository extends JpaRepository<Professor, Long> {
 
     java.util.List<Opcao> findAllByOrderByNameAscIdAsc();
 
+    @org.springframework.data.jpa.repository.Query("""
+            select p from professor p, Usuario u
+            where p.usuarioId = u.id and u.login = :login and u.roles = com.dat.dateca.domain.user.RoleEnum.PROFESSOR
+            """)
+    Professor findByUserLogin(@org.springframework.data.repository.query.Param("login") String login);
+
     long count();
 
     Professor findByRegistrationNumber(String registrationNumber);

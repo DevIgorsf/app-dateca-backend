@@ -26,6 +26,7 @@ class RankingIntegracaoTest {
     @Autowired StudentService estudantes;
     @Autowired FriendshipService amizades;
     @Autowired StudentRepository alunos;
+    @Autowired com.dat.dateca.domain.user.UserRepository usuarios;
 
     private final long matriculaBase = ThreadLocalRandom.current().nextLong(100_000_000L, 900_000_000L);
 
@@ -79,7 +80,7 @@ class RankingIntegracaoTest {
 
         List<StudentWithIndex> geral = estudantes.rankingAll();
 
-        assertThat(geral.subList(0, 3)).extracting(s -> s.student().getName()).containsExactly("Primeiro", "Segundo", "Terceiro");
+        assertThat(geral.subList(0, 3)).extracting(s -> s.student().name()).containsExactly("Primeiro", "Segundo", "Terceiro");
         assertThat(geral.subList(0, 3)).extracting(StudentWithIndex::index).containsExactly(1, 2, 3);
     }
 
@@ -91,14 +92,17 @@ class RankingIntegracaoTest {
 
         List<StudentWithIndex> vizinhanca = estudantes.rankingStudent(String.valueOf(matriculaBase + 4));
 
-        assertThat(vizinhanca).extracting(s -> s.student().getName())
+        assertThat(vizinhanca).extracting(s -> s.student().name())
                 .containsExactly("Aluno 2", "Aluno 3", "Aluno 4", "Aluno 5", "Aluno 6");
         assertThat(vizinhanca).extracting(StudentWithIndex::index).containsExactly(2, 3, 4, 5, 6);
         assertThat(estudantes.rankingStudent("1")).isNull();
     }
 
     private Student aluno(int ordem, String nome, int pontos) {
-        return alunos.save(new Student(null, matriculaBase + ordem, nome, null, null, 1, pontos));
+        var aluno = new Student(null, matriculaBase + ordem, nome, null, null, 1, pontos);
+        aluno.vincular(usuarios.save(new com.dat.dateca.domain.user.User(null, String.valueOf(matriculaBase + ordem),
+                "teste", com.dat.dateca.domain.user.RoleEnum.STUDENT)));
+        return alunos.save(aluno);
     }
 
     private void amizade(Student quemPede, Student quemAceita) {

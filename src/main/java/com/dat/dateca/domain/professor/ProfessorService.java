@@ -27,6 +27,7 @@ public class ProfessorService {
     @Autowired
     private EmailService emailService;
 
+    @org.springframework.transaction.annotation.Transactional
     public ProfessorDTO createProfessor(ProfessorCreate professorCreate) {
         var professor = new Professor(professorCreate);
         professorRepository.save(professor);
@@ -38,6 +39,7 @@ public class ProfessorService {
         usuario.setPassword(encoder.encode(randomCharSequence));
         usuario.setRoles(RoleEnum.PROFESSOR);
         userRepository.save(usuario);
+        professor.vincular(usuario);
 
         emailService.sendSimpleMessage(
                 professorCreate.email(), "Você foi cadastrado no dateca",
@@ -102,8 +104,9 @@ public class ProfessorService {
     }
 
     public ProfessorDTO getProfile(String registrationNumber) {
-        var professorOptional = professorRepository.findByRegistrationNumber(registrationNumber);
+        var professorOptional = professorRepository.findByUserLogin(registrationNumber);
 
+        if (professorOptional == null) throw new EntityNotFoundException("Perfil sem vínculo acadêmico.");
         return new ProfessorDTO(professorOptional);
     }
 

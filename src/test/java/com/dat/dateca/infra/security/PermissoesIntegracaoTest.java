@@ -78,7 +78,8 @@ class PermissoesIntegracaoTest {
     @Test
     void paginacaoDaGestao() throws Exception {
         for (var rota : List.of("/aluno", "/materia", "/professor", "/questao", "/questao/banco")) {
-            assertThat(status(get(rota).param("page", "0").param("size", "1"), professor)).as(rota).isEqualTo(200);
+            assertThat(status(get(rota).param("page", "0").param("size", "1"), professor)).as(rota)
+                    .isEqualTo(List.of("/aluno", "/professor").contains(rota) ? PROIBIDO : 200);
             assertThat(status(get(rota).param("size", "101"), admin)).as(rota).isEqualTo(400);
             assertThat(status(get(rota).param("sort", "invalido,desc"), admin)).as(rota).isEqualTo(400);
             assertThat(status(get(rota).param("page", "0"), aluno)).as(rota).isEqualTo(PROIBIDO);
@@ -184,11 +185,58 @@ class PermissoesIntegracaoTest {
             assertLiberado(status(post(rota).contentType(MediaType.APPLICATION_JSON).content("{}"), admin));
         }
         for (String token : List.of(professor, admin)) {
-            for (String rota : List.of("/professor/dados", "/materia", "/questao", "/aluno", "/aluno/dados")) {
+            for (String rota : List.of("/materia", "/questao")) {
                 // As listas podem vir 404 com o banco vazio; o que importa é a segurança deixar passar.
                 assertThat(status(get(rota), token)).as(rota).isNotIn(401, PROIBIDO);
             }
         }
+    }
+
+    @Test
+    void diretoriosSaoAdministrativosEORankingNaoExibeContatos() throws Exception {
+        for (String rota : List.of("/aluno", "/aluno/dados", "/professor", "/professor/dados", "/professor/opcoes")) {
+            assertThat(status(get(rota), professor)).as(rota).isEqualTo(PROIBIDO);
+            assertThat(status(get(rota), admin)).as(rota).isEqualTo(200);
+        }
+        assertThat(status(get("/professor/1"), professor)).isEqualTo(PROIBIDO);
+        assertThat(status(get("/professor/perfil"), professor)).isEqualTo(200);
+        assertThat(status(get("/aluno/perfil"), professor)).isEqualTo(PROIBIDO);
+        var json = mvc.perform(get("/aluno/ranking-geral").header("Authorization", "Bearer " + aluno))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(json).contains("points", "name").doesNotContain("phone", "email", "registrationNumber", "usuarioId");
+    }
+
+    @Test
+    void identidadeDoProfessorNaoMudaComAMatricula() {
+        var numero = matricula();
+        var conta = usuarios.save(new User(null, String.valueOf(numero), "hash", RoleEnum.PROFESSOR));
+        var perfil = new Professor(new ProfessorCreate(numero, "Original", null, null));
+        perfil.vincular(conta);
+        em.persist(perfil);
+        perfil.updateProfessor(new com.dat.dateca.domain.professor.ProfessorUpdate(matricula(), null, null, null));
+        em.persist(new Professor(new ProfessorCreate(numero, "Outro", null, null)));
+        em.flush();
+        assertThat(contexto.getBean(com.dat.dateca.domain.professor.ProfessorRepository.class)
+                .findByUserLogin(conta.getLogin()).getId()).isEqualTo(perfil.getId());
+    }
+
+    @Test
+    void soOAutorOuAdministradorModificaQuestaoAvulsa() throws Exception {
+        long numero = matricula();
+        var usuario = usuarios.save(new User(null, Long.toString(numero), "hash", RoleEnum.PROFESSOR));
+        var autor = new Professor(new ProfessorCreate(numero, "Autor", null, null));
+        autor.vincular(usuario);
+        em.persist(autor);
+        var curso = new Course(new CourseForm(null, "C" + numero, "Curso", 1, List.of()));
+        em.persist(curso);
+        var questao = new com.dat.dateca.domain.question.QuestionMultipleChoice("Questão privada",
+                com.dat.dateca.domain.question.PointsEnum.EASY, curso, autor, 'A', "A", "B", "C", "D", "E");
+        em.persist(questao);
+        em.flush();
+        String url = "/questao/" + questao.getId();
+        assertThat(status(put(url).contentType(MediaType.APPLICATION_JSON).content("{}"), professor)).isEqualTo(PROIBIDO);
+        assertThat(status(delete(url), professor)).isEqualTo(PROIBIDO);
+        assertThat(status(delete(url), tokens.gerarToken(usuario))).isEqualTo(204);
     }
 
     @Test
@@ -241,7 +289,9 @@ class PermissoesIntegracaoTest {
     void recuperacaoEnviaSomenteParaEmailCadastrado() {
         long id = matricula();
         var user = usuarios.save(new User(null, String.valueOf(id), "hash", RoleEnum.STUDENT));
-        alunos.save(new Student(null, id, "Teste", null, "aluno@example.org", 1, 0));
+        var perfil = new Student(null, id, "Teste", null, "aluno@example.org", 1, 0);
+        perfil.vincular(user);
+        alunos.save(perfil);
         // Execução síncrona para usar os dados da transação de teste.
         SessionService target = org.springframework.test.util.AopTestUtils.getTargetObject(sessions);
         target.requestReset(user.getLogin());
@@ -284,7 +334,13 @@ class PermissoesIntegracaoTest {
         long matricula = matricula();
         var usuario = usuarios.save(new User(null, String.valueOf(matricula), "senha-nao-usada", papel));
         if (papel == RoleEnum.STUDENT) {
-            alunos.save(new Student(null, matricula, "Aluno " + matricula, null, null, 1, 0));
+            var perfil = new Student(null, matricula, "Aluno " + matricula, null, null, 1, 0);
+            perfil.vincular(usuario);
+            alunos.save(perfil);
+        } else if (papel == RoleEnum.PROFESSOR) {
+            var perfil = new Professor(new ProfessorCreate(matricula, "Docente", null, "teste@example.org"));
+            perfil.vincular(usuario);
+            em.persist(perfil);
         }
         return tokens.gerarToken(usuario);
     }
