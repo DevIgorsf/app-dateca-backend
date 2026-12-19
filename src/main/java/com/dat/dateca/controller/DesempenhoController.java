@@ -28,8 +28,8 @@ public class DesempenhoController {
 
     /** Evolução do aluno logado: o filtro de aluno vem sempre do token, nunca da requisição. */
     @GetMapping("/evolucao")
-    public ResponseEntity<EvolucaoDTO> minhaEvolucao(@RequestParam(required = false) Integer semanas) {
-        return ResponseEntity.ok(consulta.evolucaoDoAluno(studentService.getAuthenticatedStudent(), semanas));
+    public ResponseEntity<EvolucaoDTO> minhaEvolucao(@RequestParam(required = false) Integer semanas, @RequestParam(defaultValue="false") boolean atual) {
+        return ResponseEntity.ok(consulta.evolucaoDoAluno(studentService.getAuthenticatedStudent(), semanas, atual));
     }
 
     /** Professores e administradores (restrito em SecurityConfigurations). */
@@ -37,8 +37,8 @@ public class DesempenhoController {
     public ResponseEntity<EvolucaoDTO> evolucaoDaTurma(@AuthenticationPrincipal User usuario,
                                                        @RequestParam(required = false) Integer semanas,
                                                        @RequestParam(required = false) UUID provaId,
-                                                       @RequestParam(required = false) String disciplina) {
-        return ResponseEntity.ok(consulta.evolucaoDaTurma(usuario, semanas, provaId, disciplina));
+                                                       @RequestParam(required = false) String disciplina, @RequestParam(defaultValue="false") boolean atual) {
+        return ResponseEntity.ok(consulta.evolucaoDaTurma(usuario, semanas, provaId, disciplina, atual));
     }
 
     @GetMapping("/turma/provas")

@@ -53,6 +53,33 @@ public interface DesempenhoQuestaoRepository extends JpaRepository<DesempenhoQue
             @Param("disciplina") String disciplina,
             @Param("ocultarModoProvaAberto") boolean ocultarModoProvaAberto, @Param("hoje") LocalDate hoje);
 
+    String FILTRO_ATUAL = """
+            where d.dia between :de and :ate
+              and d.fonte in :fontes
+              and (:todosAlunos = true or d.studentId in :alunos)
+              and (:todasProvas = true or d.provaId in :provas)
+              and (:disciplina is null or coalesce(t.disciplina,d.disciplina) = :disciplina)
+            """ + " and (:ocultarModoProvaAberto = false or not exists (" + MODO_PROVA_ABERTO + ")) ";
+
+    @Query("select new com.dat.dateca.domain.desempenho.ContagemTopicoDia("
+            + "coalesce(t.topico,d.topico), d.dia, count(d), sum(case when d.acertou = true then 1L else 0L end)) "
+            + "from DesempenhoQuestao d left join ClassificacaoAtual t on t.id=d.provaQuestaoId " + FILTRO_ATUAL + " group by coalesce(t.topico,d.topico), d.dia")
+    List<ContagemTopicoDia> contarPorTopicoEDiaAtual(
+            @Param("de") LocalDate de, @Param("ate") LocalDate ate, @Param("fontes") Collection<FonteDesempenho> fontes,
+            @Param("todosAlunos") boolean todosAlunos, @Param("alunos") Collection<UUID> alunos,
+            @Param("todasProvas") boolean todasProvas, @Param("provas") Collection<UUID> provas,
+            @Param("disciplina") String disciplina,
+            @Param("ocultarModoProvaAberto") boolean ocultarModoProvaAberto, @Param("hoje") LocalDate hoje);
+
+    @Query("select new com.dat.dateca.domain.desempenho.ContagemAlunosTopico(coalesce(t.topico,d.topico), count(distinct d.studentId)) "
+            + "from DesempenhoQuestao d left join ClassificacaoAtual t on t.id=d.provaQuestaoId " + FILTRO_ATUAL + " group by coalesce(t.topico,d.topico)")
+    List<ContagemAlunosTopico> contarAlunosPorTopicoAtual(
+            @Param("de") LocalDate de, @Param("ate") LocalDate ate, @Param("fontes") Collection<FonteDesempenho> fontes,
+            @Param("todosAlunos") boolean todosAlunos, @Param("alunos") Collection<UUID> alunos,
+            @Param("todasProvas") boolean todasProvas, @Param("provas") Collection<UUID> provas,
+            @Param("disciplina") String disciplina,
+            @Param("ocultarModoProvaAberto") boolean ocultarModoProvaAberto, @Param("hoje") LocalDate hoje);
+
     // Gamificação: sequência de estudo, metas, conquistas e ranking semanal.
 
     /** Dias (de Brasília) em que o aluno respondeu ao menos uma questão, de qualquer fonte. */

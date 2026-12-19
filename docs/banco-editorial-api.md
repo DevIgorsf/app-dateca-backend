@@ -34,3 +34,17 @@ Na Central de correções, o professor responsável pela prova ou um administrad
 | DESCARTAR | Encerra o relato sem mudar a questão ou a nota. |
 
 A migração V23 registra uma publicação por relato e rodada. Um novo envio do aluno abre outra rodada. A transação registra o aprovador, o motivo, os totais e, em recálculos, a pontuação de cada entrega antes e depois. O ranking da prova usa os valores da submissão. As respostas originais permanecem intactas. O recálculo ajusta o desempenho e o caderno sem emitir novo evento de entrega ou de conquista. Cópias em outras aplicações não são alteradas.
+
+## Taxonomia
+
+Em **Administração → Taxonomia**, cada nome é único no respectivo nível em toda a plataforma. Os três níveis são independentes. Ao mesclar, confira se termos homônimos representam o mesmo conceito. A edição de uma ficha continua vinculada à questão. Ao montar uma nova prova, as classificações das questões selecionadas são copiadas para a nova aplicação.
+
+| Operação | Resultado |
+|---|---|
+| `GET /taxonomia` | Versão, identificadores, nomes principais e alternativos. |
+| `POST /taxonomia` | Cadastra `nome` e `nivel` entre DISCIPLINA, ESPECIALIDADE e ASSUNTO. |
+| `POST /taxonomia/{id}/nomes` | Adiciona `nome`. Com `principal=true`, preserva o nome anterior como sinônimo. |
+| `GET /taxonomia/simular?origem=1&destino=2` | Conta fichas e registros de desempenho associados ao termo de origem. Inclui as revisões do caderno na contagem de registros, sem incluí-las na taxa de evolução. |
+| `POST /taxonomia/mesclar` | Recebe a prévia completa. Verifica versão e contagens, transfere os nomes para o destino e mantém a referência anterior para auditoria. |
+
+Essas rotas exigem administrador. A busca textual do banco reconhece nomes alternativos das fichas editoriais. A mesclagem vale para todo o nível selecionado. O histórico não é regravado. Para comparar as leituras, consulte o [guia de desempenho](desempenho-api.md).

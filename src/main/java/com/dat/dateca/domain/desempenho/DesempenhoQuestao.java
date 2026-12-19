@@ -58,6 +58,19 @@ public class DesempenhoQuestao {
 
     @Column(nullable = false)
     private String topico;
+    private long classificacaoVersao;
+    private Long disciplinaId;
+    private Long especialidadeId;
+    private Long assuntoId;
+
+    void classificar(com.dat.dateca.domain.question.ClassificacaoAtual atual) {
+        topico = atual.getTopico();
+        disciplina = atual.getDisciplina();
+        classificacaoVersao = atual.getVersao();
+        disciplinaId = atual.getDisciplinaId();
+        especialidadeId = atual.getEspecialidadeId();
+        assuntoId = atual.getAssuntoId();
+    }
 
     private String disciplina;
 

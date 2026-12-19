@@ -14,11 +14,16 @@ Cada questão respondida grava uma linha em `desempenho_questao`:
 |---|---|---|
 | `PROVA` | `POST /prova/{id}/responder` | Uma linha por questão da prova; questão em branco conta como erro. |
 | `QUIZ` | `POST /questao/answerQuestion/{id}` do quiz aleatório, com questão de prova | Só respostas de alunos. Questões avulsas (sem prova) não entram. |
-| `SIMULADO`, `REVISAO` | Fases seguintes | `REVISAO` não entra na evolução, para não inflar a taxa. |
+| `SIMULADO` | Entrega do simulado | Inclui as respostas em branco. |
+| `REVISAO` | Revisão do caderno | Conta como estudo e fica fora da taxa de evolução. |
 
-**Tópico** de cada questão: o tópico da questão importada (`ExamQuestion.topic`); senão a disciplina da
-prova; senão `"Sem tópico"`. O tópico é copiado na hora da resposta, então editar a prova depois não muda as
-estatísticas.
+## Classificação histórica e atual
+
+O salvamento de uma ficha pelo responsável ou administrador aprova os termos para novas respostas. A leitura usa o primeiro campo preenchido entre assunto, especialidade e disciplina da ficha. Na ausência desses campos, usa o tópico da questão original, a disciplina da prova e por último “Sem tópico”. Nenhum desses passos altera o PDF ou a questão original.
+
+A migração V24 preserva as linhas anteriores com versão zero. Novas respostas guardam o nome do tópico, a disciplina, os identificadores editoriais disponíveis e a versão do catálogo. A versão registra a classificação usada, sem congelar a nota de uma entrega que venha a ser corrigida em C3.
+
+As rotas `/desempenho/evolucao` e `/desempenho/turma/topicos` aceitam `atual=true`. Sem esse parâmetro, a consulta usa os rótulos gravados na data da resposta. Na leitura atual, agrupa as mesmas respostas com os termos vigentes. Se a questão já não existe, conserva o tópico gravado. Os dois modos aplicam as mesmas regras de acesso e liberação. Nenhum reescreve as respostas. O caderno e os filtros de simulados usam a classificação atual e preservam as regras de elegibilidade.
 
 **Semanas** começam na segunda-feira e o dia da resposta é contado no fuso `America/Sao_Paulo`.
 

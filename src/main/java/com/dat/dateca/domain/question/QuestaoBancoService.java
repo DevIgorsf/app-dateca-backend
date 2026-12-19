@@ -27,14 +27,14 @@ public class QuestaoBancoService {
                      bin_to_uuid(p.id) prova, p.titulo, q.statement enunciado,
                      coalesce(nullif(f.disciplina,''), p.disciplina) materia, p.dificuldade declarada, p.criada_em criada, true editavel
               from prova_questao q join prova p on p.id = q.prova_id
-              left join banco_editorial f on f.questao = bin_to_uuid(q.id)
+              left join tax_ficha f on f.questao = bin_to_uuid(q.id)
               where :admin or p.usuario_importador_id = :usuario
               union all
               select cast(q.id as char), 'AVULSA', q.id, null, null, q.statement, coalesce(nullif(f.disciplina,''), c.name), q.points_enum, null,
                      (:admin or coalesce(autor.usuario_id = :usuario, false))
               from question q join question_multiple_choice m on m.id = q.id join course c on c.id = q.course_id
               left join professors autor on autor.id = q.professor_create_id
-              left join banco_editorial f on f.questao = cast(q.id as char)
+              left join tax_ficha f on f.questao = cast(q.id as char)
             )
             """;
 
@@ -51,10 +51,12 @@ public class QuestaoBancoService {
                      (select count(*) from questao_revisao r where r.questao=b.id and r.estado in ('ABERTA','EM_ANALISE')) pendencias,
                      h.respostas, h.acertos, round(cast(h.acertos as decimal(30,12)) / h.respostas, 3) taxa
               from banco b left join historico h on b.origem = h.origem and b.id = h.id
-              left join banco_editorial f on f.questao=b.id
+              left join tax_ficha f on f.questao=b.id
               where (:origem = '' or b.origem = :origem) and (:materia = '' or b.materia = :materia)
                 and (:busca = '' or convert(b.enunciado using utf8mb4) collate utf8mb4_0900_ai_ci like :padrao escape '!'
                      or convert(concat_ws(' ',f.disciplina,f.especialidade,f.assunto) using utf8mb4) collate utf8mb4_0900_ai_ci like :padrao escape '!'
+                     or exists (select 1 from tax_nome n where n.termo_id in (f.assunto_id,f.especialidade_id,f.disciplina_id)
+                         and convert(n.nome using utf8mb4) collate utf8mb4_0900_ai_ci like :padrao escape '!')
                      or convert(b.titulo using utf8mb4) collate utf8mb4_0900_ai_ci like :padrao escape '!')
             ), calibradas as (
               select t.*, case when coalesce(respostas, 0) < :minimo then declarada

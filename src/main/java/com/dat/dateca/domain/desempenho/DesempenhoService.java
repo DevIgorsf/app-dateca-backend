@@ -34,6 +34,7 @@ public class DesempenhoService {
     private final ProvaSubmissaoRepository submissaoRepository;
     private final ProvaQuestaoRepository provaQuestaoRepository;
     private final Clock clock;
+    private final com.dat.dateca.domain.question.TaxonomiaService taxonomia;
     private final ApplicationEventPublisher eventos;
 
     /** Síncrono e na mesma transação de {@code responder}: a submissão e o desempenho são gravados juntos. */
@@ -65,6 +66,11 @@ public class DesempenhoService {
 
     /** Grava e avisa quem deriva dados das respostas (caderno de erros), na mesma transação. */
     private void gravar(List<DesempenhoQuestao> linhas) {
+        var atuais = taxonomia.atuais(linhas.stream().map(DesempenhoQuestao::getProvaQuestaoId).toList());
+        for (var linha : linhas) {
+            var atual = atuais.get(linha.getProvaQuestaoId());
+            if (atual != null) linha.classificar(atual);
+        }
         desempenhoRepository.saveAll(linhas);
         if (!linhas.isEmpty()) {
             eventos.publishEvent(new DesempenhoRegistradoEvent(linhas));

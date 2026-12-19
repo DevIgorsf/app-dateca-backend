@@ -29,6 +29,7 @@ public class MontagemProvaService {
     private final QuestionMultipleChoiceRepository avulsas;
     private final ApplicationEventPublisher eventos;
     private final Clock clock;
+    private final com.dat.dateca.domain.question.TaxonomiaService taxonomia;
     private final com.dat.dateca.domain.question.CorrecaoBanco correcoes;
 
     public record Item(@NotNull Origem origem, @NotBlank String id) {}
@@ -113,6 +114,10 @@ public class MontagemProvaService {
             }
             prova.getQuestoes().add(copia);
         }
-        return provas.save(prova);
+        provas.saveAndFlush(prova);
+        for (int n=0;n<pedido.questoes().size();n++) {
+            taxonomia.copiar(pedido.questoes().get(n).id(),prova.getQuestoes().get(n).getId());
+        }
+        return prova;
     }
 }

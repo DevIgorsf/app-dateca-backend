@@ -38,15 +38,25 @@ public class DesempenhoConsultaService {
 
     @Transactional(readOnly = true)
     public EvolucaoDTO evolucaoDoAluno(Student aluno, Integer semanas) {
+        return evolucaoDoAluno(aluno, semanas, false);
+    }
+
+    @Transactional(readOnly=true)
+    public EvolucaoDTO evolucaoDoAluno(Student aluno, Integer semanas, boolean atual) {
         if (aluno == null) {
             throw new ProvaAccessDeniedException("Apenas alunos têm evolução própria");
         }
-        return evolucao(FiltroDesempenho.doAluno(aluno.getId()), semanas(semanas));
+        return evolucao(FiltroDesempenho.doAluno(aluno.getId()), semanas(semanas), atual);
     }
 
     /** Administradores veem todas as provas; professores, só as que importaram. */
     @Transactional(readOnly = true)
     public EvolucaoDTO evolucaoDaTurma(User usuario, Integer semanas, UUID provaId, String disciplina) {
+        return evolucaoDaTurma(usuario, semanas, provaId, disciplina, false);
+    }
+
+    @Transactional(readOnly=true)
+    public EvolucaoDTO evolucaoDaTurma(User usuario, Integer semanas, UUID provaId, String disciplina, boolean atual) {
         Collection<UUID> provas = provasPermitidas(usuario);
         if (provaId != null) {
             if (provas != null && !provas.contains(provaId)) {
@@ -54,7 +64,7 @@ public class DesempenhoConsultaService {
             }
             provas = Set.of(provaId);
         }
-        return evolucao(FiltroDesempenho.daTurma(provas, disciplina), semanas(semanas));
+        return evolucao(FiltroDesempenho.daTurma(provas, disciplina), semanas(semanas), atual);
     }
 
     /** Provas que o usuário pode usar como filtro na visão da turma. */
@@ -66,6 +76,11 @@ public class DesempenhoConsultaService {
     }
 
     EvolucaoDTO evolucao(FiltroDesempenho filtro, int semanas) {
+        return evolucao(filtro, semanas, false);
+    }
+
+    @Transactional(readOnly=true)
+    EvolucaoDTO evolucao(FiltroDesempenho filtro, int semanas, boolean atual) {
         LocalDate semanaFinal = EvolucaoCalculator.inicioDaSemana(LocalDate.now(clock));
         LocalDate semanaInicial = semanaFinal.minusWeeks(semanas - 1L);
         if (filtro.vazio()) {
@@ -79,11 +94,14 @@ public class DesempenhoConsultaService {
         Collection<UUID> provas = todasProvas ? SEM_FILTRO : filtro.provas();
 
         LocalDate hoje = LocalDate.now(clock);
-        List<ContagemTopicoDia> contagens = repository.contarPorTopicoEDia(semanaInicial, ate, filtro.fontes(),
-                todosAlunos, alunos, todasProvas, provas, filtro.disciplina(), filtro.ocultarModoProvaAberto(), hoje);
-        Map<String, Long> alunosPorTopico = repository.contarAlunosPorTopico(semanaInicial, ate, filtro.fontes(),
+        List<ContagemTopicoDia> contagens = (atual ? repository.contarPorTopicoEDiaAtual(semanaInicial, ate, filtro.fontes(),
+                todosAlunos, alunos, todasProvas, provas, filtro.disciplina(), filtro.ocultarModoProvaAberto(), hoje) : repository.contarPorTopicoEDia(semanaInicial, ate, filtro.fontes(),
+                todosAlunos, alunos, todasProvas, provas, filtro.disciplina(), filtro.ocultarModoProvaAberto(), hoje));
+        Map<String, Long> alunosPorTopico = (atual ? repository.contarAlunosPorTopicoAtual(semanaInicial, ate, filtro.fontes(),
                         todosAlunos, alunos, todasProvas, provas, filtro.disciplina(),
-                        filtro.ocultarModoProvaAberto(), hoje).stream()
+                        filtro.ocultarModoProvaAberto(), hoje) : repository.contarAlunosPorTopico(semanaInicial, ate, filtro.fontes(),
+                        todosAlunos, alunos, todasProvas, provas, filtro.disciplina(),
+                        filtro.ocultarModoProvaAberto(), hoje)).stream()
                 .collect(Collectors.toMap(ContagemAlunosTopico::topico, ContagemAlunosTopico::alunos));
 
         return EvolucaoCalculator.calcular(contagens, alunosPorTopico, semanaInicial, semanas);

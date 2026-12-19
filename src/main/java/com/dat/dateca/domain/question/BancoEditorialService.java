@@ -32,6 +32,7 @@ public class BancoEditorialService {
     private final ProvaRepository atividades;
     private final FileStoragePort arquivos;
     private final CorrecaoBanco correcoes;
+    private final TaxonomiaService taxonomia;
 
     public record Ficha(@NotNull @Size(max=100) String disciplina, @NotNull @Size(max=100) String especialidade,
                         @NotNull @Size(max=100) String assunto, @Size(max=10000) String resolucao,
@@ -62,6 +63,10 @@ public class BancoEditorialService {
         if (!lote && ids.size() != 1) throw new ProvaInvalidaException("Edite uma resolução de cada vez.");
         if (!f.especialidade().isBlank() && f.disciplina().isBlank())
             throw new ProvaInvalidaException("Informe a disciplina da especialidade.");
+        taxonomia.avancar();
+        String disciplina=taxonomia.registrar(TaxonomiaService.Nivel.DISCIPLINA,f.disciplina());
+        String especialidade=taxonomia.registrar(TaxonomiaService.Nivel.ESPECIALIDADE,f.especialidade());
+        String assunto=taxonomia.registrar(TaxonomiaService.Nivel.ASSUNTO,f.assunto());
         for (String id : ids) {
             if (user.getRoles() != RoleEnum.ADMIN && id.matches("[0-9]+")) {
                 var professor = avulsas.findById(Long.valueOf(id)).orElseThrow().getProfessorCreate();
@@ -70,9 +75,9 @@ public class BancoEditorialService {
             }
             var params = new HashMap<String,Object>();
             params.put("id", id);
-            params.put("d", f.disciplina().strip());
-            params.put("e", f.especialidade().strip());
-            params.put("a", f.assunto().strip());
+            params.put("d", disciplina);
+            params.put("e", especialidade);
+            params.put("a", assunto);
             params.put("r", lote ? null : f.resolucao());
             params.put("b", lote ? null : f.referencia());
             jdbc.update("""
@@ -224,7 +229,7 @@ public class BancoEditorialService {
                 for (var img : q.getImagens()) anexar(nova,img);
             }
         }
-        var temas = jdbc.queryForList("select assunto from banco_editorial where questao=:id and assunto<>''",
+        var temas = jdbc.queryForList("select assunto from tax_ficha where questao=:id and assunto<>''",
                 Map.of("id",id),String.class);
         if (!temas.isEmpty()) nova.setTopic(temas.getFirst());
         draft.addQuestion(nova);

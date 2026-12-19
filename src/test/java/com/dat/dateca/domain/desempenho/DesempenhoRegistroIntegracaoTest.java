@@ -9,7 +9,11 @@ import com.dat.dateca.domain.prova.ProvaRespostaForm;
 import com.dat.dateca.domain.prova.ProvaService;
 import com.dat.dateca.domain.prova.ProvaSubmissaoRepository;
 import com.dat.dateca.domain.prova.VisibilidadeProva;
-import com.dat.dateca.domain.question.PointsEnum;
+import com.dat.dateca.domain.question.*;
+import com.dat.dateca.domain.user.*;
+import com.dat.dateca.domain.simulado.SimuladoService;
+import com.dat.dateca.domain.caderno.CadernoService;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.dat.dateca.domain.question.QuestionService;
 import com.dat.dateca.domain.student.Student;
 import com.dat.dateca.domain.student.StudentCadastro;
@@ -38,6 +42,50 @@ class DesempenhoRegistroIntegracaoTest {
     @Autowired DesempenhoQuestaoRepository desempenho;
     @Autowired EntityManager em;
     @Autowired QuestionService quiz;
+    @Autowired BancoEditorialService editorial;
+    @Autowired QuestaoBancoService banco;
+    @Autowired SimuladoService simulados;
+    @Autowired DesempenhoConsultaService consulta;
+    @Autowired TaxonomiaService taxonomia;
+    @Autowired CadernoService caderno;
+
+    @Test
+    void taxonomiaUnificaBuscaPraticaECadernoSemAlterarOSnapshot() {
+        var admin=new User(1L,"admin","teste",RoleEnum.ADMIN);
+        var aluno=alunos.save(new Student(new StudentCadastro(990000777L,"Taxonomia","1","tax@example.org")));
+        var form=new ProvaForm("Prova C4",null,"Original",PointsEnum.EASY,null,
+                List.of(new ProvaQuestaoForm("C4","a","b","c","d","e",'A',null)),
+                null,null,null,null,VisibilidadeProva.TODOS,null);
+        var prova=provas.saveAndFlush(new Prova(form,UUID.randomUUID(),true));
+        var id=prova.getQuestoes().getFirst().getId().toString();
+        editorial.salvar(admin,List.of(id),new BancoEditorialService.Ficha("Medicina","Clínica","HAS",null,null),false);
+        provaService.responder(prova.getId(),new ProvaResponderForm(List.of()),aluno);
+        em.flush();
+        em.clear();
+        var sub=submissoes.findByProva_IdAndStudentId(prova.getId(),aluno.getId()).orElseThrow();
+        var linha=desempenho.findByFonteAndReferenciaId(FonteDesempenho.PROVA,sub.getId()).getFirst();
+        assertThat(linha.getClassificacaoVersao()).isPositive();
+        assertThat(linha.getTopico()).isEqualTo("HAS");
+        assertThat(linha.getDisciplina()).isEqualTo("Medicina");
+        long origem=linha.getAssuntoId();
+        taxonomia.criar(admin,new TaxonomiaService.Cadastro(TaxonomiaService.Nivel.ASSUNTO,"Hipertensão"));
+        long destino=taxonomia.catalogo(admin).termos().stream().filter(t->t.nome().equals("Hipertensão")).findFirst().orElseThrow().id();
+        var previa=taxonomia.simular(admin,origem,destino);
+        assertThat(previa.respostas()).isOne();
+        taxonomia.nome(admin,destino,"Hipertensão arterial",true);
+        assertThatThrownBy(()->taxonomia.mesclar(admin,previa)).isInstanceOf(com.dat.dateca.domain.prova.ProvaConflitoException.class);
+        taxonomia.mesclar(admin,taxonomia.simular(admin,origem,destino));
+        em.clear();
+        assertThat(banco.listar(admin,0,10,"padrao,desc","HAS","Medicina","","PROVA").content())
+                .anyMatch(q->q.id().equals(id) && q.ficha().assunto().equals("Hipertensão arterial"));
+        assertThat(simulados.opcoes(aluno,"Medicina").topicos()).anyMatch(t->t.nome().equals("Hipertensão arterial"));
+        assertThat(caderno.listar(aluno,"Hipertensão arterial").ativos()).isOne();
+        assertThat(consulta.evolucaoDoAluno(aluno,4).topicos().getFirst().topico()).isEqualTo("HAS");
+        assertThat(consulta.evolucaoDoAluno(aluno,4,true).topicos().getFirst().topico()).isEqualTo("Hipertensão arterial");
+        assertThat(consulta.evolucaoDaTurma(admin,4,prova.getId(),"Medicina",true).totais().respondidas()).isOne();
+        assertThatThrownBy(()->taxonomia.catalogo(new User(2L,"docente","teste",RoleEnum.PROFESSOR)))
+                .isInstanceOf(com.dat.dateca.domain.prova.ProvaAccessDeniedException.class);
+    }
 
     @Test
     void responderProvaGravaODesempenhoNaMesmaTransacaoEUmaVezSo() {

@@ -43,6 +43,7 @@ public class CadernoService {
     private final FileStoragePort storage;
     private final ApplicationEventPublisher eventos;
     private final Clock clock;
+    private final com.dat.dateca.domain.question.TaxonomiaService taxonomia;
 
     /**
      * Toda resposta errada (prova, quiz ou simulado) entra no caderno ou volta para a caixa 1. Síncrono, na
@@ -100,14 +101,17 @@ public class CadernoService {
         UUID aluno = exigirAluno(current);
         List<RevisaoDTO> lista = new ArrayList<>();
         long total = 0;
-        for (CadernoItem item : itens.paraRevisar(aluno, hoje())) {
+        var itensHoje=itens.paraRevisar(aluno, hoje());
+        var atuais=taxonomia.atuais(itensHoje.stream().map(CadernoItem::getProvaQuestaoId).toList());
+        for (CadernoItem item : itensHoje) {
             ProvaQuestao questao = questaoAtual(item);
             if (questao == null) {
                 continue;
             }
             total++;
             if (lista.size() < LIMITE_REVISOES_POR_CHAMADA) {
-                lista.add(new RevisaoDTO(item.getId(), ProvaQuestaoAlunoDTO.de(questao, storage), item.getTopico(),
+                lista.add(new RevisaoDTO(item.getId(), ProvaQuestaoAlunoDTO.de(questao, storage),
+                        atuais.containsKey(questao.getId()) ? atuais.get(questao.getId()).getTopico() : item.getTopico(),
                         questao.getProva().getTitulo(), item.getCaixa(), item.getErros()));
             }
         }
@@ -144,7 +148,8 @@ public class CadernoService {
     public CadernoDTO listar(Student current, String topico) {
         UUID aluno = exigirAluno(current);
         LocalDate hoje = hoje();
-        List<CadernoItem> ativos = itens.ativos(aluno, hoje, topico == null || topico.isBlank() ? null : topico);
+        List<CadernoItem> ativos = itens.ativos(aluno, hoje, null);
+        var atuais=taxonomia.atuais(ativos.stream().map(CadernoItem::getProvaQuestaoId).toList());
         Map<UUID, ProvaQuestao> questoes = provaQuestoes
                 .findAllById(ativos.stream().map(CadernoItem::getProvaQuestaoId).toList()).stream()
                 .collect(Collectors.toMap(ProvaQuestao::getId, Function.identity()));
@@ -158,7 +163,10 @@ public class CadernoService {
                 }
                 questoes.put(substituta.getId(), substituta);
             }
-            porTopico.computeIfAbsent(item.getTopico(), k -> new ArrayList<>()).add(item);
+            var ficha=atuais.get(item.getProvaQuestaoId());
+            String nome=ficha==null ? item.getTopico() : ficha.getTopico();
+            if (topico==null || topico.isBlank() || nome.equals(topico))
+                porTopico.computeIfAbsent(nome, k -> new ArrayList<>()).add(item);
         }
 
         List<CadernoDTO.Topico> topicos = new ArrayList<>();
