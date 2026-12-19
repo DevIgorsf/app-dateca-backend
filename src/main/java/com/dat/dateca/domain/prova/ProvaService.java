@@ -28,6 +28,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class ProvaService {
+    @Autowired
+    private com.dat.dateca.domain.question.BancoEditorialService editorial;
 
     private static final long TAMANHO_MAXIMO_CAPA = 5 * 1024 * 1024;
 
@@ -321,7 +323,7 @@ public class ProvaService {
         ProvaSubmissao submissao = provaSubmissaoRepository.findByProva_IdAndStudentId(id, current.getId())
                 .orElseThrow(() -> new EntityNotFoundException("Você ainda não respondeu esta prova"));
         boolean automatico = tentativa != null && tentativa.isEnvioAutomatico();
-        return ProvaResultadoDTO.de(prova, submissao, automatico, clock);
+        return comComentarios(ProvaResultadoDTO.de(prova, submissao, automatico, clock));
     }
 
     /**
@@ -370,7 +372,7 @@ public class ProvaService {
         tentativa.finalizar(agora, automatico);
         eventos.publishEvent(new ProvaRespondidaEvent(submissao.getId(), prova.getId(), tentativa.getStudentId()));
 
-        return ProvaResultadoDTO.de(prova, submissao, automatico, clock);
+        return comComentarios(ProvaResultadoDTO.de(prova, submissao, automatico, clock));
     }
 
     /** Valida as respostas enviadas: questões da versão atual da prova e alternativas existentes. */
@@ -580,5 +582,19 @@ public class ProvaService {
     private Prova getProvaOrThrow(UUID id) {
         return provaRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Prova não encontrada: " + id));
+    }
+
+    private ProvaResultadoDTO comComentarios(ProvaResultadoDTO resultado) {
+        if (!resultado.gabaritoDisponivel()) return resultado;
+        var textos = editorial.comentarios(resultado.gabarito().stream().map(i -> i.provaQuestaoId().toString()).toList());
+        if (textos.isEmpty()) return resultado;
+        var itens = resultado.gabarito().stream().map(i -> {
+            String texto = textos.get(i.provaQuestaoId().toString());
+            if (texto == null) return i;
+            if (i.comment() != null && !i.comment().isBlank()) texto = i.comment() + "\n\n" + texto;
+            return new ProvaResultadoItemDTO(i.provaQuestaoId(), i.correctAnswer(), i.respostaEscolhida(), i.correta(), texto);
+        }).toList();
+        return new ProvaResultadoDTO(resultado.pontuacao(), resultado.totalQuestoes(), resultado.acertos(), itens,
+                true, resultado.gabaritoLiberadoEm(), resultado.envioAutomatico());
     }
 }

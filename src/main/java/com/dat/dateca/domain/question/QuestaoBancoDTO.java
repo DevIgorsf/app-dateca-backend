@@ -20,19 +20,20 @@ public record QuestaoBancoDTO(
         String dificuldadeEfetiva,
         long respostas,
         long acertos,
-        Double taxaAcerto
+        Double taxaAcerto, BancoEditorialService.Ficha ficha, long pendencias
 ) {
     public enum Origem { AVULSA, PROVA }
 
     public QuestaoBancoDTO(String id, Origem origem, int numero, UUID provaId, String tituloProva, String enunciado,
-                           String materia, PointsEnum declarada, CalibracaoDificuldade calibracao) {
+                           String materia, PointsEnum declarada, CalibracaoDificuldade calibracao,
+                           BancoEditorialService.Ficha ficha, long pendencias) {
         this(id, origem, numero, provaId, tituloProva, enunciado, materia,
                 descricao(declarada),
                 descricao(calibracao.calibrada()),
                 descricao(calibracao.efetiva(declarada)),
                 calibracao.respostas(),
                 calibracao.acertos(),
-                calibracao.taxaAcerto());
+                calibracao.taxaAcerto(), ficha, pendencias);
     }
 
     private static String descricao(PointsEnum dificuldade) {

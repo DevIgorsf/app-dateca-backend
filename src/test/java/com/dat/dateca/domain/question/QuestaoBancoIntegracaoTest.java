@@ -34,6 +34,27 @@ class QuestaoBancoIntegracaoTest {
     @Autowired QuestaoBancoService banco;
     @Autowired ProvaRepository provas;
     @Autowired EntityManager em;
+    @Autowired BancoEditorialService editorial;
+
+    @Test
+    void classificacaoEmLotePreservaResolucaoEComparaApenasOutrasProvas() {
+        var admin = usuario(RoleEnum.ADMIN, 1L);
+        var primeira = prova("Banco", PointsEnum.EASY, null);
+        var segunda = prova("Banco dois", PointsEnum.EASY, null);
+        String id = primeira.getQuestoes().getFirst().getId().toString();
+        String outra = segunda.getQuestoes().getFirst().getId().toString();
+        editorial.salvar(admin, List.of(id), new BancoEditorialService.Ficha("", "", "", "Explicação", "Livro"), false);
+        editorial.salvar(admin, List.of(id, outra),
+                new BancoEditorialService.Ficha("Medicina", "Clínica", "Cardiologia", null, null), true);
+        var linhas = banco.listar(admin, 0, 100, "padrao,desc", "Cardiologia", "", "", "").content();
+        assertThat(linha(linhas, id).ficha().resolucao()).isEqualTo("Explicação");
+        assertThat(linha(linhas, outra).ficha().especialidade()).isEqualTo("Clínica");
+        assertThat(editorial.comentarios(List.of(id)).get(id)).contains("Livro");
+        var iguais = editorial.semelhantes(admin, " q1 ", primeira.getId().toString());
+        assertThat(iguais).extracting(BancoEditorialService.Candidato::id).contains(outra).doesNotContain(id);
+        assertThatThrownBy(() -> editorial.salvar(usuario(RoleEnum.PROFESSOR, 2L), List.of(id),
+                linha(linhas, id).ficha(), false)).isInstanceOf(AccessDeniedException.class);
+    }
 
     @Test
     void calibraAvulsasPeloQuizEQuestoesDeProvaPeloDesempenhoSemContarRevisoes() {

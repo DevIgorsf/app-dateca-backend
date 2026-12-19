@@ -21,16 +21,18 @@ public class QuestaoBancoService {
                             long totalQuestoes, List<String> materias) {}
 
     // Aplica o escopo do usuário antes de combinar as duas origens, inclusive para os filtros e totais.
-    private static final String BASE = """
+    static final String BASE = """
             with banco as (
               select bin_to_uuid(q.id) id, 'PROVA' origem, q.ordem + 1 numero,
                      bin_to_uuid(p.id) prova, p.titulo, q.statement enunciado,
-                     p.disciplina materia, p.dificuldade declarada, p.criada_em criada
+                     coalesce(nullif(f.disciplina,''), p.disciplina) materia, p.dificuldade declarada, p.criada_em criada
               from prova_questao q join prova p on p.id = q.prova_id
+              left join banco_editorial f on f.questao = bin_to_uuid(q.id)
               where :admin or p.usuario_importador_id = :usuario
               union all
-              select cast(q.id as char), 'AVULSA', q.id, null, null, q.statement, c.name, q.points_enum, null
+              select cast(q.id as char), 'AVULSA', q.id, null, null, q.statement, coalesce(nullif(f.disciplina,''), c.name), q.points_enum, null
               from question q join question_multiple_choice m on m.id = q.id join course c on c.id = q.course_id
+              left join banco_editorial f on f.questao = cast(q.id as char)
             )
             """;
 
@@ -42,10 +44,15 @@ public class QuestaoBancoService {
               select cast(question_id as char), 'AVULSA', count(*), sum(correct)
               from question_answer_result where question_id is not null group by question_id
             ), taxas as (
-              select b.*, h.respostas, h.acertos, round(cast(h.acertos as decimal(30,12)) / h.respostas, 3) taxa
+              select b.*, coalesce(f.disciplina,'') disciplina, coalesce(f.especialidade,'') especialidade,
+                     coalesce(f.assunto,'') assunto, f.resolucao, f.referencia,
+                     (select count(*) from questao_revisao r where r.questao=b.id and r.estado in ('ABERTA','EM_ANALISE')) pendencias,
+                     h.respostas, h.acertos, round(cast(h.acertos as decimal(30,12)) / h.respostas, 3) taxa
               from banco b left join historico h on b.origem = h.origem and b.id = h.id
+              left join banco_editorial f on f.questao=b.id
               where (:origem = '' or b.origem = :origem) and (:materia = '' or b.materia = :materia)
                 and (:busca = '' or convert(b.enunciado using utf8mb4) collate utf8mb4_0900_ai_ci like :padrao escape '!'
+                     or convert(concat_ws(' ',f.disciplina,f.especialidade,f.assunto) using utf8mb4) collate utf8mb4_0900_ai_ci like :padrao escape '!'
                      or convert(b.titulo using utf8mb4) collate utf8mb4_0900_ai_ci like :padrao escape '!')
             ), calibradas as (
               select t.*, case when coalesce(respostas, 0) < :minimo then declarada
@@ -104,7 +111,10 @@ public class QuestaoBancoService {
                             rs.getInt("numero"), prova == null ? null : UUID.fromString(prova), rs.getString("titulo"),
                             rs.getString("enunciado"), rs.getString("materia"),
                             declarada == null ? null : PointsEnum.valueOf(declarada),
-                            CalibracaoDificuldade.de(rs.getLong("respostas"), rs.getLong("acertos")));
+                            CalibracaoDificuldade.de(rs.getLong("respostas"), rs.getLong("acertos")),
+                            new BancoEditorialService.Ficha(rs.getString("disciplina"), rs.getString("especialidade"),
+                                    rs.getString("assunto"), rs.getString("resolucao"), rs.getString("referencia")),
+                            rs.getLong("pendencias"));
                 });
         return new Resultado(linhas, filtradas, page, size, total, materias);
     }

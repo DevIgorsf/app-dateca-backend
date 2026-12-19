@@ -27,6 +27,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class QuestionService {
+    @Autowired
+    private com.dat.dateca.domain.question.BancoEditorialService editorial;
 
     @Autowired
     private QuestionMultipleChoiceRepository questionMultipleChoiceRepository;
@@ -165,7 +167,7 @@ public class QuestionService {
                 eventos.publishEvent(new QuestaoQuizRespondidaEvent(aluno.getId(), provaId, escolha));
             }
         }
-        return new QuestionAnswerDTO(gabarito, escolha, resultado.getCorrect());
+        return new QuestionAnswerDTO(gabarito, escolha, resultado.getCorrect(), editorial.comentarios(java.util.List.of(id)).get(id));
     }
 
     public Long getQuestionData() {

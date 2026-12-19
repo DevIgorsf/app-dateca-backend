@@ -62,6 +62,7 @@ public class SecurityConfigurations implements WebMvcConfigurer {
                         .requestMatchers(HttpMethod.POST, "/prova/montar").hasAnyAuthority("ADMIN", "PROFESSOR")
                         .requestMatchers("/prova/admin", "/prova/admin/**").hasAuthority("ADMIN")
                         .requestMatchers("/desempenho/turma/**").hasAnyAuthority("ADMIN", "PROFESSOR")
+                        .requestMatchers(HttpMethod.POST, "/questao/editorial/{id}/relatar").hasAuthority("STUDENT")
                         .requestMatchers(HttpMethod.GET, "/questao/banco").hasAnyAuthority("ADMIN", "PROFESSOR")
                         .requestMatchers(HttpMethod.DELETE, "/questao/**").hasAnyAuthority("ADMIN", "PROFESSOR")
                         // Rotas que o app do aluno usa dentro de prefixos da gestão.
