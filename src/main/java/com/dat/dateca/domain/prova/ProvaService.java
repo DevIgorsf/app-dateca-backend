@@ -29,6 +29,8 @@ import java.util.stream.Collectors;
 @Service
 public class ProvaService {
     @Autowired
+    private com.dat.dateca.domain.turma.Convocacoes convocacoes;
+    @Autowired
     private com.dat.dateca.domain.question.BancoEditorialService editorial;
 
     private static final long TAMANHO_MAXIMO_CAPA = 5 * 1024 * 1024;
@@ -71,7 +73,9 @@ public class ProvaService {
      * que não têm cadastro de aluno: eles veem as provas abertas a todos.
      */
     public List<ProvaResumoDTO> listarPublicas(Student current) {
+        var recebidas = current == null ? java.util.Set.<UUID>of() : convocacoes.provas(current.getId());
         return provaRepository.publicasPara(current == null ? null : current.getId()).stream()
+                .filter(prova -> prova.getVisibilidade() != VisibilidadeProva.TURMA || recebidas.contains(prova.getId()))
                 .filter(prova -> current == null || !prova.getCriadorId().equals(current.getId()))
                 .filter(prova -> prova.getVisibilidade() != VisibilidadeProva.AMIGOS
                         || (current != null && isFriend(prova.getCriadorId(), current.getId())))
@@ -536,6 +540,9 @@ public class ProvaService {
             throw new ProvaAccessDeniedException();
         }
 
+        if (prova.getVisibilidade() == VisibilidadeProva.TURMA && !convocacoes.provas(currentId).contains(prova.getId())) {
+            throw new ProvaAccessDeniedException();
+        }
         if (prova.getVisibilidade() == VisibilidadeProva.AMIGOS
                 && (currentId == null || !isFriend(prova.getCriadorId(), currentId))) {
             throw new ProvaAccessDeniedException();
@@ -564,6 +571,7 @@ public class ProvaService {
 
     /** Sem data de encerramento, o gabarito do modo prova nunca seria liberado. */
     private void validarModoProva(ProvaForm form) {
+        if (form.visibilidade() == VisibilidadeProva.TURMA) throw new ProvaAccessDeniedException();
         if (Boolean.TRUE.equals(form.gabaritoAoFinal()) && form.dataEncerramento() == null) {
             throw new ProvaInvalidaException("O modo prova precisa de uma data de encerramento");
         }

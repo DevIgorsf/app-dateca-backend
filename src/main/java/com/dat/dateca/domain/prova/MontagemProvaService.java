@@ -41,6 +41,17 @@ public class MontagemProvaService {
 
     @Transactional
     public Publicada publicar(Pedido pedido, User usuario) {
+        var prova = montar(pedido,usuario,VisibilidadeProva.TODOS);
+        eventos.publishEvent(new ProvaPublicadaEvent(prova.getId()));
+        return new Publicada(prova.getId(), prova.getTitulo(), prova.getQuestoes().size());
+    }
+
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public Prova montarParaTurma(Pedido pedido, User usuario) {
+        return montar(pedido,usuario,VisibilidadeProva.TURMA);
+    }
+
+    private Prova montar(Pedido pedido, User usuario, VisibilidadeProva visibilidade) {
         boolean admin = usuario.getRoles() == RoleEnum.ADMIN;
         if (!admin && usuario.getRoles() != RoleEnum.PROFESSOR) throw new ProvaAccessDeniedException();
         var fim = pedido.dataEncerramento();
@@ -66,7 +77,7 @@ public class MontagemProvaService {
         var soltas = avulsas.findAllById(idsAvulsas).stream()
                 .collect(Collectors.toMap(q -> q.getId(), Function.identity()));
         var form = new ProvaForm(pedido.titulo().trim(), null, pedido.disciplina().trim(), pedido.dificuldade(),
-                null, List.of(), pedido.dataAbertura(), null, fim, null, VisibilidadeProva.TODOS, null,
+                null, List.of(), pedido.dataAbertura(), null, fim, null, visibilidade, null,
                 pedido.duracaoMinutos(), pedido.gabaritoAoFinal());
         var criador = UUID.nameUUIDFromBytes(("dateca:usuario:" + usuario.getId()).getBytes(StandardCharsets.UTF_8));
         var prova = new Prova(form, criador, true);
@@ -100,8 +111,6 @@ public class MontagemProvaService {
             }
             prova.getQuestoes().add(copia);
         }
-        provas.save(prova);
-        eventos.publishEvent(new ProvaPublicadaEvent(prova.getId()));
-        return new Publicada(prova.getId(), prova.getTitulo(), prova.getQuestoes().size());
+        return provas.save(prova);
     }
 }

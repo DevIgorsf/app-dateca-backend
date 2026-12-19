@@ -30,7 +30,7 @@ public interface ProvaQuestaoRepository extends JpaRepository<ProvaQuestao, UUID
      */
     @Query("""
             select q from ProvaQuestao q join fetch q.prova p left join fetch q.origem
-            where p.publicada = true and p.proximaVersaoId is null
+            where p.publicada = true and p.proximaVersaoId is null and p.visibilidade <> 'TURMA'
               and q.correctAnswer is not null and q.statement is not null and q.statement <> ''
               and (p.visibilidade <> 'AMIGOS' or p.criadorId = :aluno or p.criadorId in :amigos)
               and (p.dataEncerramento < :hoje

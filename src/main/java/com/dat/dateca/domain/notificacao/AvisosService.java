@@ -51,6 +51,7 @@ public class AvisosService {
     private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
 
     private final Notificacoes notificacoes;
+    private final com.dat.dateca.domain.turma.Convocacoes convocacoes;
     private final ProvaRepository provas;
     private final ProvaSubmissaoRepository submissoes;
     private final FriendshipRepository amizades;
@@ -196,6 +197,9 @@ public class AvisosService {
 
     /** TODOS e GRUPO: todos os alunos menos o autor. AMIGOS: só os amigos do autor. */
     private int enviarAoPublico(Prova prova, NovaNotificacao n) {
+        if (prova.getVisibilidade() == VisibilidadeProva.TURMA) {
+            return notificacoes.enviar(convocacoes.destinatarios(prova.getId()), n);
+        }
         if (prova.getVisibilidade() == VisibilidadeProva.AMIGOS) {
             return notificacoes.enviar(amizades.findFriendIds(prova.getCriadorId(), FriendshipStatus.ACCEPTED), n);
         }

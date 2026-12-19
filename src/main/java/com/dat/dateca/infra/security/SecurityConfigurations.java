@@ -82,6 +82,8 @@ public class SecurityConfigurations implements WebMvcConfigurer {
                         .requestMatchers("/questao", "/questao/**").hasAnyAuthority("ADMIN", "PROFESSOR")
                         .requestMatchers(HttpMethod.GET, "/aluno", "/aluno/dados").hasAuthority("ADMIN")
                         .requestMatchers("/aluno/perfil", "/aluno/ranking", "/aluno/ranking-geral").hasAuthority("STUDENT")
+                        .requestMatchers("/turmas/minhas", "/turmas/entrar", "/turmas/{id}/matricula").hasAuthority("STUDENT")
+                        .requestMatchers("/turmas", "/turmas/**").hasAnyAuthority("ADMIN", "PROFESSOR")
                         .requestMatchers("/importacao/**").hasAnyAuthority("ADMIN", "PROFESSOR")
                         .requestMatchers("/exames", "/exames/**").hasAuthority("ADMIN")
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**", "/", "/actuator/health").permitAll()
