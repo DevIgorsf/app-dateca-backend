@@ -1,0 +1,805 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DATECA · Roadmap de produto e operação</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#172e47;font:17px/1.65 system-ui,sans-serif}nav{background:#0c223b;padding:16px 5%;display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;position:sticky;top:0;z-index:1}nav b{letter-spacing:4px;color:#67e0ca;margin-right:auto}nav a{color:white;text-decoration:none;font-size:14px}nav a:hover,nav a:focus{text-decoration:underline}main{max-width:1100px;padding:0 18px;margin:auto}section{scroll-margin-top:104px;padding:5%;background:white;margin:26px 0;border-radius:14px;border:1px solid #dbe5ee}h1,h2,h3{line-height:1.25;text-wrap:balance}h1{font-size:clamp(26px,4vw,42px);letter-spacing:-1px;margin:12px 0 25px}h2{font-size:25px;margin:42px 0 12px;border-top:1px solid #d9e5ee;padding-top:24px}small{font-weight:750;letter-spacing:2px;color:#007363}a{color:#145bb2}li{margin:9px 0}div{overflow:auto}table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.5}th,td{text-align:left;padding:12px;vertical-align:top;border-bottom:1px solid #dae5ee;min-width:140px}th{background:#15395a;color:white}tr:nth-child(even){background:#f3f7fb}td:first-child{font-weight:600}p,li,td{overflow-wrap:anywhere}ul{padding-left:22px} @media(max-width:820px){nav{position:static}nav b{width:100%}body{font-size:16px}section{scroll-margin-top:0}}@media print{nav{display:none}body{background:white;font-size:10pt}section{break-before:page;padding:0;border:0}section:first-child{break-before:auto}div{overflow:visible}th,td{min-width:0;color:black;font-size:8pt;padding:5px}tr{break-inside:avoid}h2,h3{break-after:avoid}h1{font-size:21pt}h2{font-size:15pt}}
+</style><nav aria-label="Seções"><b>DATECA</b><a href="#README">Visão geral</a><a href="#professores">Professores</a><a href="#alunos">Alunos</a><a href="#compartilhado">Compartilhado</a><a href="#administracao">Administração</a><a href="#cobranca">Cobrança</a></nav><main><section id="README"><small>00 / VISÃO GERAL</small><h1>DATECA | Roadmap de produto e operação</h1>
+<p><strong>Decisão de produto.</strong> Aluno e professor terão ofertas independentes, gratuitas e pagas. Um aluno poderá responder a uma avaliação atribuída sem contratar um plano, mesmo que seu professor seja assinante. Essa última regra é uma recomendação para preservar a atividade acadêmica.</p>
+<p><strong>Prioridade recomendada.</strong> Primeiro permitir que o professor publique para a turma certa e que o aluno encontre a atividade. Em paralelo, identificar o titular de cada conta e calcular os acessos sem restringir ninguém. Cobrar somente depois de validar suspensão, reativação e suporte em ambiente de teste.</p>
+<h2>Onde decidir e executar</h2>
+<div><table>
+<thead>
+<tr>
+<th>Frente</th>
+<th>Resultado da primeira entrega</th>
+<th>Responsabilidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#professores">Professores</a></td>
+<td>Encontrar, administrar e acompanhar as próprias provas</td>
+<td>Painel docente</td>
+</tr>
+<tr>
+<td><a href="#alunos">Alunos</a></td>
+<td>Saber o que fazer hoje e retomar sem perder respostas</td>
+<td>Aplicação do aluno</td>
+</tr>
+<tr>
+<td><a href="#compartilhado">Professores e alunos</a></td>
+<td>Atribuir uma prova a uma turma e fechar o ciclo com correção e revisão</td>
+<td>Fluxo acadêmico e API</td>
+</tr>
+<tr>
+<td><a href="#administracao">Administração</a></td>
+<td>Acompanhar as duas aplicações e explicar por que cada conta tem acesso</td>
+<td>Operação, suporte e monitoramento</td>
+</tr>
+<tr>
+<td><a href="#cobranca">Especificação transversal de cobrança</a></td>
+<td>Vender, limitar, conciliar e reativar separadamente por público</td>
+<td>Backend, duas interfaces e administração</td>
+</tr>
+</tbody>
+</table></div>
+<h2>O que a leitura do código mudou</h2>
+<div><table>
+<thead>
+<tr>
+<th>Evidência atual</th>
+<th>Consequência para o produto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>O Angular administrativo atende ADMIN e PROFESSOR. A rota de provas publicadas e sua edição exigem ADMIN. O professor recebe um atalho para montar prova.</td>
+<td>O professor pode produzir conteúdo, mas depende do administrador para parte da gestão posterior. Dar uma visão própria com autorização por titularidade.</td>
+</tr>
+<tr>
+<td>O montador publica para todos ou para uma turma com destinatários conferidos. O painel da turma separa entregas, dispensas e ausências.</td>
+<td>Integrar as provas recebidas à agenda do aluno e os resultados ao acompanhamento pedagógico.</td>
+</tr>
+<tr>
+<td>Antes de C1, a listagem de alunos usava findAll com leitura liberada a professores. C1 restringiu o diretório ao administrador.</td>
+<td>Antes de ampliar o uso, limitar o diretório e as exportações ao vínculo acadêmico. Verificar também o acesso direto pela API.</td>
+</tr>
+<tr>
+<td>A aplicação do aluno inclui quiz, criação de provas, simulados filtráveis, revisão espaçada, metas, evolução, amigos e ranking.</td>
+<td>Conectar as ferramentas em uma rotina. Não planejar novamente a criação do caderno ou do simulado.</td>
+</tr>
+<tr>
+<td>O banco, a prática e o caderno usam a classificação atual. Os relatórios oferecem leitura histórica ou atual.</td>
+<td>Conferir o impacto antes de mesclar termos e acompanhar questões sem classificação editorial.</td>
+</tr>
+<tr>
+<td>A entrada antiga de importação continua no cliente sob guarda de perfil. O editor mais recente está no painel.</td>
+<td>Escolher o painel como editor principal e validar links antigos antes de retirar manutenção duplicada.</td>
+</tr>
+<tr>
+<td>O painel conta cadastros e acertos. Grafana acompanha a API. O usuário possui um único papel e os métodos de conta ativa retornam verdadeiro.</td>
+<td>Faltam visibilidade de falhas nos dois navegadores, gestão de acesso comercial e trilha de cobrança.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Sequência integrada</h2>
+<p>Cada linha é uma entrega verificável. A numeração local dos quatro roadmaps evita confundir o trabalho futuro com as primeiras dez fases da importação.</p>
+<div><table>
+<thead>
+<tr>
+<th>Ordem</th>
+<th>Trabalho com dependências</th>
+<th>Condição para avançar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 · Identidade e visibilidade</td>
+<td>C1, D1, D2 e B0. Definir titularidade, escopo das listagens, acessos atuais e métricas. P1 e A1 podem começar com os dados existentes.</td>
+<td>Casos de acesso cruzado cobertos. Cada conta existente tem destino conhecido ou exceção explícita, sem cobrança.</td>
+</tr>
+<tr>
+<td>2 · Valor acadêmico</td>
+<td>C2, P2 e A2. Em paralelo, B1 e B2 em simulação.</td>
+<td>Professor publica para uma turma privada, aluno retoma a prova, professor distingue ausência de erro. Relatório de diferenças de acesso revisado.</td>
+</tr>
+<tr>
+<td>3 · Assinatura em homologação</td>
+<td>B3 a B5, D3, P3 e A3. Preços e limites aprovados por público.</td>
+<td>Testes dos dois públicos passam inclusive com atraso, eventos repetidos e acesso gratuito. Suporte consegue explicar e corrigir divergências.</td>
+</tr>
+<tr>
+<td>4 · Piloto controlado</td>
+<td>B6 e D4. Liberar adesão voluntária por público, com botão de pausa e conciliação diária.</td>
+<td>Nenhum bloqueio indevido conhecido, nenhum débito duplicado e fila financeira sob controle.</td>
+</tr>
+<tr>
+<td>5 · Evolução</td>
+<td>C3, C4, P4, A4 e D5. Medir resultados do piloto e ajustar os planos.</td>
+<td>Evidência de uso e melhoria em relação à linha de base antes de ampliar limites ou recursos.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Indicadores principais.</strong> Professores que conseguem aplicar e corrigir uma prova sem suporte. Alunos que finalizam uma atividade e revisam um erro em até sete dias. Tempo entre confirmação de pagamento e liberação. Contas com acesso divergente. Medir por perfil, aplicação e versão, sem expor nomes nos painéis agregados.</p>
+<h2>Escopo e rastreabilidade</h2>
+<p>Leitura estática em 19/12/2026. Referências locais na branch develop. Não houve medição de produção, entrevistas, validação de preços ou execução de cobranças. Os commits abaixo identificam a linha de base anterior à entrega de C1.</p>
+<ul>
+<li>app-dateca-admin-front em 459cb8e. Consultar src/app/pages/admin/admin-routing.module.ts, dashboard, question, desempenho, importacao/estacao e src/app/shared/sidebar.</li>
+<li>app-dateca-client-front em 42f163d. Consultar src/app/pages/client/client-routing.module.ts, dashboard, responder-prova, simulados, caderno, evolucao e progresso.</li>
+<li>app-dateca-backend em ce9b9a6. Segurança, usuário, montador, desempenho, monitoramento e banco editorial.</li>
+</ul>
+<p>Os itens futuros são propostas. IA para importação e edição simultânea por equipe permanecem fora desta sequência.</p>
+</section><section id="professores"><small>01 / PROFESSORES</small><h1>Professores | Da autoria à intervenção pedagógica</h1>
+<p><a href="#README">Mapa geral</a> · <a href="#compartilhado">Fluxos compartilhados</a> · <a href="#cobranca">Cobrança</a></p>
+<p><strong>Objetivo.</strong> O professor deve conseguir preparar uma avaliação, decidir quem a recebe e identificar o que ensinar de novo, sem depender de uma intervenção administrativa a cada publicação.</p>
+<h2>Diagnóstico</h2>
+<ul>
+<li><strong>Entrada.</strong> Um administrador cadastra o professor. O serviço envia senha por e-mail. O painel usa indicadores gerais de cadastros. Trocar por convite de uso único e uma página inicial com atividades, prazos e correções do próprio professor.</li>
+<li><strong>Autoria.</strong> Já existem importação manual, PDF, OCR, Word e Excel, imagens, texto-base, conferência, comparação entre versões e montagem pelo banco com filtros e sorteio. A edição administrativa de provas publicadas não está disponível ao professor. Diferenciar rascunho de importação, prova montada e versão aplicada. Uma prova montada pode não ter documento de origem.</li>
+<li><strong>Aplicação.</strong> O professor pode definir datas, duração, embaralhamento e liberação do gabarito. O montador exige a escolha entre todos os alunos e uma turma ativa. A publicação privada confere a lista de destinatários.</li>
+<li><strong>Acompanhamento.</strong> Há impressão, relatórios e evolução por tópico dentro do escopo permitido. A lista de participantes não substitui a lista dos convocados. A central editorial permite consultar relatos no escopo autorizado, com decisão administrativa.</li>
+</ul>
+<h2>P1 · Minhas avaliações e autonomia</h2>
+<ul>
+<li>☐ Abrir o painel na agenda do professor. Destacar rascunhos pendentes, próximas aplicações, provas em andamento e avaliações encerradas sem revisão.</li>
+<li>☐ Criar uma lista própria com busca, origem, turma, período, situação e versão. Exibir ações conforme autoria e tipo. Manter a visão global exclusiva da administração.</li>
+<li>☐ Autorizar pelo usuário autenticado cada leitura, impressão, exportação e alteração. Para importadas, reutilizar o editor e o histórico. Para montadas, permitir duplicar a composição e revisar antes de publicar.</li>
+<li>☐ Preservar resultados e tentativas da versão aplicada. Impedir que a edição silenciosa de uma pergunta mude a correção de quem já respondeu.</li>
+</ul>
+<p><strong>Aceite.</strong> Professor A encontra e duplica a própria prova. Professor B não obtém o conteúdo privado nem por URL direta. A versão anterior continua consultável por quem a respondeu.</p>
+<h2>P2 · Preparação e distribuição</h2>
+<ul>
+<li>☑ Ligar a seleção de turma a C2, mostrar a quantidade de destinatários e exigir escolha explícita para publicação pública no montador.</li>
+<li>☐ Permitir salvar a montagem como rascunho antes da publicação.</li>
+<li>☐ Salvar modelos de prova com distribuição por assunto, dificuldade e quantidade. Explicar quando o banco não tiver questões suficientes e impedir duplicatas involuntárias.</li>
+<li>☐ Na importação, priorizar painéis redimensionáveis, tela cheia, desfazer e refazer, restauração após interrupção e navegação por pendências. Medir antes de ampliar a automação.</li>
+<li>☐ Comparar o trabalho em PDF textual, digitalizado e com imagens. Registrar duração por questão aprovada, correções manuais, figuras perdidas e divergências de gabarito. Usar a PSU-MG de 37 páginas como um caso de teste.</li>
+</ul>
+<p><strong>Aceite.</strong> O professor recupera o rascunho após recarregar, revisa imagens e gabarito e consegue prever exatamente quais alunos verão a prova.</p>
+<h2>P3 · Plano e consumo do professor</h2>
+<ul>
+<li>☐ Exibir plano, recursos, consumo, data de renovação e faturas. Antes de importar ou publicar, explicar qual limite seria atingido e o que ainda pode ser feito.</li>
+<li>☐ Medir novas publicações e processamento oneroso por período. Retentativas, falhas e correções da mesma aplicação não devem consumir outra unidade por acidente.</li>
+<li>☐ Na suspensão comercial, preservar acesso ao acervo já criado, correção e acompanhamento das avaliações em curso. Restringir novas operações avançadas conforme o plano.</li>
+<li>☐ Não incluir alunos numa assinatura do professor por inferência. Uma futura licença institucional exigirá contrato e atribuição explícitos.</li>
+</ul>
+<p><strong>Aceite.</strong> Um professor suspenso regulariza a assinatura e pode retomar a publicação sem perder o material. O aluno da turma não recebe cobrança por esse ato.</p>
+<h2>P4 · Ação pós-prova</h2>
+<ul>
+<li>☐ Mostrar questões com concentração de erros por alternativa, amostra, taxa de omissão e comparação entre turmas autorizadas. Separar questão difícil de suspeita de erro editorial.</li>
+<li>☑ Permitir analisar o relato do aluno, acompanhar o parecer e aplicar a política de C3 para revisão de nota.</li>
+<li>☐ Permitir ao professor iniciar uma revisão sem relato prévio do aluno.</li>
+<li>☐ Gerar uma lista de reforço a partir dos tópicos com maior dificuldade e comparar o desempenho posterior com o inicial.</li>
+</ul>
+<p><strong>Indicadores.</strong> Tempo mediano entre criação e primeira aplicação, proporção de rascunhos publicados, avaliações concluídas por turma, intervenções administrativas por publicação e evolução após reforço. Separar quem apenas cadastrou a prova de quem já a aplicou.</p>
+</section><section id="alunos"><small>02 / ALUNOS</small><h1>Alunos | Estudo, prova e recuperação de aprendizagem</h1>
+<p><a href="#README">Mapa geral</a> · <a href="#compartilhado">Fluxos compartilhados</a> · <a href="#cobranca">Cobrança</a></p>
+<p><strong>Objetivo.</strong> Ao entrar, o aluno consegue escolher a próxima ação, concluir uma avaliação com segurança e transformar erros em um plano de estudo.</p>
+<h2>Diagnóstico</h2>
+<div><table>
+<thead>
+<tr>
+<th>Jornada</th>
+<th>Já existe</th>
+<th>Próxima decisão</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Descoberta</td>
+<td>Dashboard, quiz, minhas provas, catálogo disponível, criação manual, amizades e ranking</td>
+<td>Separar tarefas atribuídas, estudo livre e autoria pessoal. A avaliação obrigatória vem antes da competição.</td>
+</tr>
+<tr>
+<td>Prática</td>
+<td>Simulado por disciplina, tópico, quantidade e tempo. O código limita a 50 questões e 300 minutos.</td>
+<td>Aproveitar o simulador para sugerir sessões a partir de lacunas reais. Não confundir teto técnico com limite comercial.</td>
+</tr>
+<tr>
+<td>Avaliação</td>
+<td>Tentativa, respostas salvas, temporizador, envio automático e correção adiada</td>
+<td>Mostrar quando o servidor confirmou a última resposta e como retomar após desconexão.</td>
+</tr>
+<tr>
+<td>Retenção</td>
+<td>Caderno com quatro caixas, revisões em 1, 3, 7 e 15 dias, sequência, metas, conquistas e notificações</td>
+<td>Concentrar atividades vencidas e futuras em uma fila diária. Evitar recomendar questões cujo gabarito não foi liberado.</td>
+</tr>
+<tr>
+<td>Correção</td>
+<td>Comentários, referências, envio de relatos e histórico de correções com nota anterior e nova</td>
+<td>Exibir também os relatos ainda sem decisão.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>A1 · Página Hoje</h2>
+<ul>
+<li>☐ Ordenar cartões por tentativa em andamento, prazo mais próximo, revisões vencidas e estudo livre. Exibir horário local, duração, situação da entrega e previsão de liberação.</li>
+<li>☐ Distinguir “Minhas criações”, “Recebidas”, “Disponíveis” e “Concluídas”. Integrar à visão geral as provas que já aparecem em <strong>Minhas turmas</strong>.</li>
+<li>☐ Sugerir a primeira atividade para contas novas. Oferecer revisão curta para quem já acumulou erros. Manter o ranking como opção secundária.</li>
+<li>☐ Separar falha de carregamento, lista vazia, prazo encerrado, falta de autorização e limite de plano. Cada estado deve oferecer uma ação útil.</li>
+</ul>
+<p><strong>Aceite.</strong> Uma conta sem histórico inicia uma prática. Outra com prova iniciada retoma a mesma tentativa. Uma terceira com nota retida vê a data sem receber pistas do gabarito.</p>
+<h2>A2 · Fazer prova com segurança</h2>
+<ul>
+<li>☐ Navegador de questões com respondidas, em branco e marcadas para conferir. Eliminação visual de alternativas e ampliação de figuras com teclado e toque.</li>
+<li>☐ Exibir salvamento em andamento, salvo no servidor, falha e nova tentativa. Manter o prazo do servidor como referência e impedir que uma aba antiga sobrescreva resposta mais recente.</li>
+<li>☐ Conferência final com faltantes, tempo e confirmação de entrega. Se a rede cair no encerramento, mostrar o resultado do envio automático ao reconectar.</li>
+<li>☐ Testar leitores de tela, ordem de foco, contraste, zoom e telas pequenas. Explicar a correção por texto além da cor.</li>
+</ul>
+<p><strong>Aceite.</strong> Interromper a conexão, retomar e entregar produz uma submissão. O histórico mostra o que foi recebido. O vencimento comercial no meio da prova não interrompe a tentativa.</p>
+<h2>A3 · Assinatura e regularização</h2>
+<ul>
+<li>☐ Mostrar “Meu plano” com modalidade gratuita, consumo, opções de mudança, período pago e histórico de cobranças. Diferenciar atraso de pagamento em processamento.</li>
+<li>☐ Permitir regularizar a fatura existente, cancelar a renovação e voltar ao gratuito. Manter histórico e acesso às avaliações atribuídas.</li>
+<li>☐ Oferecer contratação de forma contextual no estudo avançado. Não interromper uma prova para oferecer assinatura.</li>
+</ul>
+<p><strong>Aceite.</strong> Aluno gratuito responde à prova do professor. Aluno com pagamento pendente não recebe cobrança duplicada ao voltar do checkout. Pagamento reconhecido atualiza os benefícios sem novo cadastro.</p>
+<h2>A4 · Feedback e estudo dirigido</h2>
+<ul>
+<li>☐ Unir resultado, referência e ação “Revisar este tópico”. Permitir repetir erros em uma sessão de prática separada da nota oficial.</li>
+<li>☐ Mostrar quantidade de respostas e janela da análise, distinguindo erro, omissão e revisão. Não classificar como fraqueza um tópico com amostra insuficiente.</li>
+<li>☑ Avisar sobre decisões publicadas e explicar a mudança de nota.</li>
+<li>☐ Acompanhar relatos abertos e em análise.</li>
+<li>☐ Comparar sessões equivalentes e medir quantos erros voltaram a ocorrer após revisão.</li>
+</ul>
+<p><strong>Indicadores.</strong> Tempo até a primeira resposta, taxa de retomada, entregas confirmadas, revisões realizadas no prazo e reincidência de erros por tópico. Medir separadamente alunos convidados e usuários de estudo livre.</p>
+<p><strong>Referências internas.</strong> Caderno, progresso, tempo de prova e notificações.</p>
+</section><section id="compartilhado"><small>03 / COMPARTILHADO</small><h1>Professores e alunos | O ciclo da avaliação</h1>
+<p><a href="#README">Mapa geral</a> · <a href="#professores">Professor</a> · <a href="#alunos">Aluno</a> · <a href="#administracao">Administração</a></p>
+<p><strong>Objetivo.</strong> Manter uma única regra para quem recebe a prova, o que cada pessoa pode fazer e como uma correção chega ao resultado e à revisão.</p>
+<h2>C1 · Identidade e autorização</h2>
+<p>Primeira entrega implementada. Consulte o guia de identidade acadêmica para implantação e auditoria. O acesso a diretórios globais fica restrito à administração até existir uma listagem por turma. As regras comerciais serão tratadas em B1 e B2.</p>
+<ul>
+<li>☑ Mapear usuários a seus perfis acadêmicos por vínculo estável. Há IDs distintos para usuário, professor e aluno. O cadastro usa matrícula como login. Identificar matrículas divergentes, perfis órfãos e duplicidades antes de automatizar benefícios.</li>
+<li>☑ Restringir diretórios gerais e contagens, reduzir a exposição de dados nos rankings e conferir a autoria antes de alterar ou excluir questões avulsas.</li>
+<li>☑ Restringir rascunho e PDF ao titular e validar autorização por URL direta. Relatórios e impressão de provas permanecem no escopo do responsável ou administrador.</li>
+<li>☑ Validar o isolamento entre duas turmas, incluindo consulta por ID, matrícula posterior e dispensa.</li>
+<li>☐ Completar a matriz de exportações com os vínculos de C2.</li>
+<li>☑ Unificar entrada de importação no painel docente. Redirecionar a rota antiga após confirmar a retomada de rascunhos e impedir perda de links salvos.</li>
+<li>☐ Separar permissão acadêmica, condição da conta e benefício contratado. Pagar não concede autoria nem acesso à turma de terceiros.</li>
+</ul>
+<div><table>
+<thead>
+<tr>
+<th>Recurso</th>
+<th>Professor</th>
+<th>Aluno</th>
+<th>Administração</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rascunho</td>
+<td>Próprio</td>
+<td>Próprio quando o fluxo pessoal permitir</td>
+<td>Suporte autorizado e registrado</td>
+</tr>
+<tr>
+<td>Turma</td>
+<td>Vínculo docente vigente</td>
+<td>A própria matrícula e os dados necessários</td>
+<td>Gestão por permissão</td>
+</tr>
+<tr>
+<td>Prova privada</td>
+<td>Responsável pela aplicação</td>
+<td>Destinatário autorizado, conforme período</td>
+<td>Intervenção com motivo</td>
+</tr>
+<tr>
+<td>Resultado</td>
+<td>Turma própria conforme permissão</td>
+<td>Próprio, após regra de liberação</td>
+<td>Revisão auditada</td>
+</tr>
+<tr>
+<td>Fatura e forma de pagamento</td>
+<td>Apenas da própria conta</td>
+<td>Apenas da própria conta</td>
+<td>Equipe financeira com acesso mínimo</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Aceite.</strong> Uma tentativa de consultar outra turma por ID não revela dados pessoais nem totais restritos. A assinatura paga não altera o resultado desse teste.</p>
+<h2>C2 · Turmas, convites e atribuição</h2>
+<p><strong>Implementado.</strong> Em <strong>Turmas</strong>, crie uma turma e compartilhe o código com os alunos. Em <strong>Minhas turmas</strong>, cada aluno entra com o convite e acompanha suas provas. No painel docente, escolha <strong>Montar prova para a turma</strong>, selecione questões do banco e confira a lista antes de publicar. A importação direta de PDF mantém o fluxo anterior.</p>
+<p>Cada aplicação privada tem uma tentativa por aluno. O encerramento é opcional. Quando definido, o sistema verifica a cada 30 minutos, no último dia em Brasília, quem ainda precisa entregar. A saída da turma ou o arquivamento preserva as convocações feitas. O professor pode dispensar quem ainda não iniciou em uma aplicação aberta ou agendada de turma ativa.</p>
+<ul>
+<li>☑ Criar turma com responsável, período, disciplina e situação. Convite revogável e com validade. Matrícula única por turma e aluno, com histórico de entrada e saída.</li>
+<li>☑ Registrar uma aplicação com versão da prova, turma, janela, duração, política de gabarito e tentativas. Congelar os destinatários na publicação. Permitir incluir aluno posteriormente com registro de data e responsável.</li>
+<li>☑ Exibir a prévia de destinatários ao professor. Avisar o aluno na publicação e antes do prazo sem duplicar mensagens em reprocessamentos.</li>
+<li>☑ Separar situações de convocado, iniciado, entregue, enviado automaticamente, dispensado e ausente. Ausência só após o término. Uma resposta em branco dentro de uma entrega não é ausência.</li>
+<li>☑ Definir adesão como entregas únicas divididas pelos destinatários elegíveis, excluindo dispensas. Exibir o denominador e não calcular percentual sobre lista vazia.</li>
+</ul>
+<p><strong>Exemplo de aceite.</strong> De 30 convocados, dois foram dispensados e 25 entregaram. Ao encerrar, o painel mostra 25 de 28, três ausências e duas dispensas. Um aluno novo não entra retroativamente sem inclusão explícita.</p>
+<h2>C3 · Correção, contestação e revisão</h2>
+<p><strong>Implementado para questões de prova.</strong> Em <strong>Questões → Central de correções</strong>, o responsável ou administrador escolhe a decisão e confere a simulação por aplicação. O aluno recebe um aviso e acessa <strong>Correções</strong>. O painel docente registra o resultado em <strong>Histórico de decisões</strong>. O contrato de revisão detalha os efeitos de cada opção.</p>
+<ul>
+<li>☑ Associar o relato à questão, versão e aplicação pertinentes. Diferenciar problema apenas textual de mudança que afeta a nota. Manter o parecer interno separado da comunicação ao aluno.</li>
+<li>☑ Propor correção, simular efeito por aplicação e revisar antes de publicar. Oferecer correção futura ou recálculo autorizado. Registrar nota anterior, nova nota, motivo, aprovador, data e população atingida.</li>
+<li>☑ Quando houver recálculo, atualizar resultado, ranking, desempenho e caderno uma única vez por revisão. Manter tentativa original e respeitar a liberação do gabarito.</li>
+<li>☑ Comunicar o resultado da análise ao aluno e ao professor. Disponibilizar histórico de alterações sem identificar outros alunos.</li>
+</ul>
+<p><strong>Aceite.</strong> Uma questão anulada após 20 entregas permite simular o impacto antes da decisão. Reprocessar a mesma decisão não duplica pontos, conquistas ou notificações.</p>
+<h2>C4 · Taxonomia e evolução coerentes</h2>
+<p><strong>Implementado.</strong> Em <strong>Taxonomia</strong>, o administrador organiza nomes e confere o impacto das mesclagens. Em <strong>Desempenho por tópico</strong> e <strong>Minha evolução</strong>, escolha entre os nomes da data da resposta e a taxonomia atual. A leitura histórica é o padrão. Veja os guias de taxonomia e desempenho.</p>
+<ul>
+<li>☑ Criar identificadores estáveis para disciplina, especialidade e assunto, com nomes alternativos e ferramenta de mesclagem. Preservar o texto original das provas importadas.</li>
+<li>☑ Definir precedência para novas respostas. Usar classificação editorial aprovada, depois tópico da origem, disciplina da prova e por fim “Sem tópico”. Gravar a versão da classificação utilizada.</li>
+<li>☑ Distinguir no relatório o desempenho histórico da leitura recalculada com a taxonomia atual. Não reescrever séries antigas sem prévia e confirmação.</li>
+<li>☑ Alinhar filtros de simulados, questão avulsa, banco, desempenho e caderno. Exibir quais fontes entram em cada indicador.</li>
+</ul>
+<p><strong>Aceite.</strong> Um assunto encontrado na busca editorial também aparece na prática e na evolução quando elegível. A alteração de um rótulo mantém o histórico anterior reproduzível.</p>
+<h2>Cenário de regressão entre as aplicações</h2>
+<p>Criar dois professores, duas turmas e um aluno gratuito em apenas uma delas. Publicar uma prova privada com imagens, janela de tempo e gabarito adiado. Testar autorização, retomada, expiração comercial, envio, correção, relato e publicação de nova versão. Verificar que a outra turma permanece isolada e a tentativa original pode ser consultada.</p>
+</section><section id="administracao"><small>04 / ADMINISTRAÇÃO</small><h1>Administração | Operação das duas aplicações</h1>
+<p><a href="#README">Mapa geral</a> · <a href="#cobranca">Assinaturas e cobrança</a></p>
+<p><strong>Recomendação de arquitetura.</strong> Criar um espaço de operação exclusivo do ADMIN no painel atual. Separar navegação, rotas e autorização da área docente. Manter a API compartilhada e o Grafana para diagnóstico técnico. Reavaliar um terceiro frontend quando isolamento de rede, implantação independente ou uma equipe operacional própria justificarem o custo.</p>
+<h2>O que já existe</h2>
+<p>O dashboard administrativo mostra totais de matérias, professores, alunos e questões, além de acertos e erros. O painel técnico acompanha coleta, volume, latência p95, erros HTTP 5xx, heap e conexões. Há auditoria de operações no filtro de segurança, tarefas agendadas e controle de sessão. Essas informações não demonstram, sozinhas, se o aluno conseguiu entregar a prova ou se um pagamento liberou o plano.</p>
+<h2>D1 · Saúde e jornadas</h2>
+<ul>
+<li>☐ Criar a página “Operação” com período, aplicação, ambiente, versão e última coleta. Mostrar aluno, professor, API e cobrança separadamente. Dado ausente deve aparecer como “sem telemetria”.</li>
+<li>☐ Capturar falhas de carregamento, erros de JavaScript, falhas de navegação e latência percebida nos dois frontends. Associar um identificador de requisição aos logs do backend. Excluir campos de formulário, dados de pagamento, tokens e conteúdo das provas.</li>
+<li>☐ Medir as jornadas abaixo com eventos de início, conclusão e falha. Vincular tentativas pelo identificador da operação. Diferenciar abandono, rejeição de regra e falha técnica.</li>
+<li>☐ Configurar verificações sintéticas em contas isoladas e alertas com responsável, período e procedimento. Não publicar provas reais nem criar cobranças nas verificações. Permitir acesso ao diagnóstico no Grafana sem expor a credencial de métricas.</li>
+</ul>
+<div><table>
+<thead>
+<tr>
+<th>Área</th>
+<th>O que acompanhar</th>
+<th>Primeira ação diante de falha</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Professor</td>
+<td>Login, rascunho salvo, processamento de arquivo, publicação e abertura de relatório</td>
+<td>Filtrar versão e formato, conferir armazenamento e erro da API</td>
+</tr>
+<tr>
+<td>Aluno</td>
+<td>Início, salvamento confirmado, retomada, envio e resultado liberado</td>
+<td>Separar falha de rede de prazo vencido. Conferir tentativa e tarefa automática</td>
+</tr>
+<tr>
+<td>Backend</td>
+<td>Disponibilidade, p95, erros por rota, fila e última execução das tarefas</td>
+<td>Verificar versão implantada, banco, armazenamento e execução agendada</td>
+</tr>
+<tr>
+<td>Financeiro</td>
+<td>Eventos pendentes, faturas divergentes e pagamento sem acesso</td>
+<td>Consultar o provedor e reprocessar o evento existente sem cobrar de novo</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Critério inicial sugerido.</strong> Alertar quando duas verificações consecutivas falharem ou um pagamento confirmado ficar sem acesso por mais de cinco minutos. Ajustar com a linha de base do piloto. Falta de amostra gera aviso de coleta, sem indicador verde artificial.</p>
+<h2>D2 · Contas e suporte</h2>
+<ul>
+<li>☐ Buscar por ID interno, matrícula e endereço de e-mail com dados minimizados. Filtrar por perfil, plano, situação da conta, situação financeira, cortesia e prazo de regularização.</li>
+<li>☐ Na ficha, mostrar separadamente identidade, papel, restrição administrativa, plano base, assinatura, fatura relevante, concessões e direitos efetivos. Exibir o motivo de cada restrição e o próximo evento esperado.</li>
+<li>☐ Permitir revogar sessões, reenviar convite, iniciar recuperação, bloquear ou desbloquear com justificativa. Substituir envio de senha por convite de uso único. Verificar consistência dos registros antes de desativar um perfil.</li>
+<li>☐ Separar permissões de suporte, financeiro, editorial e operação. Enquanto existir somente ADMIN, controlar operações sensíveis no servidor e registrar o agente. Não mostrar faturas de terceiros aos professores.</li>
+<li>☐ Exigir confirmação e motivo em ações de impacto. Registrar valores anterior e posterior, alvo, autor, horário e identificador de correlação. Usar dupla aprovação para alterações financeiras em massa.</li>
+</ul>
+<p><strong>Aceite.</strong> O atendente explica um caso de “paguei e não liberou” sem pedir a senha, sem criar outra cobrança e sem precisar editar o banco.</p>
+<h2>D3 · Gestão financeira</h2>
+<ul>
+<li>☐ Catálogo versionado de planos por público. Publicar preço, ciclo, limites e vigência apenas para novas adesões ou mudanças explicitamente aceitas.</li>
+<li>☐ Filas de aguardando pagamento, em tolerância, suspensas, regularizadas, canceladas, estornos e divergências. Separar gratuita permanente de cortesia com prazo.</li>
+<li>☐ Na ficha, abrir a cobrança existente, reenviar link, consultar status, reconciliar, conceder ou revogar cortesia e agendar cancelamento. Nenhum botão de suporte deve fabricar uma confirmação financeira.</li>
+<li>☐ Tela de eventos com origem, data do provedor, recebimento, tentativas, resultado e reprocessamento idempotente. Ocultar credenciais e dados financeiros sensíveis.</li>
+<li>☐ Verificar que tarefas de encerramento e envio automático continuam operantes durante inadimplência.</li>
+</ul>
+<h2>D4 · Indicadores e incidentes</h2>
+<div><table>
+<thead>
+<tr>
+<th>Indicador por público</th>
+<th>Definição operacional</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Conversão</td>
+<td>Contas da coorte gratuita com primeiro período pago confirmado dividido pelas contas elegíveis da mesma coorte</td>
+</tr>
+<tr>
+<td>Receita recorrente mensal</td>
+<td>Valor mensal equivalente das assinaturas pagas vigentes, com anual dividido por 12. Mostrar caixa recebido separadamente</td>
+</tr>
+<tr>
+<td>Inadimplência</td>
+<td>Valor vencido ainda em aberto dividido pelo valor vencido no mesmo conjunto de faturas, em data de corte explícita</td>
+</tr>
+<tr>
+<td>Recuperação</td>
+<td>Faturas vencidas regularizadas na janela divididas pelas vencidas daquela coorte</td>
+</tr>
+<tr>
+<td>Cancelamento</td>
+<td>Assinantes pagos que perderam a vigência no período divididos pelos ativos pagos no início. Separar cancelamento voluntário de atraso</td>
+</tr>
+<tr>
+<td>Liberação</td>
+<td>Tempo entre confirmação financeira e ativação efetiva, com mediana, p95 e contagem acima da meta</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>☐ Preparar procedimentos para indisponibilidade do provedor, cobrança dupla, pagamento sem acesso e falha em massa de salvamento. Permitir pausar novas vendas e suspensões de forma independente.</li>
+<li>☐ Manter registro de incidente, pessoas afetadas, ação tomada, recuperação e verificação posterior. Excluir contas internas, testes e gratuidades das métricas de receita.</li>
+</ul>
+<h2>D5 · Governança e escala</h2>
+<ul>
+<li>☐ Revisar permissões periodicamente, exigir autenticação adicional para ações sensíveis e testar restauração de backups.</li>
+<li>☐ Definir retenção de logs, eventos e dados financeiros. Revisar acessos de suporte e exportações. Criar trilha de consultas sensíveis além dos registros de escrita já existentes.</li>
+<li>☐ Comparar disponibilidade, ativação e falhas por versão de cada aplicação. Usar os dados para decidir se o console precisa de implantação independente.</li>
+</ul>
+</section><section id="cobranca"><small>05 / COBRANÇA</small><h1>Planos, cobrança e recuperação de acesso</h1>
+<p><a href="#README">Mapa geral</a> · <a href="#administracao">Operação administrativa</a></p>
+<p><strong>Decisão confirmada.</strong> Alunos e professores poderão contratar planos pagos independentes. Este documento especifica a implementação futura. Os nomes comerciais, limites, prazos, preços e provedor ainda devem ser aprovados.</p>
+<h2>1. Catálogo proposto</h2>
+<p>Começar com duas ofertas por público e um ciclo mensal. Uma cortesia é uma concessão temporária de benefícios, não uma venda. ADMIN é uma função operacional fora do catálogo. Manter uma política de transição para os usuários atuais antes de restringir qualquer recurso que já utilizam.</p>
+<div><table>
+<thead>
+<tr>
+<th>Benefício</th>
+<th>Aluno gratuito</th>
+<th>Aluno Plus</th>
+<th>Professor gratuito</th>
+<th>Professor Pro</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Provas atribuídas e resultados próprios</td>
+<td>Incluídos</td>
+<td>Incluídos</td>
+<td>Aplicação básica</td>
+<td>Aplicação ampliada</td>
+</tr>
+<tr>
+<td>Estudo livre</td>
+<td>Quiz, caderno e simulados com franquia</td>
+<td>Mais simulados e filtros avançados quando disponíveis</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Evolução</td>
+<td>Histórico e visão básica</td>
+<td>Comparações e plano de estudo quando disponíveis</td>
+<td>Provas próprias</td>
+<td>Comparação entre turmas quando disponível</td>
+</tr>
+<tr>
+<td>Banco e autoria</td>
+<td>Criação pessoal conforme política existente</td>
+<td>Criação pessoal ampliada</td>
+<td>Cadastro e publicação com franquia</td>
+<td>Maior volume, classificação em lote e exportações avançadas</td>
+</tr>
+<tr>
+<td>Importação</td>
+<td>—</td>
+<td>—</td>
+<td>Manual e cota de processamento</td>
+<td>Cotas ampliadas e lotes</td>
+</tr>
+<tr>
+<td>Acesso à conta, suporte e dados anteriores</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>Sim</td>
+</tr>
+</tbody>
+</table></div>
+<p>Não anunciar um recurso em desenvolvimento como benefício disponível. O acesso de um professor não transfere benefícios comerciais aos alunos e vice-versa. Uma conta paga não adquire permissão de ADMIN.</p>
+<p><strong>Como definir preços e limites.</strong> Medir uso por perfil, custo de processamento e armazenamento, suporte, taxa de pagamento e conversão. Separar custo por prova publicada de custo por página processada. Simular limites sobre a distribuição real de uso e levantar quantos usuários atuais seriam afetados. Validar disposição a pagar em um piloto com oferta explícita. Definir valor em centavos e moeda, periodicidade, condições de renovação, cancelamento e política de mudança de preço. Não cobrar automaticamente a base legada.</p>
+<h2>2. Modelo de acesso</h2>
+<p>Avaliar quatro dimensões separadamente em cada operação protegida.</p>
+<ol>
+<li><strong>Identidade e conta.</strong> A conta existe e está ativa, bloqueada administrativamente ou encerrada? Bloqueio de segurança impede acesso comum e prevalece sobre pagamento ou cortesia. Permitir um canal externo de suporte. O usuário bloqueado não deve ficar impossibilitado de solicitar o cancelamento.</li>
+<li><strong>Papel e objeto.</strong> O papel e a titularidade permitem atuar sobre aquele recurso? Exemplos incluem aluno destinatário, professor responsável e operador autorizado.</li>
+<li><strong>Direitos comerciais.</strong> Para o público correspondente, unir a base gratuita, benefícios pagos vigentes, tolerância válida e concessões autorizadas. Uma fatura em aberto não equivale a bloqueio administrativo.</li>
+<li><strong>Contexto e cota.</strong> Verificar período, saldo e regras da operação. Uma tentativa já iniciada e uma prova já distribuída têm proteção de continuidade. Não permitir criar uma segunda tentativa usando essa exceção.</li>
+</ol>
+<p><strong>Resultado sugerido.</strong> Retornar decisão, código de motivo, recurso, limite, consumo, vigência, instante de reavaliação e ação possível. Validar no servidor mesmo com acesso direto à API. A interface usa o resultado para orientar o usuário. Renovar o estado ao abrir a aplicação, voltar do pagamento, receber mudança de direito ou chegar ao próximo prazo.</p>
+<h2>3. Ciclo de vida e regras de negócio</h2>
+<p>A <strong>suspensão financeira</strong> inativa os benefícios pagos. A proposta é manter conta gratuita e área de regularização, preservando material e resultados. Se o negócio exigir acesso mínimo em vez do gratuito, definir essa política explicitamente por oferta, mantendo login, pagamento, cancelamento, suporte, histórico e continuidade acadêmica.</p>
+<div><table>
+<thead>
+<tr>
+<th>Situação</th>
+<th>Acesso e próximo passo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cadastro gratuito</td>
+<td>Liberar pacote do perfil sem criar cliente externo, fatura ou data de vencimento. Não entra na rotina de atraso.</td>
+</tr>
+<tr>
+<td>Primeira contratação pendente</td>
+<td>Continuar gratuito até confirmação válida. Reutilizar checkout ou cobrança pendente. Expiração da primeira cobrança não gera suspensão de uma conta gratuita.</td>
+</tr>
+<tr>
+<td>Primeiro pagamento confirmado</td>
+<td>Conciliar titular, assinatura, fatura, período, valor e moeda. Registrar pagamento e habilitar benefícios do período uma única vez.</td>
+</tr>
+<tr>
+<td>Renovação paga antecipadamente</td>
+<td>Registrar o período futuro, sem reduzir o já pago nem somar dias em duplicidade.</td>
+</tr>
+<tr>
+<td>Falha ou vencimento de renovação</td>
+<td>Respeitar o período pago até o fim. Depois, aplicar tolerância configurada, sugerida inicialmente em três dias corridos. Avisar o titular e oferecer a mesma fatura.</td>
+</tr>
+<tr>
+<td>Tolerância encerrada</td>
+<td>Reconsultar a fatura antes de suspender. Se o provedor estiver indisponível ou os dados forem inconclusivos, manter o último acesso conhecido e abrir divergência.</td>
+</tr>
+<tr>
+<td>Suspensão por atraso</td>
+<td>Retirar os benefícios pagos. Preservar dados e operações protegidas. Mostrar motivo e caminho para regularização. Definir limite de novas cobranças para evitar acúmulo de dívida.</td>
+</tr>
+<tr>
+<td>Pagamento após suspensão</td>
+<td>Recalcular cobertura. Se o pagamento quitar o período aplicável e não houver bloqueio independente, restaurar automaticamente. Se cobrir apenas período antigo, registrar quitação e mostrar a pendência correta.</td>
+</tr>
+<tr>
+<td>Cancelamento voluntário</td>
+<td>Interromper a renovação no provedor e confirmar a data efetiva. Preservar acesso até o fim do período pago. Após isso, voltar ao gratuito, sem tratar cancelamento como atraso.</td>
+</tr>
+<tr>
+<td>Estorno integral, parcial ou contestação</td>
+<td>Registrar evento e reconciliar o saldo do período. Encaminhar divergências para análise. Não apagar conta nem retirar automaticamente outro período pago.</td>
+</tr>
+<tr>
+<td>Cortesia</td>
+<td>Conceder recursos com motivo, operador, início e fim. Ao expirar, recalcular assinatura e plano gratuito. Não marcar fatura como paga. Uma cortesia não cancela uma renovação existente.</td>
+</tr>
+<tr>
+<td>Pagamento durante bloqueio administrativo</td>
+<td>Registrar a cobertura financeira. Manter o bloqueio, sinalizar ao suporte e reavaliar somente após desbloqueio autorizado.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exemplo verificável.</strong> Um professor tem cobertura até 10/05 às 23h59 no horário de Brasília. Sem renovação, a tolerância proposta cobre os dias 11 a 13. Na virada para 14/05, o servidor confirma a pendência e suspende os benefícios pagos. Uma prova já aberta continua disponível aos alunos. Às 10h, a renovação do período vigente é confirmada. A próxima consulta libera o professor automaticamente. Um aviso antigo de vencimento recebido às 10h05 não volta a suspendê-lo.</p>
+<p>Armazenar instantes em UTC e definir fuso e datas de competência no contrato. Usar intervalos com fim exclusivo e um relógio injetável. Não inferir um mês como 30 dias fixos. Testar fevereiro e vencimentos nos dias 29, 30 e 31.</p>
+<h2>4. Persistência proposta</h2>
+<div><table>
+<thead>
+<tr>
+<th>Registro</th>
+<th>Dados e restrições principais</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Conta comercial</td>
+<td>ID interno, vínculo com usuarios.id e público. Unicidade por titular e público. Usar ID estável, nunca matrícula ou e-mail como chave financeira.</td>
+</tr>
+<tr>
+<td>Plano e versão</td>
+<td>Público, código, versão, preço, moeda, intervalo, vigência e disponibilidade para novas vendas. Versão contratada imutável.</td>
+</tr>
+<tr>
+<td>Benefício do plano</td>
+<td>Código de recurso, habilitação, limite, unidade e janela. Distinguir sem limite, bloqueado e quantidade zero.</td>
+</tr>
+<tr>
+<td>Cliente do provedor</td>
+<td>Conta, provedor, ambiente e referência externa única. Nunca misturar produção e homologação.</td>
+</tr>
+<tr>
+<td>Assinatura</td>
+<td>Conta, versão, identificação externa, situação, renovação, cobertura, tolerância e cancelamento agendado. Uma contratação corrente por conta e público, protegida contra concorrência.</td>
+</tr>
+<tr>
+<td>Fatura e pagamentos</td>
+<td>Competência, valor devido, moeda, vencimento, valor confirmado, tentativas, devoluções e IDs externos únicos. Uma fatura pode ter várias tentativas.</td>
+</tr>
+<tr>
+<td>Evento recebido</td>
+<td>Provedor, ambiente e ID de evento únicos, tipo, referência, datas, estado, tentativas e erro sanitizado. Registrar também a operação de negócio para deduplicar eventos diferentes da mesma liquidação.</td>
+</tr>
+<tr>
+<td>Concessão e restrição</td>
+<td>Conta, tipo, recurso, motivo, vigência, autor e revogação. Separar segurança de benefício comercial.</td>
+</tr>
+<tr>
+<td>Consumo</td>
+<td>Conta, recurso, janela, operação única, reserva, confirmação ou devolução. Reservar atomicamente antes de trabalho oneroso e devolver em falha.</td>
+</tr>
+<tr>
+<td>Auditoria e mensagens pendentes</td>
+<td>Alteração, estado anterior e posterior, causa, autor e correlação. Gravar notificação pendente na mesma transação e enviar depois, com deduplicação.</td>
+</tr>
+</tbody>
+</table></div>
+<p>O modelo atual tem um papel por usuário. Ofertas independentes não exigem migrar para múltiplos papéis agora. Se a mesma pessoa precisar atuar como aluno e professor no mesmo login, planejar identidade com vínculos explícitos e seleção de contexto antes de unificar os perfis. Não combinar contas por coincidência de e-mail.</p>
+<h2>5. Serviços e contratos propostos</h2>
+<div><table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Responsabilidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Catálogo</td>
+<td>Publicar versões, consultar ofertas por público e validar contratação pelo valor armazenado no servidor.</td>
+</tr>
+<tr>
+<td>Assinaturas</td>
+<td>Iniciar checkout, alterar renovação e registrar cobertura. Para o piloto, mudança de modalidade paga entra no próximo ciclo, evitando rateio implícito.</td>
+</tr>
+<tr>
+<td>Adaptador de pagamentos</td>
+<td>Criar ou consultar cliente, checkout, assinatura e fatura. Cancelar renovação, validar notificações e traduzir estados externos.</td>
+</tr>
+<tr>
+<td>Conciliação</td>
+<td>Consumir eventos persistidos, conferir estado externo e recuperar notificações perdidas. Processar apenas uma vez o efeito de cada pagamento.</td>
+</tr>
+<tr>
+<td>Acesso e uso</td>
+<td>Resolver direitos atuais, registrar motivo de negativa e proteger cotas concorrentes.</td>
+</tr>
+<tr>
+<td>Operação</td>
+<td>Consultar divergências, revisar decisões, conceder cortesia e revogar sessões administrativas.</td>
+</tr>
+<tr>
+<td>Comunicação</td>
+<td>Avisar vencimento, atraso, suspensão, reativação, mudança de plano e cancelamento. Uma mensagem por mudança efetiva e canal.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>API mínima</h3>
+<div><table>
+<thead>
+<tr>
+<th>Contrato proposto</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET /planos</td>
+<td>Catálogo elegível para o público. Sem dados de outros usuários.</td>
+</tr>
+<tr>
+<td>GET /me/acessos</td>
+<td>Benefícios, limites, consumo, motivo das restrições e próxima avaliação.</td>
+</tr>
+<tr>
+<td>GET /me/assinatura e GET /me/faturas</td>
+<td>Resumo e histórico paginado do titular autenticado.</td>
+</tr>
+<tr>
+<td>POST /me/assinatura/checkout</td>
+<td>Receber versão da oferta e chave de idempotência. Retornar checkout seguro ou operação pendente existente.</td>
+</tr>
+<tr>
+<td>POST /me/faturas/{id}/regularizar</td>
+<td>Verificar titularidade, atualizar situação e permitir pagamento da fatura pertinente.</td>
+</tr>
+<tr>
+<td>POST /me/assinatura/cancelamento</td>
+<td>Registrar pedido idempotente e retornar a data efetiva confirmada ou estado de processamento.</td>
+</tr>
+<tr>
+<td>POST /integracoes/pagamentos/{provedor}/eventos</td>
+<td>Endpoint restrito à autenticação do provedor, independente do JWT de usuário. Persistir antes de confirmar recebimento.</td>
+</tr>
+<tr>
+<td>GET /operacao/contas e GET /operacao/contas/{id}</td>
+<td>Filtros e diagnóstico por permissão, sem expor dados de cartão ou credenciais.</td>
+</tr>
+<tr>
+<td>POST /operacao/contas/{id}/concessoes e POST /operacao/contas/{id}/restricoes</td>
+<td>Motivo obrigatório, vigência e auditoria. Revogação explícita e rastreada.</td>
+</tr>
+<tr>
+<td>POST /operacao/faturas/{id}/conciliar</td>
+<td>Consultar a origem e reprocessar. Não criar cobrança nem aceitar “pago” enviado pelo operador.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Erros.</strong> Reservar 401 para autenticação inválida, 403 para falta de direito com código de motivo e 409 para conflito de operação. Adaptar os interceptadores dos dois Angular para não encerrar a sessão por limite comercial. Não revelar informações financeiras ao negar acesso a recurso de terceiro.</p>
+<h2>6. Confirmação, segurança e conciliação</h2>
+<ol>
+<li>Criar operação interna e chave única antes de chamar o provedor. Em timeout, procurar a operação antes de repetir. Preço, público e titular vêm do backend. Preferir checkout hospedado, sem armazenar cartão ou código de segurança.</li>
+<li>Tratar a página de retorno como informativa. Ela consulta a situação atual e mostra “aguardando confirmação” quando necessário. Uma URL de sucesso não libera acesso.</li>
+<li>Validar a autenticidade de cada evento conforme o provedor, conferir ambiente, limitar tamanho e gravar de forma durável. Confirmar rapidamente o recebimento. Se a gravação falhar, permitir nova entrega.</li>
+<li>Processar em segundo plano, com exclusão concorrente por assinatura. Consultar o provedor em caso de conflito ou ordem incerta. Não substituir um estado liquidado por evento de atraso antigo.</li>
+<li>Em uma transação, atualizar fatura, cobertura e direitos e registrar a mensagem pendente. Invalidar cache e atualizar as duas aplicações. Novas requisições devem perceber a alteração mesmo com JWT antigo.</li>
+<li>Reprocessar falhas transitórias com intervalo crescente. Encaminhar eventos não associados, moeda ou valor divergentes e falhas repetidas para uma fila administrativa. Não associar apenas por e-mail.</li>
+<li>Conciliar frequentemente pendências recentes, verificar novamente antes de suspensão e realizar varredura diária por período. Para o piloto, propor verificação a cada 15 minutos das pendências e meta de liberação em até cinco minutos após confirmação recebida. Medir também a demora até receber o evento.</li>
+<li>Manter chaves separadas por ambiente, rotacionáveis, fora do código. Evitar dados de pagamento em logs, métricas e alertas. Definir retenção, acesso e descarte antes da produção.</li>
+</ol>
+<h3>Provedor a avaliar</h3>
+<p>Para uma operação em reais com demanda por Pix, boleto e cartão, testar primeiro o Asaas em homologação. Verificar quais meios renovam automaticamente e quais exigem uma ação em cada competência. A documentação distingue <a href="https://docs.asaas.com/docs/assinaturas">assinaturas</a> de <a href="https://docs.asaas.com/docs/diferen%C3%A7a-entre-pix-autom%C3%A1tico-e-assinaturas-1">Pix Automático</a>. Os <a href="https://docs.asaas.com/docs/webhook-para-cobrancas">eventos de cobrança</a> distinguem confirmação de recebimento de saldo. Definir o evento elegível por método e evitar ativar duas vezes. Seguir a <a href="https://docs.asaas.com/docs/como-implementar-idempotencia-em-webhooks">orientação de idempotência</a>.</p>
+<p>Comparar com <a href="https://docs.stripe.com/billing/subscriptions/webhooks">Stripe Billing</a> usando os mesmos casos de contratação, falha, renovação, cancelamento e reembolso. Comparar disponibilidade para a conta real, custo total por meio, repasse, recuperação de falhas, portal, suporte e exportação. Selecionar um único provedor para o piloto. Nenhum provedor está contratado ou integrado por este plano.</p>
+<h2>7. Sequência de implementação</h2>
+<div><table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Entrega</th>
+<th>Verificação antes da próxima</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B0 · Inventário</td>
+<td>Listar contas, papéis e vínculos. Separar órfãos, duplicidades e exceções. Medir uso atual e definir oferta de transição.</td>
+<td>Totais reconciliados por perfil, sem chamadas de cobrança.</td>
+</tr>
+<tr>
+<td>B1 · Base local</td>
+<td>Migrações aditivas após V20, catálogo por perfil, conta comercial, concessões e auditoria. Cadastro novo nasce gratuito.</td>
+<td>Executar migração duas vezes sem duplicar contas. Legado mantém os direitos acordados.</td>
+</tr>
+<tr>
+<td>B2 · Acesso simulado</td>
+<td>Serviço central, consulta de direitos, painel administrativo e comparação entre política atual e futura sem negar ações.</td>
+<td>Conferir negativas simuladas, titularidade e cotas em paralelo. Desligar a política sem alterar dados acadêmicos.</td>
+</tr>
+<tr>
+<td>B3 · Homologação</td>
+<td>Adaptador, checkout, eventos autenticados, pagamento, renovação e cancelamento.</td>
+<td>Percorrer os dois públicos sem débito real. Uma operação por contratação e um benefício por período.</td>
+</tr>
+<tr>
+<td>B4 · Recuperação</td>
+<td>Rotinas de tolerância, suspensão, reativação, avisos, conciliação e fila de exceções.</td>
+<td>Simular tempo, atraso de evento, queda do provedor e pagamento posterior.</td>
+</tr>
+<tr>
+<td>B5 · Interfaces</td>
+<td>Minha assinatura nos dois aplicativos, central operacional, métricas, suporte e procedimentos de incidentes.</td>
+<td>Teste integral com conta gratuita, pagante, suspensa, cortesia e bloqueio administrativo.</td>
+</tr>
+<tr>
+<td>B6 · Piloto</td>
+<td>Adesão voluntária, primeiro com pequeno grupo de um público e depois do outro. Ativação independente por público.</td>
+<td>Acompanhar ao menos um ciclo de renovação e confrontar acesso com extrato do provedor antes de ampliar.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Reversão.</strong> Pausar novas vendas e suspensões por chaves independentes. Continuar recebendo eventos, atendendo cancelamentos e conciliando pagamentos. Restaurar os últimos direitos válidos, registrar divergências e corrigir os efeitos financeiros no provedor quando necessário. Desativar uma tela não interrompe uma cobrança recorrente.</p>
+<h2>8. Testes obrigatórios para o piloto proposto</h2>
+<p>Executar os cenários para aluno e professor, com relógio controlado, duas instâncias da API e contas de teste distintas.</p>
+<ul>
+<li>☐ Conta gratuita nunca cria fatura nem é suspensa pelo processo de vencimento.</li>
+<li>☐ Conta existente conserva histórico e benefícios de transição. Uma matrícula ambígua fica em revisão sem cobrança.</li>
+<li>☐ Contratação de oferta do outro perfil é rejeitada. Alterar valor no navegador não muda o preço contratado.</li>
+<li>☐ Duplo clique, dois dispositivos e timeout de checkout resultam em uma única contratação.</li>
+<li>☐ Evento inválido, valor incorreto, ambiente trocado e titular desconhecido não concedem acesso.</li>
+<li>☐ Evento repetido, confirmação seguida de recebimento e atraso fora de ordem geram uma única cobertura.</li>
+<li>☐ Renovação vencida entra em tolerância. Pagamento durante o prazo evita suspensão. Pagamento posterior restaura acesso sem novo login.</li>
+<li>☐ Quitação de competência antiga não dá cobertura futura. Cancelamento programado respeita o período pago.</li>
+<li>☐ Falha do provedor não suspende usuários em massa. Conciliação restaura evento perdido.</li>
+<li>☐ Estorno parcial, contestação, bloqueio administrativo e cortesia com prazo são tratados separadamente.</li>
+<li>☐ Professor suspenso não perde provas aplicadas. Aluno gratuito conclui a atividade. Vencimento durante tentativa não perde resposta ou resultado.</li>
+<li>☐ Duas operações simultâneas disputando a última unidade disponível não ultrapassam o limite.</li>
+<li>☐ Usuário não acessa fatura de terceiro. Consulta administrativa sensível e mudança de direito deixam registro.</li>
+<li>☐ Pausa do piloto mantém suporte, cancelamento, recebimento de eventos e direitos já pagos.</li>
+</ul>
+<h2>9. Decisões pendentes antes de vender</h2>
+<ol>
+<li>Definir recursos gratuitos permanentes e regra de transição para a base atual.</li>
+<li>Aprovar preços, cotas, periodicidades e política de tolerância por público.</li>
+<li>Confirmar se o professor continuará entrando por convite ou se poderá se cadastrar diretamente.</li>
+<li>Escolher o provedor e validar meios recorrentes, cancelamentos, contestações, suporte e conciliação em homologação.</li>
+<li>Validar com responsáveis fiscal e jurídico o fluxo de faturamento, termos, cancelamentos, comunicações, tratamento de dados e eventuais contas de menores.</li>
+<li>Nomear responsáveis pela operação, autorizar o piloto e definir critérios de pausa e retomada.</li>
+</ol>
+</section></main></html>
