@@ -8,6 +8,7 @@ public enum TipoNotificacao {
     /** Prova agendada que acabou de abrir. */
     PROVA_INICIADA,
     PROVA_PRAZO,
+    REVISAO_PUBLICADA,
     /** Um amigo fez mais pontos que você numa prova. */
     AMIGO_SUPEROU_PROVA,
     /** Um amigo passou você no ranking semanal de acertos. */

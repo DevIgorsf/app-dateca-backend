@@ -89,7 +89,7 @@ class ProvaRelatorioCalculatorTest {
     }
 
     private ProvaQuestao questao(String enunciado, String a, String b, String c, String d, String e, char gabarito, int ordem) {
-        return new ProvaQuestao(UUID.randomUUID(), null, enunciado, a, b, c, d, e, gabarito, null, ordem, null, List.of());
+        return new ProvaQuestao(UUID.randomUUID(), null, enunciado, a, b, c, d, e, gabarito, false, null, ordem, null, List.of());
     }
 
     private ProvaSubmissao submissao(int acertos, Character respostaQ1, Character respostaQ2) {

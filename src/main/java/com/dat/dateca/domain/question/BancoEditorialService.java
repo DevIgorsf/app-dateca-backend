@@ -31,6 +31,7 @@ public class BancoEditorialService {
     private final ImportJobRepository jobs;
     private final ProvaRepository atividades;
     private final FileStoragePort arquivos;
+    private final CorrecaoBanco correcoes;
 
     public record Ficha(@NotNull @Size(max=100) String disciplina, @NotNull @Size(max=100) String especialidade,
                         @NotNull @Size(max=100) String assunto, @Size(max=10000) String resolucao,
@@ -38,7 +39,9 @@ public class BancoEditorialService {
     public record Relato(@NotBlank String motivo, @NotBlank @Size(max=1200) String descricao) {}
     public record Decisao(@NotBlank String estado, @NotBlank @Size(max=1200) String parecer) {}
     public record Registro(long id, String questao, String titulo, String enunciado, String provaId,
-                           String motivo, String descricao, String estado, String parecer, LocalDateTime criadaEm) {}
+                           String motivo, String descricao, String estado, String parecer, LocalDateTime criadaEm, Integer versao,
+                           String turma, String alternativa, List<String> opcoes, String comunicado, String tipo,
+                           Integer entregas, Integer aumentos, Integer reducoes, LocalDateTime publicadaEm, Long aprovador) {}
     public record Candidato(String id, String titulo, String provaId, int numero, String enunciado, int percentual) {}
 
     private Map<String, Object> escopo(User user) {
@@ -112,7 +115,7 @@ public class BancoEditorialService {
         }
         jdbc.update("""
             insert into questao_revisao(questao,usuario_id,motivo,descricao) values (:id,:user,:tipo,:texto)
-            on duplicate key update motivo=:tipo, descricao=:texto, estado='ABERTA', parecer=null
+            on duplicate key update rodada=rodada+1, motivo=:tipo, descricao=:texto, estado='ABERTA', parecer=null
             """, Map.of("id",id,"user",user.getId(),"tipo",relato.motivo(),"texto",relato.descricao().strip()));
     }
 
@@ -121,17 +124,30 @@ public class BancoEditorialService {
         var params = escopo(user);
         params.put("estado", estado);
         return jdbc.query(QuestaoBancoService.BASE + """
-            select r.id,r.questao,b.titulo,b.enunciado,b.prova,r.motivo,r.descricao,r.estado,r.parecer,r.criada_em
+            select r.id,r.questao,b.titulo,b.enunciado,b.prova,r.motivo,r.descricao,r.estado,r.parecer,r.criada_em,
+                   p.versao,t.nome,q.correct_answer,q.alternativea,q.alternativeb,q.alternativec,q.alternatived,q.alternativee,
+                   h.comunicado,h.tipo,h.entregas,h.aumentos,h.reducoes,h.publicada_em,h.aprovador_id
             from questao_revisao r join banco b on b.id=r.questao
+            left join prova_questao q on bin_to_uuid(q.id)=r.questao
+            left join prova p on p.id=q.prova_id
+            left join turma_aplicacao a on a.prova_id=p.id left join turma t on t.id=a.turma_id
+            left join revisao_publicada h on h.relato_id=r.id and h.rodada=r.rodada
             where r.estado=:estado order by r.criada_em,r.id limit 200
             """, params, (rs,n) -> new Registro(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getString(4),
-                rs.getString(5),rs.getString(6),rs.getString(7),rs.getString(8),rs.getString(9),rs.getTimestamp(10).toLocalDateTime()));
+                rs.getString(5),rs.getString(6),rs.getString(7),rs.getString(8),rs.getString(9),rs.getTimestamp(10).toLocalDateTime(),
+                rs.getObject(11,Integer.class),rs.getString(12),rs.getString(13),
+                Arrays.asList(rs.getString(14),rs.getString(15),rs.getString(16),rs.getString(17),rs.getString(18)),
+                rs.getString(19),rs.getString(20),rs.getObject(21,Integer.class),rs.getObject(22,Integer.class),
+                rs.getObject(23,Integer.class),rs.getObject(24,LocalDateTime.class),rs.getObject(25,Long.class)));
     }
 
     public void decidir(User user, long id, Decisao d) {
         if (user.getRoles() != RoleEnum.ADMIN) throw new AccessDeniedException("Somente administradores podem concluir a revisão.");
         if (!List.of("EM_ANALISE","RESOLVIDA","DESCARTADA","ABERTA").contains(d.estado()))
             throw new ProvaInvalidaException("Estado inválido.");
+        if (jdbc.queryForObject("select count(*) from questao_revisao where id=:id and length(questao)=36",
+                Map.of("id",id),Integer.class)>0)
+            throw new ProvaInvalidaException("Simule a decisão antes de publicar.");
         if (jdbc.update("update questao_revisao set estado=:e, parecer=:p where id=:id",
                 Map.of("e",d.estado(),"p",d.parecer().strip(),"id",id)) == 0) throw new EntityNotFoundException();
     }
@@ -182,14 +198,15 @@ public class BancoEditorialService {
             for (var img : q.getImages()) anexar(nova, img.getImagem());
         } else {
             var q = provas.findById(uuid(id)).orElseThrow(EntityNotFoundException::new);
+            var dados = correcoes.paraCopia(q);
             if (q.getOrigem() != null) {
                 var original = q.getOrigem();
-                String texto = original.getStatement();
+                String texto = dados.texto();
                 var base = original.getSharedText();
                 if (base != null && texto.startsWith(base.text() + "\n\n")) {
                     texto = texto.substring(base.text().length() + 2);
                 }
-                nova = new QuestionDraft(numero, texto, false, q.getCorrectAnswer(), null, true, lista.size());
+                nova = new QuestionDraft(numero, texto, false, dados.correta(), null, true, lista.size());
                 if (base != null) nova.setSharedText(new com.dat.dateca.shared.SharedText(UUID.randomUUID(), base.text()));
                 for (var opcao : original.getAlternatives()) {
                     nova.addAlternative(new AlternativeDraft(opcao.getLabel(), opcao.getAlternativeText(),
@@ -202,7 +219,7 @@ public class BancoEditorialService {
                     nova.addImage(copia);
                 }
             } else {
-                nova = criar(numero, lista.size(), q.getStatement(), q.getCorrectAnswer(), q.getAlternativeA(),
+                nova = criar(numero, lista.size(), dados.texto(), dados.correta(), q.getAlternativeA(),
                         q.getAlternativeB(), q.getAlternativeC(), q.getAlternativeD(), q.getAlternativeE());
                 for (var img : q.getImagens()) anexar(nova,img);
             }

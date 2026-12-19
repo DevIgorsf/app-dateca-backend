@@ -69,6 +69,8 @@ public class CadernoItem {
     @Column(nullable = false)
     private int erros;
 
+    public void retirarErro() { erros--; }
+
     @Column(nullable = false)
     private int revisoes;
 

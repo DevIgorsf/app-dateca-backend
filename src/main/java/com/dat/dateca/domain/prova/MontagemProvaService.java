@@ -29,6 +29,7 @@ public class MontagemProvaService {
     private final QuestionMultipleChoiceRepository avulsas;
     private final ApplicationEventPublisher eventos;
     private final Clock clock;
+    private final com.dat.dateca.domain.question.CorrecaoBanco correcoes;
 
     public record Item(@NotNull Origem origem, @NotBlank String id) {}
     public record Pedido(@NotBlank @Size(max = 255) String titulo,
@@ -90,9 +91,10 @@ public class MontagemProvaService {
                 if (q == null || (!admin && !usuario.getId().equals(q.getProva().getUsuarioImportadorId()))) {
                     throw new ProvaAccessDeniedException();
                 }
-                copia = new ProvaQuestao(prova, new ProvaQuestaoForm(q.getStatement(), q.getAlternativeA(),
+                var dados = correcoes.paraCopia(q);
+                copia = new ProvaQuestao(prova, new ProvaQuestaoForm(dados.texto(), q.getAlternativeA(),
                         q.getAlternativeB(), q.getAlternativeC(), q.getAlternativeD(), q.getAlternativeE(),
-                        q.getCorrectAnswer(), q.getComment()), ordem);
+                        dados.correta(), q.getComment()), ordem);
                 copia.vincularOrigem(q.getOrigem());
                 copia.getImagens().addAll(q.getImagens());
             } else {

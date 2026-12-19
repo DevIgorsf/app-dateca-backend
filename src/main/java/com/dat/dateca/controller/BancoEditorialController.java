@@ -1,6 +1,7 @@
 package com.dat.dateca.controller;
 
 import com.dat.dateca.domain.question.BancoEditorialService;
+import com.dat.dateca.domain.question.RevisaoAplicacaoService;
 import com.dat.dateca.domain.question.BancoEditorialService.*;
 import com.dat.dateca.domain.user.User;
 import com.dat.dateca.importacao.application.dto.ExamDraftReviewView;
@@ -18,6 +19,29 @@ import java.util.UUID;
 @RequestMapping("/questao/editorial")
 public class BancoEditorialController {
     private final BancoEditorialService service;
+    private final RevisaoAplicacaoService revisoes;
+
+    @PostMapping("/revisoes/{id}/simular")
+    public RevisaoAplicacaoService.Previa simular(@AuthenticationPrincipal User user, @PathVariable long id,
+                                                   @Valid @RequestBody RevisaoAplicacaoService.Proposta proposta) {
+        return revisoes.simular(user,id,proposta);
+    }
+
+    @PostMapping("/revisoes/{id}/publicar")
+    public void publicar(@AuthenticationPrincipal User user, @PathVariable long id,
+                          @Valid @RequestBody RevisaoAplicacaoService.Previa previa) {
+        revisoes.publicar(user,id,previa);
+    }
+
+    @GetMapping("/historico")
+    public List<RevisaoAplicacaoService.DecisaoDocente> historico(@AuthenticationPrincipal User user) {
+        return revisoes.historico(user);
+    }
+
+    @GetMapping("/minhas-revisoes")
+    public List<RevisaoAplicacaoService.Historico> minhas(@AuthenticationPrincipal User user) {
+        return revisoes.minhas(user);
+    }
     public record Edicao(@NotEmpty @Size(max=100) List<@NotBlank @Size(max=36) String> ids,
                          @Valid @NotNull Ficha ficha, boolean lote) {}
     public record Consulta(@NotBlank @Size(max=65535) String texto, String ignorar) {}

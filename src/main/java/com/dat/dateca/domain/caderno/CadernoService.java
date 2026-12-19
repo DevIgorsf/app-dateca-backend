@@ -63,6 +63,21 @@ public class CadernoService {
         }
     }
 
+    /** Retira apenas o erro da entrega corrigida, preservando erros de outras fontes. */
+    public void corrigirEntrega(DesempenhoQuestao linha, Prova prova, boolean correta) {
+        if (linha.isAcertou() == correta) return;
+        linha.corrigir(correta);
+        if (!correta) {
+            registrarErro(linha, visivelAPartir(prova));
+            return;
+        }
+        var chave = CadernoItem.chave(linha.getProvaQuestaoId(), linha.getOrigemId());
+        itens.findByStudentIdAndChaveQuestao(linha.getStudentId(), chave).ifPresent(item -> {
+            if (item.getErros() <= 1) itens.delete(item);
+            else item.retirarErro();
+        });
+    }
+
     /** Cria o item ou devolve o existente para a caixa 1. */
     void registrarErro(DesempenhoQuestao linha, LocalDate visivelAPartir) {
         UUID chave = CadernoItem.chave(linha.getProvaQuestaoId(), linha.getOrigemId());

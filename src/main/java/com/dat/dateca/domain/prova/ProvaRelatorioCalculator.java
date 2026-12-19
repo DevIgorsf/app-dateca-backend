@@ -92,13 +92,14 @@ public final class ProvaRelatorioCalculator {
                 }
             }
 
+            if (questao.isAnulada()) acertos = participantes;
             Character distrator = null;
             int maisMarcacoes = 0;
             List<ProvaRelatorioDTO.Alternativa> alternativas = new ArrayList<>();
             for (Map.Entry<Character, Integer> entrada : marcacoes.entrySet()) {
                 boolean correta = entrada.getKey().equals(gabarito);
                 alternativas.add(new ProvaRelatorioDTO.Alternativa(entrada.getKey(), entrada.getValue(), correta));
-                if (!correta && entrada.getValue() > maisMarcacoes) {
+                if (!questao.isAnulada() && !correta && entrada.getValue() > maisMarcacoes) {
                     maisMarcacoes = entrada.getValue();
                     distrator = entrada.getKey();
                 }
@@ -117,7 +118,7 @@ public final class ProvaRelatorioCalculator {
                     questao.getStatement(),
                     gabarito,
                     acertos,
-                    respondidas - acertos,
+                    questao.isAnulada() ? 0 : respondidas - acertos,
                     participantes - respondidas,
                     participantes == 0 ? null : arredondar((double) acertos / participantes),
                     discriminacao,

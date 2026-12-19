@@ -64,6 +64,8 @@ public class DesempenhoQuestao {
     @Column(nullable = false)
     private boolean acertou;
 
+    public void corrigir(boolean correta) { this.acertou = correta; }
+
     @Column(nullable = false)
     private boolean respondida;
 

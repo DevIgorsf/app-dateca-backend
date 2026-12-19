@@ -50,6 +50,12 @@ public class ProvaQuestao {
     private String alternativeE;
 
     private Character correctAnswer;
+    private boolean anulada;
+
+    public void corrigirGabarito(Character alternativa) {
+        anulada = alternativa == null;
+        correctAnswer = alternativa;
+    }
 
     @Lob
     @Column(columnDefinition = "TEXT")
@@ -83,9 +89,9 @@ public class ProvaQuestao {
         return texto != null && !texto.isBlank();
     }
 
-    /** Uma resposta em branco ({@code null}) conta como erro. */
+    /** A anulação concede o ponto inclusive a quem deixou em branco. */
     public boolean acertou(Character escolhida) {
-        return escolhida != null && correctAnswer != null
+        return anulada || escolhida != null && correctAnswer != null
                 && Character.toUpperCase(correctAnswer) == Character.toUpperCase(escolhida);
     }
 

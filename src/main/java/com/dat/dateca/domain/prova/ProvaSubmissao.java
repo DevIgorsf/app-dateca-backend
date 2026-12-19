@@ -45,6 +45,11 @@ public class ProvaSubmissao {
     @Column(name = "respondido_em", nullable = false)
     private LocalDateTime respondidoEm;
 
+    public void ajustarAcertos(int diferenca) {
+        acertos += diferenca;
+        pontuacao = acertos * prova.getDificuldade().getKey();
+    }
+
     public ProvaSubmissao(Prova prova, UUID studentId, List<ProvaResposta> respostas, int pontuacao, int acertos) {
         this.prova = prova;
         this.studentId = studentId;

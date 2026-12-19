@@ -28,6 +28,103 @@ class TurmaIntegracaoTest {
     @Autowired Clock clock;
     @Autowired ProvaQuestaoRepository questoes;
 
+    @Autowired BancoEditorialService editorial;
+    @Autowired RevisaoAplicacaoService revisoes;
+    @Autowired CorrecaoBanco banco;
+
+    @Test
+    void simulaAnulacaoERecalculaUmaVezSemReenviarTentativas() {
+        var dono=docente();
+        var turma=turmas.criar(dono,new TurmaService.Cadastro("A","Redes","2027")).id();
+        var codigo=convite(dono,turma);
+        List<Perfil> lista=new ArrayList<>();
+        for (int i=0;i<20;i++) {
+            var perfil=aluno(i);
+            lista.add(perfil);
+            turmas.entrar(perfil.conta(),codigo);
+        }
+        var id=turmas.publicar(dono,turma,pedido(lista.stream().map(x->x.aluno().getId()).toList())).id();
+        var primeiro=lista.getFirst();
+        var q=em.find(Prova.class,id).getQuestoes().getFirst();
+        for (int i=0;i<20;i++) {
+            var respostas=i<5?List.of(new ProvaRespostaForm(q.getId(),'A')):List.<ProvaRespostaForm>of();
+            provas.responder(id,new ProvaResponderForm(respostas),lista.get(i).aluno());
+        }
+        em.flush();
+        editorial.relatar(primeiro.conta(),q.getId().toString(),new BancoEditorialService.Relato("Gabarito","Rever questão"));
+        var relato=editorial.fila(dono,"ABERTA").getFirst().id();
+        var proposta=new RevisaoAplicacaoService.Proposta(RevisaoAplicacaoService.Tipo.ANULAR,null,null,"Interno","Ponto para todos");
+        var impacto=revisoes.simular(dono,relato,proposta);
+        assertThat(impacto.entregas()).isEqualTo(20);
+        assertThat(impacto.aumentos()).isEqualTo(15);
+        assertThat(provas.resultado(id,lista.getLast().aluno()).pontuacao()).isZero();
+        revisoes.publicar(dono,relato,impacto);
+        revisoes.publicar(dono,relato,impacto);
+        em.flush();
+        em.clear();
+        var resultado=provas.resultado(id,lista.getLast().aluno());
+        assertThat(resultado.pontuacao()).isEqualTo(5);
+        assertThat(resultado.gabarito().getFirst().respostaEscolhida()).isNull();
+        assertThat(resultado.gabarito().getFirst().correta()).isTrue();
+        assertThat(revisoes.minhas(lista.getLast().conta())).singleElement().satisfies(h -> {
+            assertThat(h.antes()).isZero();
+            assertThat(h.depois()).isEqualTo(5);
+            assertThat(h.comunicado()).isEqualTo("Ponto para todos");
+        });
+        assertThat(editorial.fila(dono,"RESOLVIDA").getFirst().aumentos()).isEqualTo(15);
+        assertThat(db.queryForObject("select count(*) from desempenho_questao where prova_id=uuid_to_bin(?) and acertou",Integer.class,id.toString())).isEqualTo(20);
+        assertThat(db.queryForObject("select count(*) from caderno_item where prova_questao_id=uuid_to_bin(?)",Integer.class,q.getId().toString())).isZero();
+        assertThat(db.queryForObject("select count(*) from notificacao where tipo='REVISAO_PUBLICADA'",Integer.class)).isEqualTo(20);
+    }
+
+    @Test
+    void separaCopiasFuturasDaNotaEProtegeGabaritoAteEncerrar() {
+        var dono=docente();
+        var outro=docente();
+        var turma=turmas.criar(dono,new TurmaService.Cadastro("B","Redes","2027")).id();
+        var codigo=convite(dono,turma);
+        var a=aluno(110);
+        var b=aluno(111);
+        turmas.entrar(a.conta(),codigo);
+        turmas.entrar(b.conta(),codigo);
+        var base=pedido(List.of(a.aluno().getId(),b.aluno().getId()));
+        var form=new MontagemProvaService.Pedido("Avaliação","Redes",PointsEnum.EASY,null,null,
+                LocalDate.now(clock),true,false,base.prova().questoes());
+        var id=turmas.publicar(dono,turma,new TurmaService.Publicacao(form,base.destinatarios())).id();
+        var q=em.find(Prova.class,id).getQuestoes().getFirst();
+        provas.responder(id,new ProvaResponderForm(List.of(new ProvaRespostaForm(q.getId(),'A'))),a.aluno());
+        em.flush();
+        var relato=new BancoEditorialService.Relato("Gabarito","Revisar");
+        editorial.relatar(a.conta(),q.getId().toString(),relato);
+        long numero=editorial.fila(dono,"ABERTA").getFirst().id();
+        var futura=new RevisaoAplicacaoService.Proposta(RevisaoAplicacaoService.Tipo.FUTURA,'B',null,"Interno","Outra edição");
+        assertThatThrownBy(()->revisoes.simular(outro,numero,futura)).isInstanceOf(ProvaAccessDeniedException.class);
+        var previa=revisoes.simular(dono,numero,futura);
+        revisoes.publicar(dono,numero,previa);
+        assertThat(q.getCorrectAnswer()).isEqualTo('A');
+        assertThat(banco.paraCopia(q).correta()).isEqualTo('B');
+        editorial.relatar(a.conta(),q.getId().toString(),relato);
+        var correcao=new RevisaoAplicacaoService.Proposta(RevisaoAplicacaoService.Tipo.GABARITO,'B',null,"Interno","Revista");
+        var antiga=revisoes.simular(dono,numero,correcao);
+        provas.responder(id,new ProvaResponderForm(List.of(new ProvaRespostaForm(q.getId(),'B'))),b.aluno());
+        em.flush();
+        assertThatThrownBy(()->revisoes.publicar(dono,numero,antiga)).isInstanceOf(ProvaConflitoException.class);
+        var nova=revisoes.simular(dono,numero,correcao);
+        assertThat(nova.aumentos()).isOne();
+        assertThat(nova.reducoes()).isOne();
+        revisoes.publicar(dono,numero,nova);
+        em.flush();
+        assertThat(revisoes.historico(dono)).hasSize(2);
+        assertThat(revisoes.historico(outro)).isEmpty();
+        assertThat(revisoes.minhas(a.conta())).hasSize(2).allMatch(h->h.tipo()==null && h.depois()==null);
+        assertThat(provas.resultado(id,a.aluno()).gabaritoDisponivel()).isFalse();
+        db.update("update prova set data_encerramento=? where id=uuid_to_bin(?)",LocalDate.now(clock).minusDays(1),id.toString());
+        em.clear();
+        assertThat(revisoes.minhas(b.conta()).getFirst().depois()).isEqualTo(5);
+        assertThat(provas.resultado(id,a.aluno()).pontuacao()).isZero();
+        assertThat(provas.ranking(id,b.aluno()).getFirst().acertos()).isOne();
+    }
+
     private User docente() {
         var u = new User(null,UUID.randomUUID().toString(),"teste",RoleEnum.PROFESSOR);
         em.persist(u);

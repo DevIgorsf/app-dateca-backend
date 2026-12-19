@@ -15,4 +15,22 @@ A interface sinaliza taxas de acerto até 20% ou a partir de 95% com pelo menos 
 
 O aluno pode enviar `POST /questao/editorial/{id}/relatar` com `motivo` (Gabarito, Enunciado, Alternativas, Imagem ou Outro) e `descricao` (até 1200 caracteres). Um novo envio pelo mesmo aluno para a mesma questão substitui o relato e o reabre.
 
-Em **Questões → Central de correções**, consulte `GET /questao/editorial/revisoes?estado=ABERTA`. A lista retorna até 200 registros por situação, começando pelos mais antigos. Administradores podem enviar `PUT /questao/editorial/revisoes/{id}` com `estado` e `parecer` obrigatório de até 1200 caracteres. Estados aceitos são `ABERTA`, `EM_ANALISE`, `RESOLVIDA` e `DESCARTADA`. Faça a edição da questão separadamente. O parecer é interno e não altera respostas já enviadas.
+Em **Questões → Central de correções**, consulte `GET /questao/editorial/revisoes?estado=ABERTA`. A lista retorna até 200 registros por situação, começando pelos mais antigos. Somente para questões avulsas, administradores podem enviar `PUT /questao/editorial/revisoes/{id}` com `estado` e `parecer` obrigatório de até 1200 caracteres. Estados aceitos são `ABERTA`, `EM_ANALISE`, `RESOLVIDA` e `DESCARTADA`. Faça a edição da questão separadamente. O parecer é interno e não altera respostas já enviadas.
+
+## Revisão de uma aplicação
+
+Na Central de correções, o professor responsável pela prova ou um administrador pode analisar um relato de questão de prova. A letra usada pelo professor é a do banco, antes do embaralhamento individual.
+
+1. Envie a proposta a `POST /questao/editorial/revisoes/{id}/simular`. Inclua `tipo`, `parecer` interno e `comunicado` ao aluno, ambos obrigatórios e com até 1200 caracteres. Para TEXTO, informe `enunciado`. Para FUTURA ou GABARITO, informe `alternativa` entre A e E.
+2. Confira aplicação, turma, versão, entregas, aumentos, reduções e pontos por questão. Envie o objeto de prévia completo a `POST /questao/editorial/revisoes/{id}/publicar`. O servidor bloqueia a prova e recalcula a prévia. Em caso de conflito, refaça a simulação.
+3. Consulte `GET /questao/editorial/historico` para ver as decisões no escopo do responsável. O aluno usa `GET /questao/editorial/minhas-revisoes`. O histórico dele omite o parecer, os outros participantes e os valores de nota e comunicação antes da liberação do gabarito.
+
+| Tipo | Efeito |
+|---|---|
+| TEXTO | Usa o enunciado corrigido nas próximas cópias pelo banco ou pelo editor de importação. |
+| FUTURA | Usa o novo gabarito nas próximas cópias. |
+| GABARITO | Recalcula todas as entregas da aplicação e usa a nova letra para próximas entregas e cópias. |
+| ANULAR | Concede o valor integral inclusive em branco e impede a reutilização sem gabarito. |
+| DESCARTAR | Encerra o relato sem mudar a questão ou a nota. |
+
+A migração V23 registra uma publicação por relato e rodada. Um novo envio do aluno abre outra rodada. A transação registra o aprovador, o motivo, os totais e, em recálculos, a pontuação de cada entrega antes e depois. O ranking da prova usa os valores da submissão. As respostas originais permanecem intactas. O recálculo ajusta o desempenho e o caderno sem emitir novo evento de entrega ou de conquista. Cópias em outras aplicações não são alteradas.
