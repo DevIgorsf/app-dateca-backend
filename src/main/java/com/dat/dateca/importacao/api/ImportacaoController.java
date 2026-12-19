@@ -91,9 +91,10 @@ public class ImportacaoController {
 
     @PostMapping("/{jobId}/rascunho/questoes/{questionId}/imagens")
     public ExamDraftReviewView attach(@PathVariable UUID jobId, @PathVariable UUID questionId,
-                                      @RequestParam MultipartFile file) throws java.io.IOException {
+                                      @RequestParam MultipartFile file,
+                                      @RequestParam(required = false) Character alternativeLabel) throws java.io.IOException {
         importJobApplicationService.verificarAutor(jobId, currentUserId());
-        return importJobApplicationService.attachImage(jobId, questionId, file);
+        return importJobApplicationService.attachImage(jobId, questionId, file, alternativeLabel);
     }
 
     @DeleteMapping("/{jobId}")

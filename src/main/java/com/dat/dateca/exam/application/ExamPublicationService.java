@@ -31,24 +31,17 @@ public class ExamPublicationService implements ExamPublicationPort {
     @Override
     @Transactional
     public PublishedExamResult publish(ExamPublicationRequest request) {
-        Exam exam = new Exam(request.title(), request.institution(), request.year(), request.edition(),
-                request.subjectArea(), request.publishedByUserId(), request.sourceImportJobId());
-
-        populate(exam, request);
-        examRepository.save(exam);
-        return new PublishedExamResult(exam.getId(),
-                request.paraAlunos() ? atividades.criar(exam, request) : null);
+        return publicarVersao(request, null);
     }
 
     @Transactional
-    public void revise(Exam exam, com.dat.dateca.domain.prova.Prova prova, ExamPublicationRequest request) {
-        // A FK de prova_questao aponta para as questões anteriores do exame.
-        prova.getQuestoes().clear();
-        examRepository.flush();
-        exam.revise(request.title(), request.institution(), request.year(), request.edition(), request.subjectArea());
+    public PublishedExamResult publicarVersao(ExamPublicationRequest request, com.dat.dateca.domain.prova.Prova anterior) {
+        Exam exam = new Exam(request.title(), request.institution(), request.year(), request.edition(),
+                request.subjectArea(), request.publishedByUserId(), request.sourceImportJobId());
         populate(exam, request);
-        examRepository.saveAndFlush(exam);
-        atividades.gravar(exam, request, prova);
+        examRepository.save(exam);
+        return new PublishedExamResult(exam.getId(),
+                request.paraAlunos() ? atividades.gravar(exam, request, anterior) : null);
     }
 
     @Transactional
@@ -60,14 +53,18 @@ public class ExamPublicationService implements ExamPublicationPort {
         for (ExamPublicationRequest.QuestionPublicationData questionData : request.questions()) {
             ExamQuestion question = new ExamQuestion(questionData.number(), questionData.statement(),
                     questionData.correctAlternativeLabel(), questionData.sourcePageNumber(), questionData.ordem());
+            question.setSourceDraftQuestionId(questionData.draftQuestionId());
             question.setTopic(questionData.topic());
+            question.setSharedText(questionData.sharedText());
 
             for (ExamPublicationRequest.AlternativePublicationData alternativeData : questionData.alternatives()) {
                 question.addAlternative(new ExamQuestionAlternative(alternativeData.label(), alternativeData.text(), alternativeData.ordem()));
             }
 
             for (ExamPublicationRequest.ImagePublicationData imageData : questionData.images()) {
-                question.addImage(new ExamQuestionImage(imageData.storageKey(), imageData.contentType(), imageData.ordem()));
+                var image = new ExamQuestionImage(imageData.storageKey(), imageData.contentType(), imageData.ordem());
+                image.setAlternativeLabel(imageData.alternativeLabel());
+                question.addImage(image);
             }
 
             exam.addQuestion(question);

@@ -1,5 +1,7 @@
 package com.dat.dateca.exam.domain;
 
+import com.dat.dateca.shared.SharedText;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -37,12 +39,20 @@ public class ExamQuestion {
 
     private Integer number;
 
+    @lombok.Setter
+    @Column(name = "source_draft_question_id")
+    private UUID sourceDraftQuestionId;
+
     @Lob
     @Column(columnDefinition = "TEXT", nullable = false)
     private String statement;
 
     @lombok.Setter
     private String topic;
+
+    @Embedded
+    @lombok.Setter
+    private SharedText sharedText;
 
     @Column(name = "correct_alternative_label")
     private Character correctAlternativeLabel;

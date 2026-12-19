@@ -66,6 +66,24 @@ public class Prova {
 
     private boolean publicada;
 
+    @Column(nullable = false)
+    private int versao = 1;
+    private UUID versaoAnteriorId;
+    private UUID proximaVersaoId;
+
+    public void suceder(Prova anterior) {
+        if (anterior.proximaVersaoId != null || id == null || anterior.id == null || id.equals(anterior.id)) {
+            throw new ProvaConflitoException("A versão publicada mudou. Abra a versão atual.");
+        }
+        versao = anterior.versao + 1;
+        versaoAnteriorId = anterior.id;
+        anterior.proximaVersaoId = id;
+    }
+
+    public String tituloComVersao() {
+        return versao == 1 && proximaVersaoId == null ? titulo : titulo + " · Versão " + versao;
+    }
+
     private Long usuarioImportadorId;
 
     private Boolean embaralharAlternativas;

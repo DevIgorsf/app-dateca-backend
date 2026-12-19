@@ -21,12 +21,13 @@ public record ProvaResumoDTO(
         String visibilidade,
         LocalDateTime criadaEm,
         Integer duracaoMinutos,
-        boolean gabaritoAoFinal
+        boolean gabaritoAoFinal,
+        boolean historica
 ) {
     public ProvaResumoDTO(Prova prova, long participantes) {
         this(
                 prova.getId(),
-                prova.getTitulo(),
+                prova.tituloComVersao(),
                 prova.getDisciplina(),
                 prova.getDificuldade().getDescription(),
                 prova.getCapaUrl(),
@@ -40,7 +41,8 @@ public record ProvaResumoDTO(
                 prova.getVisibilidade().name(),
                 prova.getCriadaEm(),
                 prova.getDuracaoMinutos(),
-                prova.isGabaritoAoFinal()
+                prova.isGabaritoAoFinal(),
+                prova.getProximaVersaoId() != null
         );
     }
 }

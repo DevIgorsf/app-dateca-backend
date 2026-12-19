@@ -38,6 +38,10 @@ public class ExamQuestionImage {
     @Column(nullable = false)
     private int ordem;
 
+    @lombok.Setter
+    @Column(name = "alternative_label")
+    private Character alternativeLabel;
+
     public ExamQuestionImage(String storageKey, String contentType, int ordem) {
         this.storageKey = storageKey;
         this.contentType = contentType;

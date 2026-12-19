@@ -33,7 +33,7 @@ public record ProvaAlunoDTO(
     public ProvaAlunoDTO(Prova prova, FileStoragePort storage, ProvaTentativaDTO tentativa, UUID aluno) {
         this(
                 prova.getId(),
-                prova.getTitulo(),
+                prova.tituloComVersao(),
                 prova.getDescricao(),
                 prova.getDisciplina(),
                 prova.getDificuldade().getDescription(),
@@ -49,7 +49,7 @@ public record ProvaAlunoDTO(
 
     /** Capa de uma prova com duração ainda não iniciada: sem as questões. */
     public static ProvaAlunoDTO naoIniciada(Prova prova) {
-        return new ProvaAlunoDTO(prova.getId(), prova.getTitulo(), prova.getDescricao(), prova.getDisciplina(),
+        return new ProvaAlunoDTO(prova.getId(), prova.tituloComVersao(), prova.getDescricao(), prova.getDisciplina(),
                 prova.getDificuldade().getDescription(), prova.getCapaUrl(), List.of(), prova.getQuestoes().size(),
                 prova.getDuracaoMinutos(), prova.isGabaritoAoFinal(), prova.getGabaritoLiberadoEm(), null);
     }

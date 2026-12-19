@@ -30,7 +30,7 @@ public interface ProvaQuestaoRepository extends JpaRepository<ProvaQuestao, UUID
      */
     @Query("""
             select q from ProvaQuestao q join fetch q.prova p left join fetch q.origem
-            where p.publicada = true
+            where p.publicada = true and p.proximaVersaoId is null
               and q.correctAnswer is not null and q.statement is not null and q.statement <> ''
               and (p.visibilidade <> 'AMIGOS' or p.criadorId = :aluno or p.criadorId in :amigos)
               and (p.dataEncerramento < :hoje
@@ -39,7 +39,7 @@ public interface ProvaQuestaoRepository extends JpaRepository<ProvaQuestao, UUID
             """)
     List<ProvaQuestao> poolParaSimulado(UUID aluno, Collection<UUID> amigos, LocalDate hoje);
 
-    @Query("select q.id " + DISPONIVEIS)
+    @Query("select q.id " + DISPONIVEIS + " and p.proximaVersaoId is null")
     List<UUID> idsParaQuiz(LocalDate hoje, LocalTime hora);
 
     @Query("select q " + DISPONIVEIS + " and q.id = :id")

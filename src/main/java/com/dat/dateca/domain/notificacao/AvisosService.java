@@ -82,6 +82,7 @@ public class AvisosService {
         Instant agora = clock.instant();
         LocalDate hoje = LocalDate.now(clock);
         return provas.findByPublicadaTrueAndDataAberturaBetween(hoje.minusDays(1), hoje).stream()
+                .filter(p -> p.getProximaVersaoId() == null)
                 .filter(p -> {
                     Instant abertura = abertura(p);
                     return !abertura.isAfter(agora) && abertura.isAfter(agora.minus(JANELA_ABERTURA));

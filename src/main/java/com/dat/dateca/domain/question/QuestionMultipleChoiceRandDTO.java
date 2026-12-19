@@ -37,9 +37,9 @@ public record QuestionMultipleChoiceRandDTO(
     public QuestionMultipleChoiceRandDTO(ProvaQuestao q, FileStoragePort storage) {
         this(q.getId(), q.getStatement(), q.getAlternativeA(), q.getAlternativeB(), q.getAlternativeC(),
                 q.getAlternativeD(), q.getAlternativeE(), q.getOrigem() == null ? q.getImagens().stream()
-                        .map(bytes -> new ImageQuestionDTO(null, null, bytes, "image/jpeg")).toList() :
+                        .map(bytes -> new ImageQuestionDTO(null, null, bytes, "image/jpeg", null)).toList() :
                 q.getOrigem().getImages().stream()
-                        .map(i -> new ImageQuestionDTO(null, null, storage.load(i.getStorageKey()), i.getContentType()))
+                        .map(i -> new ImageQuestionDTO(null, null, storage.load(i.getStorageKey()), i.getContentType(), i.getAlternativeLabel()))
                         .toList(),
                 q.getProva().getTitulo(),
                 numeroNaProva(q));

@@ -37,8 +37,9 @@ public class EdicaoProvaController {
 
     @PostMapping("/questoes/{questaoId}/imagens")
     public ExamDraftReviewView anexar(@PathVariable UUID id, @PathVariable UUID questaoId,
-                                      @RequestParam MultipartFile file) throws IOException {
-        return edicao.anexar(id, questaoId, file);
+                                      @RequestParam MultipartFile file,
+                                      @RequestParam(required = false) Character alternativeLabel) throws IOException {
+        return edicao.anexar(id, questaoId, file, alternativeLabel);
     }
 
     @PutMapping

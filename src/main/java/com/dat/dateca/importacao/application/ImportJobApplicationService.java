@@ -122,16 +122,19 @@ public class ImportJobApplicationService {
     }
 
     @Transactional
-    public ExamDraftReviewView attachImage(UUID id, UUID questionId, MultipartFile file) throws IOException {
+    public ExamDraftReviewView attachImage(UUID id, UUID questionId, MultipartFile file, Character alternativeLabel) throws IOException {
         ImportJob job = getJobOrThrow(id);
         if (!job.isReadyForReview()) throw new ImportJobStateConflictException("Rascunho indisponível");
-        return attachImage(job, questionId, file);
+        return attachImage(job, questionId, file, alternativeLabel);
     }
 
-    ExamDraftReviewView attachImage(ImportJob job, UUID questionId, MultipartFile file) throws IOException {
+    ExamDraftReviewView attachImage(ImportJob job, UUID questionId, MultipartFile file, Character alternativeLabel) throws IOException {
         QuestionDraft question = job.getExamDraft().getQuestions().stream()
                 .filter(q -> q.getId().equals(questionId)).findFirst()
                 .orElseThrow(() -> new ImportJobNotFoundException("Questão não encontrada"));
+        if (alternativeLabel != null && question.getAlternatives().stream().noneMatch(a -> alternativeLabel.equals(a.getLabel()))) {
+            throw new ImportJobStateConflictException("A alternativa selecionada não existe nesta questão.");
+        }
         if (file.getSize() > 5 * 1024 * 1024) throw new UnsupportedFileTypeException("Imagem maior que 5 MB");
         try (var stream = javax.imageio.ImageIO.createImageInputStream(file.getInputStream())) {
             var readers = javax.imageio.ImageIO.getImageReaders(stream);
@@ -146,7 +149,9 @@ public class ImportJobApplicationService {
                 var bytes = new java.io.ByteArrayOutputStream();
                 javax.imageio.ImageIO.write(reader.read(0), "png", bytes);
                 String key = fileStoragePort.store(bytes.toByteArray(), "recorte.png");
-                question.addImage(new QuestionImageDraft(key, "image/png", question.getImages().size()));
+                var image = new QuestionImageDraft(key, "image/png", question.getImages().size());
+                image.setAlternativeLabel(alternativeLabel);
+                question.addImage(image);
             } finally {
                 reader.dispose();
             }
@@ -261,11 +266,20 @@ public class ImportJobApplicationService {
     private List<QuestionDraft> buildQuestionDrafts(ExamDraft draft, List<UpdateQuestionDraftCommand> commands) {
         List<QuestionDraft> questions = new ArrayList<>();
         int ordem = 0;
+        var textos = new java.util.HashMap<UUID, String>();
         for (UpdateQuestionDraftCommand questionCommand : commands) {
+            var base = questionCommand.sharedText();
+            if (base != null) {
+                var anterior = textos.putIfAbsent(base.groupId(), base.text());
+                if (anterior != null && !anterior.equals(base.text())) {
+                    throw new ImportJobStateConflictException("O mesmo texto-base possui versões diferentes na prova.");
+                }
+            }
             QuestionDraft question = new QuestionDraft(questionCommand.number(), questionCommand.statement(),
                     questionCommand.annulled(), questionCommand.correctAlternativeLabel(),
                     questionCommand.sourcePageNumber(), questionCommand.needsReview(), ordem++);
             question.setTopic(questionCommand.topic());
+            question.setSharedText(base);
 
             int altOrdem = 0;
             for (UpdateAlternativeDraftCommand alternativeCommand : questionCommand.alternatives()) {
@@ -281,6 +295,7 @@ public class ImportJobApplicationService {
                 if (questionCommand.imageIds() != null) {
                     original.getImages().removeIf(image -> !questionCommand.imageIds().contains(image.getId()));
                 }
+                assignImages(original, questionCommand);
                 original.reorder(question.getOrdem());
                 questions.add(original);
             } else {
@@ -288,6 +303,26 @@ public class ImportJobApplicationService {
             }
         }
         return questions;
+    }
+
+    private void assignImages(QuestionDraft question, UpdateQuestionDraftCommand command) {
+        // Clientes anteriores não enviam vínculos e devem preservar os existentes.
+        if (command.alternatives().stream().allMatch(a -> a.imageIds() == null)) return;
+        var labels = new java.util.HashMap<UUID, Character>();
+        for (var alternative : command.alternatives()) {
+            if (alternative.imageIds() == null) continue;
+            for (UUID id : alternative.imageIds()) {
+                if (labels.putIfAbsent(id, alternative.label()) != null) {
+                    throw new ImportJobStateConflictException("Cada figura deve pertencer a uma única alternativa.");
+                }
+            }
+        }
+        for (var image : question.getImages()) {
+            image.setAlternativeLabel(labels.remove(image.getId()));
+        }
+        if (!labels.isEmpty()) {
+            throw new ImportJobStateConflictException("Confira as figuras da questão " + question.getNumber());
+        }
     }
 
     private void validateUpload(MultipartFile file) {
@@ -315,7 +350,10 @@ public class ImportJobApplicationService {
                 throw new PublishValidationException("A questão " + question.getNumber() + " está com o enunciado vazio");
             }
             if (question.isNeedsReview() || question.getAlternatives().stream()
-                    .anyMatch(a -> a.getAlternativeText().isBlank())) {
+                    .anyMatch(a -> a.getAlternativeText().isBlank() && question.getImages().stream()
+                            .noneMatch(img -> a.getLabel().equals(img.getAlternativeLabel())))
+                    || question.getImages().stream().anyMatch(img -> img.getAlternativeLabel() != null &&
+                            question.getAlternatives().stream().noneMatch(a -> a.getLabel().equals(img.getAlternativeLabel())))) {
                 throw new PublishValidationException("Revise a questão " + question.getNumber());
             }
             if (question.getAlternatives().size() < 2) {
@@ -337,13 +375,19 @@ public class ImportJobApplicationService {
                     .toList();
 
             List<ExamPublicationRequest.ImagePublicationData> images = question.getImages().stream()
-                    .map(img -> new ExamPublicationRequest.ImagePublicationData(img.getStorageKey(), img.getContentType(), img.getOrdem()))
+                    .map(img -> new ExamPublicationRequest.ImagePublicationData(img.getStorageKey(), img.getContentType(), img.getOrdem(), img.getAlternativeLabel()))
                     .toList();
 
+            // O banco de questões e os simulados também usam a questão isoladamente.
+            var base = question.getSharedText();
+            String enunciado = base == null ? question.getStatement() : base.text() + "\n\n" + question.getStatement();
+            if (enunciado.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 65535) {
+                throw new PublishValidationException("Reduza o enunciado ou o texto-base da questão " + question.getNumber());
+            }
             questions.add(new ExamPublicationRequest.QuestionPublicationData(
-                    question.getNumber(), question.getStatement(), question.isAnnulled() ? null : question.getCorrectAlternativeLabel(),
+                    question.getNumber(), enunciado, question.isAnnulled() ? null : question.getCorrectAlternativeLabel(),
                     question.isAnnulled(),
-                    question.getSourcePageNumber(), question.getOrdem(), alternatives, images, question.getTopic()));
+                    question.getSourcePageNumber(), question.getOrdem(), alternatives, images, question.getTopic(), base, question.getId()));
         }
 
         return new ExamPublicationRequest(job.getId(), draft.getTitle(), draft.getInstitution(), draft.getYear(),

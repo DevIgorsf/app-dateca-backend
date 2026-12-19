@@ -36,7 +36,8 @@ class ProvaImportadaService {
         return gravar(exam, request, null);
     }
 
-    UUID gravar(Exam exam, ExamPublicationRequest request, Prova prova) {
+    UUID gravar(Exam exam, ExamPublicationRequest request, Prova anterior) {
+        Prova prova;
         List<ProvaQuestaoForm> questoes = new ArrayList<>();
         List<ExamQuestion> origens = new ArrayList<>();
         for (int i = 0; i < request.questions().size(); i++) {
@@ -50,25 +51,25 @@ class ProvaImportadaService {
         }
         String disciplina = request.subjectArea();
         if (disciplina == null || disciplina.isBlank()) disciplina = "Geral";
-        if (prova == null) {
+        if (anterior == null) {
             var form = new ProvaForm(request.title(), request.institution(), disciplina,
                     PointsEnum.REGULAR, null, questoes, null, null, null, null, VisibilidadeProva.TODOS, null);
             prova = new Prova(form, criador(request.publishedByUserId()), true);
             prova.registrarImportador(request.publishedByUserId());
         } else {
-            prova.atualizar(new ProvaForm(request.title(), request.institution(), disciplina,
-                    prova.getDificuldade(), prova.getCapaUrl(), questoes, prova.getDataAbertura(),
-                    prova.getHoraAbertura(), prova.getDataEncerramento(), prova.getMaxParticipantes(),
-                    prova.getVisibilidade(), null, prova.getDuracaoMinutos(), prova.isGabaritoAoFinal()), true);
+            prova = new Prova(new ProvaForm(request.title(), request.institution(), disciplina,
+                    anterior.getDificuldade(), anterior.getCapaUrl(), questoes, anterior.getDataAbertura(),
+                    anterior.getHoraAbertura(), anterior.getDataEncerramento(), anterior.getMaxParticipantes(),
+                    anterior.getVisibilidade(), null, anterior.getDuracaoMinutos(), anterior.isGabaritoAoFinal()),
+                    anterior.getCriadorId(), true);
+            prova.registrarImportador(anterior.getUsuarioImportadorId());
         }
         for (int i = 0; i < origens.size(); i++) {
             prova.getQuestoes().get(i).vincularOrigem(origens.get(i));
         }
-        boolean nova = prova.getId() == null;
         UUID id = provas.save(prova).getId();
-        if (nova) {
-            eventos.publishEvent(new ProvaPublicadaEvent(id));
-        }
+        if (anterior != null) prova.suceder(anterior);
+        eventos.publishEvent(new ProvaPublicadaEvent(id));
         return id;
     }
 
@@ -86,8 +87,14 @@ class ProvaImportadaService {
     static ProvaQuestaoForm converter(ExamPublicationRequest.QuestionPublicationData q) {
         var alternativas = new HashMap<Character, String>();
         for (var a : q.alternatives()) {
-            if (a.label() < 'A' || a.label() > 'E' || a.text() == null || a.text().isBlank()
-                    || alternativas.putIfAbsent(a.label(), a.text()) != null) {
+            // O modelo de resolução identifica alternativas disponíveis pelo texto.
+            String texto = a.text();
+            if (texto != null && texto.isBlank() && q.images().stream()
+                    .anyMatch(img -> Character.valueOf(a.label()).equals(img.alternativeLabel()))) {
+                texto = "Ver imagem";
+            }
+            if (a.label() < 'A' || a.label() > 'E' || texto == null || texto.isBlank()
+                    || alternativas.putIfAbsent(a.label(), texto) != null) {
                 throw new PublishValidationException("Revise as alternativas de A a E da questão " + q.number());
             }
         }

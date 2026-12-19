@@ -69,7 +69,7 @@ public class ProvaService {
      * que não têm cadastro de aluno: eles veem as provas abertas a todos.
      */
     public List<ProvaResumoDTO> listarPublicas(Student current) {
-        return provaRepository.findByPublicadaTrueOrderByCriadaEmDesc().stream()
+        return provaRepository.publicasPara(current == null ? null : current.getId()).stream()
                 .filter(prova -> current == null || !prova.getCriadorId().equals(current.getId()))
                 .filter(prova -> prova.getVisibilidade() != VisibilidadeProva.AMIGOS
                         || (current != null && isFriend(prova.getCriadorId(), current.getId())))
@@ -210,6 +210,7 @@ public class ProvaService {
         exigirSemSubmissao(prova, current);
 
         ProvaTentativa tentativa = tentativaRepository.findByProvaIdAndStudentId(id, current.getId()).orElse(null);
+        if (tentativa == null) exigirVersaoAtual(prova);
         if (tentativa == null && prova.getDuracaoMinutos() != null) {
             exigirAtiva(prova, "Esta prova não está disponível para respostas no momento");
             return ProvaAlunoDTO.naoIniciada(prova);
@@ -244,7 +245,14 @@ public class ProvaService {
         return new ProvaAlunoDTO(prova, storage, new ProvaTentativaDTO(tentativa, agora), current.getId());
     }
 
+    private void exigirVersaoAtual(Prova prova) {
+        if (prova.getProximaVersaoId() != null) {
+            throw new ProvaConflitoException("Esta versão foi substituída. Abra a versão atual em Provas disponíveis.");
+        }
+    }
+
     private ProvaTentativa novaTentativa(Prova prova, Student current, Instant agora) {
+        exigirVersaoAtual(prova);
         exigirAtiva(prova, "Esta prova não está disponível para respostas no momento");
         exigirVaga(prova);
         return tentativaRepository.save(new ProvaTentativa(prova, current.getId(), agora));
@@ -536,6 +544,9 @@ public class ProvaService {
         Prova prova = provaRepository.findLockedById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Prova não encontrada"));
         checkEdicao(prova, current);
+        if (prova.importadaComOrigem()) {
+            throw new ProvaConflitoException("Edite provas importadas pelo editor de versões.");
+        }
         if (tentativaRepository.countByProvaIdAndFinalizadaEmIsNull(id) > 0
                 || provaSubmissaoRepository.countByProva_Id(id) > 0) {
             throw new ProvaConflitoException("Um aluno já iniciou a prova. A edição e a exclusão estão bloqueadas.");

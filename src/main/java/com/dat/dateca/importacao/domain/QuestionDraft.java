@@ -1,5 +1,7 @@
 package com.dat.dateca.importacao.domain;
 
+import com.dat.dateca.shared.SharedText;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -43,6 +45,10 @@ public class QuestionDraft {
 
     @lombok.Setter
     private String topic;
+
+    @Embedded
+    @lombok.Setter
+    private SharedText sharedText;
 
     @Column(nullable = false)
     private boolean annulled;
@@ -110,13 +116,16 @@ public class QuestionDraft {
         updateContent(other);
         this.images.clear();
         for (QuestionImageDraft image : other.images) {
-            addImage(new QuestionImageDraft(image.getStorageKey(), image.getContentType(), image.getOrdem()));
+            var copy = new QuestionImageDraft(image.getStorageKey(), image.getContentType(), image.getOrdem());
+            copy.setAlternativeLabel(image.getAlternativeLabel());
+            addImage(copy);
         }
     }
 
     public void updateContent(QuestionDraft other) {
         this.number = other.number;
         this.topic = other.topic;
+        this.sharedText = other.sharedText;
         this.statement = other.statement;
         this.annulled = other.annulled;
         this.correctAlternativeLabel = other.correctAlternativeLabel;
