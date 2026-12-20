@@ -24,7 +24,7 @@ public class SecurityFilter extends OncePerRequestFilter {
     private TokenService tokenService;
 
     @Autowired
-    private com.dat.dateca.operacao.Operacao operacao;
+    private com.dat.dateca.operacao.contracts.RegistroOperacao operacao;
 
     private static java.util.UUID id(String value) {
         if (value != null && value.length() == 36) {

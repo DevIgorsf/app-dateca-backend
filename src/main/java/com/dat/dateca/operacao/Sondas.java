@@ -1,6 +1,5 @@
 package com.dat.dateca.operacao;
 
-import com.dat.dateca.infra.security.DadosTokenJWT;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.core.env.Environment;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -16,6 +15,11 @@ import static com.dat.dateca.operacao.Operacao.App;
 
 @Component
 public class Sondas {
+    /** Resposta do login usada só pela sonda. Não registrar os tokens. */
+    record Sessao(String token, String refreshToken) {
+        @Override public String toString() { return "Sessao[redigida]"; }
+    }
+
     private final Operacao operacao;
     private final Environment env;
     private final MeterRegistry metricas;
@@ -53,7 +57,7 @@ public class Sondas {
         if (login.isBlank() || senha.isBlank()) return;
         medir(app,"Suporte acadêmico",procedimento,()->{
             var sessao=api.post().uri("/login").body(Map.of("login",login,"password",senha))
-                    .retrieve().body(DadosTokenJWT.class);
+                    .retrieve().body(Sessao.class);
             if (sessao==null || sessao.token()==null) throw new IllegalStateException();
             try {
                 api.get().uri(url).headers(h->h.setBearerAuth(sessao.token())).retrieve().toBodilessEntity();

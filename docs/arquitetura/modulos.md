@@ -2,7 +2,7 @@
 
 [Arquitetura](README.md) · [Contextos](contextos.md) · [Testes](testes.md) · [Roadmap](../roadmap/arquitetura.md) · [Arestas](../../src/test/resources/arquitetura/contextos.tsv)
 
-**AR2 · 20/12/2026.** Este documento registra três decisões. Primeiro, a qual módulo pertence cada pacote. Segundo, quais dependências entre módulos existem no bytecode e quais devem permanecer. Terceiro, quais contratos a AR3 deve implementar no primeiro corte. O [teste de arquitetura](../../src/test/java/com/dat/dateca/arquitetura/ArquiteturaTest.java) verifica esse mapa em cada build. Nenhuma classe de produção foi movida.
+**AR2 · 20/12/2026.** Este documento registra três decisões. Primeiro, a qual módulo pertence cada pacote. Segundo, quais dependências entre módulos existem no bytecode e quais devem permanecer. Terceiro, quais contratos o primeiro corte implementa. O [teste de arquitetura](../../src/test/java/com/dat/dateca/arquitetura/ArquiteturaTest.java) verifica esse mapa em cada build. A AR2 não moveu classes. A AR3 implementou o primeiro corte, descrito ao final.
 
 ## Mapa de módulos
 
@@ -13,7 +13,7 @@ Uma classe pertence ao módulo da entrada mais específica que a cobre. Uma clas
 | Plataforma | sem pacote próprio | DatecaApplication, infra.config, infra.doc, infra.exception, infra.job, shared, domain.Pagina, HomeController | Configuração, paginação, armazenamento de arquivos e execução única de tarefas. Não depende de módulos de negócio. |
 | Comunicação | comunicacao | domain.email | Entrega de e-mail |
 | Operação | operacao | operacao | Sinais de uso, métricas da API, sondas e batimento de tarefas |
-| Auditoria | auditoria | sem classes; tabela suporte_historico gravada pelo suporte | Registro e consulta de ações administrativas |
+| Auditoria | auditoria | auditoria, criado na AR3 sobre a tabela suporte_historico | Registro e consulta de ações administrativas |
 | Identidade | identidade | domain.user, infra.security, AuthenticationController | Conta, papel, credenciais, sessão, convite e bloqueio administrativo |
 | Acadêmico | academico | domain.student, professor, course, turma e seus controllers | Perfil, matrícula, disciplina e turma |
 | Avisos | avisos | domain.notificacao, NotificacaoController | Avisos dentro dos aplicativos |
@@ -23,7 +23,7 @@ Uma classe pertence ao módulo da entrada mais específica que a cobre. Uma clas
 | Importação | importacao | importacao | Arquivo, extração e rascunho revisável |
 | Aprendizado | aprendizado | domain.desempenho, domain.caderno e seus controllers | Desempenho e revisão espaçada |
 | Gamificação | gamificacao | domain.gamificacao, domain.ranking e seus controllers | Pontos, metas e ranking |
-| Suporte | suporte | suporte | Atendimento administrativo de contas |
+| Suporte | suporte | suporte, com api, application, domain e infrastructure desde a AR3 | Atendimento administrativo de contas |
 
 A AR2 divide dois contextos do [mapa de negócio](contextos.md) em módulos separados, porque suas partes ficam em posições diferentes no grafo. **Operação** registra métricas solicitadas por outros módulos e fica na base. **Suporte** coordena ações sobre contas e fica no topo. Juntos, formariam um ciclo com Identidade. **Comunicação** entrega e-mails e não lê dados acadêmicos. **Avisos** ainda monta mensagens a partir de provas, desempenho e amizades. Com Comunicação separada, Identidade pode enviar convites sem depender de Acadêmico.
 
@@ -31,7 +31,7 @@ A AR2 divide dois contextos do [mapa de negócio](contextos.md) em módulos sepa
 
 O teste conta pares distintos de classe de origem e tipo de destino entre módulos diferentes. Dependências da Plataforma para um módulo de negócio entram na contagem. Dependências de um módulo para a Plataforma não entram. Os relatórios `target/arquitetura-contextos.tsv` e `target/arquitetura-contextos-detalhe.tsv` são gerados em cada execução.
 
-Na linha de base, há 296 referências, partindo de 81 classes e formando 41 arestas. Ainda não há pacote `contracts`, portanto toda referência registrada atinge um tipo interno. A tabela mostra a contagem por origem e destino. A fase indica quando a aresta deve deixar de existir. Uma célula sem fase indica uma direção aceita.
+Na linha de base da AR2, havia 296 referências, partindo de 81 classes e formando 41 arestas. Todas atingiam tipos internos. A tabela mostra essa fotografia. Depois da AR3, há 287 referências a tipos internos. Duas arestas saíram: Identidade → Acadêmico e Operação → Identidade. Duas entraram, ambas por contrato: Suporte → Acadêmico e Suporte → Auditoria. A fase indica quando a aresta deve deixar de existir. Uma célula sem fase indica uma direção aceita.
 
 | Origem ↓ · Destino → | Identidade | Acadêmico | Social | Questões | Avaliações | Importação | Aprendizado | Avisos | Comunicação | Operação |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -48,12 +48,12 @@ Na linha de base, há 296 referências, partindo de 81 classes e formando 41 are
 | Suporte | 3 | | | | | | | | | |
 | Plataforma | | | 6 · AR6 | | 6 · AR4 | 6 · AR5 | 2 · AR6 | | | |
 
-**Ciclo atual.** Nove módulos formam um único componente fortemente conexo: Identidade, Operação, Acadêmico, Social, Questões, Avaliações, Importação, Aprendizado e Avisos. Uma mudança em qualquer um deles pode exigir recompilar e testar os demais. Os menores ciclos mostram a origem do problema.
+**Ciclo da linha de base.** Nove módulos formavam um único componente fortemente conexo: Identidade, Operação, Acadêmico, Social, Questões, Avaliações, Importação, Aprendizado e Avisos. Depois da AR3, restam sete: Acadêmico, Social, Questões, Avaliações, Importação, Aprendizado e Avisos. Os menores ciclos mostram a origem do problema.
 
 | Ciclo | Referências que o fecham |
 |---|---|
-| Identidade ↔ Acadêmico | SessionService carrega Student. Perfis referenciam User. |
-| Identidade ↔ Operação | SecurityFilter registra métricas em Operacao. Sondas reutilizam DadosTokenJWT. |
+| Identidade ↔ Acadêmico · retirado na AR3 | SessionService carregava Student. |
+| Identidade ↔ Operação · retirado na AR3 | Sondas reutilizavam DadosTokenJWT. |
 | Avaliações ↔ Importação | ExamPublicationService implementa a porta da Importação. EdicaoProvaService altera Exam e Prova diretamente. |
 | Avaliações ↔ Questões | BancoEditorialService, CorrecaoBanco e RevisaoAplicacaoService alteram provas e submissões. |
 | Avaliações ↔ Acadêmico | TurmaService publica provas. ProvaService consulta Convocacoes. |
@@ -63,7 +63,7 @@ Na linha de base, há 296 referências, partindo de 81 classes e formando 41 are
 
 ## Direção de destino
 
-As 24 arestas marcadas como ALVO formam um grafo sem ciclos. O teste falha se uma aresta ALVO fechar um ciclo. Uma aresta ALVO aceita a direção, mas o acesso deve ocorrer por `<destino>.contracts`. As referências atuais permanecem no inventário de classes com a regra CONTEXTO até a fase do módulo de origem.
+As 26 arestas marcadas como ALVO formam um grafo sem ciclos. O teste falha se uma aresta ALVO fechar um ciclo. Uma aresta ALVO aceita a direção, mas o acesso deve ocorrer por `<destino>.contracts`. As referências atuais permanecem no inventário de classes com a regra CONTEXTO até a fase do módulo de origem.
 
 ~~~mermaid
 flowchart BT
@@ -94,6 +94,8 @@ flowchart BT
     GA --> SO
     GA --> AC
     SU[Suporte] --> ID
+    SU --> AC
+    SU --> AUD[Auditoria]
 ~~~
 
 A seta indica dependência de compilação. Fatos publicados, como ProvaRespondidaEvent, ficam no contrato do módulo que os publica. O consumidor depende do publicador. Avisos permanece na base: o módulo que produz o fato monta o conteúdo e solicita a entrega. Nenhum módulo de negócio depende da Plataforma no sentido inverso. Cada módulo traduz seus erros na borda HTTP ou usa um erro genérico da Plataforma.
@@ -102,78 +104,80 @@ A seta indica dependência de compilação. Fatos publicados, como ProvaRespondi
 
 | Fase | Arestas retiradas | Como retirar | Ciclo restante após a fase |
 |---|---|---|---|
-| AR3 | Identidade → Acadêmico. Operação → Identidade | Montar a sessão apenas com a conta. A sonda passa a usar tipo próprio para a resposta do login. O filtro HTTP usa o contrato de Operação. | Identidade e Operação saem do ciclo. Restam sete módulos. |
+| AR3 · Concluída | Identidade → Acadêmico. Operação → Identidade | A recuperação consulta o e-mail por DestinosDeRecuperacao. A sonda usa tipo próprio para a resposta do login. O filtro HTTP usa RegistroOperacao. | Identidade e Operação saíram do ciclo. Restam sete módulos. |
 | AR4 | Avaliações → Aprendizado. Plataforma → Avaliações | Definir em Avaliações a porta de desempenho que o simulado consulta. Implementá-la em Aprendizado. Traduzir erros de prova na própria API. | Sete módulos. |
 | AR5 | Avaliações → Importação. Questões → Avaliações, Importação e Aprendizado. Acadêmico → Questões. Plataforma → Importação | Avaliações publica `PublicarProva` em `avaliacoes.contracts` e a Importação o consome. Reaplicar revisão e correção passa a ser caso de uso de Avaliações. Importação publica no banco por contrato de Questões. Course deixa de mapear questões. | Importação fica fora de ciclos. Os outros seis permanecem. |
 | AR6 | Acadêmico → Avaliações. Avisos → Acadêmico, Aprendizado, Avaliações e Social. Plataforma → Aprendizado e Social | A aplicação para a turma passa a Avaliações. Avisos recebem destinatário e conteúdo prontos. | Nenhum ciclo entre módulos. |
 
 Ao concluir uma retirada, apague a linha em [contextos.tsv](../../src/test/resources/arquitetura/contextos.tsv) e as linhas CONTEXTO correspondentes em [legado.tsv](../../src/test/resources/arquitetura/legado.tsv). O teste acusa a aresta obsoleta se ela for mantida no inventário. Ao fim da AR6, o inventário de arestas deve conter somente ALVO.
 
-## Contratos do primeiro corte
+## Primeiro corte · AR3
 
-A AR3 extrai o fluxo de [Contas e suporte](../suporte.md) de [ContasController](../../src/main/java/com/dat/dateca/suporte/ContasController.java). Os contratos abaixo definem o comportamento que a AR3 deve implementar. Os tipos ainda não existem no código. Cada contrato usa apenas Java e tipos de outros pacotes `contracts`. A regra CONTRATOS falha se um tipo em `contracts` depender de Spring, JPA ou de um tipo interno.
+A AR3 extraiu o fluxo de [Contas e suporte](../suporte.md). O antigo `suporte.ContasController` reunia HTTP, SQL, bloqueio de linha e auditoria. O fluxo agora é dividido por módulo. A URL, os campos do pedido e da resposta e as mensagens de conflito foram mantidos.
+
+| Módulo | Contrato publicado | Implementação |
+|---|---|---|
+| Identidade | `AcessoContas`, `SituacaoAcesso`, `PedidoAcesso`, `Transicao`, `AcaoAcesso`, `Papel`, `AcessoNegado`, `TransicaoInvalida` | `identidade.application.AcessoContasService`, com as portas `ContasReservaveis` (JPA com bloqueio de escrita) e `EnvioDeLinks` (SessionService) |
+| Identidade, como consumidora | `DestinosDeRecuperacao`: e-mail do aluno para a recuperação solicitada na tela de login | `academico.infrastructure.DestinosDeRecuperacaoAlunos` |
+| Acadêmico | `VinculosAcademicos`, `VinculoConta`, `PerfilAcademico` | `academico.infrastructure.VinculosAcademicosJdbc` |
+| Auditoria | `HistoricoSuporte`, `EventoSuporte`, `EventoRegistrado` | `auditoria.infrastructure.HistoricoSuporteJdbc` |
+| Comunicação | `EntregaEmail`, `Email` | `comunicacao.infrastructure.EntregaEmailSmtp` |
+| Operação | `RegistroOperacao` | `operacao.Operacao`, usado pelo filtro HTTP e pelo job de tentativas |
 
 ~~~java
 // identidade.contracts
-enum Papel { ADMIN, PROFESSOR, STUDENT }
-record ContaAutenticada(long contaId, Papel papel) {}            // substitui User fora de Identidade
-record SituacaoAcesso(long contaId, Papel papel, boolean bloqueada, boolean convitePendente, long revisao) {}
-enum AcaoAcesso { BLOQUEAR, DESBLOQUEAR, REVOGAR, CONVIDAR, RECUPERAR }
-record PedidoAcesso(long contaId, long autorId, AcaoAcesso acao, String destino) {} // destino só em CONVIDAR e RECUPERAR
-record Transicao(SituacaoAcesso anterior, SituacaoAcesso posterior, String efeito) {}
 interface AcessoContas {
     Optional<SituacaoAcesso> consultar(long contaId);
-    SituacaoAcesso reservar(long contaId);   // exige transação. Bloqueia a conta até o commit. AcessoNegado se ausente ou ADMIN.
-    Transicao aplicar(PedidoAcesso pedido);  // exige reserva na mesma transação. TransicaoInvalida se a situação já vigora.
+    SituacaoAcesso reservar(long contaId);   // transação obrigatória. Bloqueia a conta até o commit. AcessoNegado se ausente ou ADMIN.
+    Transicao aplicar(PedidoAcesso pedido);  // transação obrigatória. Reserva a conta. TransicaoInvalida se a situação não admite a ação.
 }
+record SituacaoAcesso(long contaId, String login, Papel papel, boolean bloqueada, boolean convitePendente, long revisao) {}
+record PedidoAcesso(long contaId, long autorId, AcaoAcesso acao, String destino) {}  // destino só em CONVIDAR e RECUPERAR
+record Transicao(SituacaoAcesso anterior, SituacaoAcesso posterior, String efeito) {}
+interface DestinosDeRecuperacao { Optional<String> emailDoAluno(String login); }
 
 // academico.contracts
-record VinculoConta(long contaId, String perfil, String matricula, String email, boolean consistente) {}
+record VinculoConta(String matricula, String email, boolean exclusivo) {}
 interface VinculosAcademicos {
-    Optional<VinculoConta> daConta(long contaId);
-    Optional<String> emailParaEnvio(long contaId);  // bloqueia o cadastro até o commit
+    VinculoConta daConta(long contaId, PerfilAcademico perfil);
+    Optional<String> emailParaEnvio(long contaId, PerfilAcademico perfil);  // bloqueia o cadastro até o commit
 }
 
 // auditoria.contracts
-record EventoSuporte(long alvo, long autor, String acao, String motivo, String anterior, String posterior, String correlacao) {}
-record EventoRegistrado(EventoSuporte evento, Instant data) {}
 interface HistoricoSuporte {
-    void registrar(EventoSuporte evento);    // exige transação. Uma falha reverte a ação.
+    void registrar(EventoSuporte evento);    // transação obrigatória. Uma falha reverte a ação.
     List<EventoRegistrado> recentes(long alvo, int limite);
-    Optional<String> motivoDoBloqueioVigente(long alvo);
+    Optional<String> motivoDoUltimoBloqueio(long alvo);
 }
 
-// comunicacao.contracts
-record Email(String destino, String assunto, String corpo) {}
-interface EntregaEmail { void enviar(Email email); }  // síncrono. Uma falha reverte o convite ou a recuperação.
-
-// operacao.contracts
-interface RegistroOperacao {
-    void api(String rota, int status, UUID operacao, UUID requisicao, long ms);
-    void tarefaConcluida();
-}
+// comunicacao.contracts e operacao.contracts
+interface EntregaEmail { void enviar(Email email); }
+interface RegistroOperacao { void api(String rota, int status, UUID operacao, UUID requisicao, long ms); void tarefaConcluida(); }
 ~~~
 
-**Orquestração.** Um caso de uso em `suporte.application` delimita a transação. Ele reserva a conta, confere se o alvo é outro usuário, o vínculo, a revisão esperada e o motivo. Para convite e recuperação, confirma o e-mail mascarado com `emailParaEnvio`. Depois aplica a ação e registra o histórico. A ficha é montada após o registro. O pedido HTTP mantém o formato atual com ação, motivo, confirmação e revisão.
+Os textos de `SituacaoAcesso`, `PedidoAcesso`, `VinculoConta` e `Email` omitem login, destino e conteúdo, para que não sejam registrados por acidente. `PedidoAcesso` não leva o motivo. Identidade registra no log de auditoria apenas ação, autor e alvo.
 
-| Situação | Onde é detectada | Resposta atual a preservar |
+**Orquestração.** `suporte.application.AtendimentoContas` delimita a transação. Primeiro recusa a ação sobre a própria conta. Depois reserva a conta alvo e confere o vínculo exclusivo, a matrícula igual ao login e a revisão exibida. Em seguida valida o motivo. Para convite e recuperação, compara o e-mail mascarado da ficha com o e-mail bloqueado por `emailParaEnvio`. Só então aplica a ação, registra o histórico e remonta a ficha. As regras sem dependências ficam em `suporte.domain.Atendimento`. `suporte.api.ContasController` traduz as exceções e obtém o autor com `@AuthenticationPrincipal(expression = "id")`. Assim não depende de `User`.
+
+| Situação | Onde é detectada | Resposta |
 |---|---|---|
-| Alvo ausente ou ADMIN | AcessoContas.reservar lança AcessoNegado | 403 |
+| Alvo ausente ou ADMIN | `AcessoContas.reservar` lança AcessoNegado | 403 |
 | Alvo igual ao autor | Caso de uso | 403 |
-| Vínculo inconsistente ou revisão diferente da reservada | Caso de uso | 409 com orientação para atualizar a ficha |
-| Situação já vigente | AcessoContas.aplicar lança TransicaoInvalida | 409 |
-| Convite para conta sem convite pendente, recuperação com convite pendente ou conta bloqueada | AcessoContas.aplicar lança TransicaoInvalida | 409 |
-| Motivo com menos de 5 caracteres depois de remover espaços | Caso de uso | 409 |
+| Vínculo inconsistente ou revisão diferente da reservada | `Atendimento.conferir` | 409 com orientação para atualizar a ficha |
+| Motivo com menos de 5 caracteres depois de remover espaços | `Atendimento.motivo` | 409 |
 | E-mail ausente ou alterado depois da consulta | Caso de uso | 409 |
-| Ficha inexistente na consulta | Consulta da ficha | 404 |
-| Falha no envio do e-mail | EntregaEmail | 502, com reversão da conta, das sessões e do token |
-| Falha ao gravar o histórico | HistoricoSuporte | Erro interno com a mesma reversão. Um e-mail já aceito pelo SMTP não é desfeito, mas o link perde a validade porque o token não é confirmado. |
+| Situação já vigente. Convite sem cadastro pendente. Recuperação com convite pendente ou conta bloqueada | `AcessoContas.aplicar` lança TransicaoInvalida | 409 |
+| Ficha inexistente | Consulta da ficha | 404 |
+| Falha no envio do e-mail | SessionService | 502. Conta, revisão e token revertidos. Sem histórico. |
+| Falha ao gravar o histórico | HistoricoSuporte | 500. Ação revertida. Um e-mail já aceito pelo SMTP não é desfeito, mas o link perde a validade, porque o token não é confirmado. |
 
-**Garantias a testar na AR3.** Duas ações concorrentes com a mesma revisão produzem uma alteração e um conflito. Bloquear, desbloquear e revogar incrementam a revisão e invalidam tokens anteriores. Desbloquear não restaura sessões. Cada ação confirmada tem exatamente um registro de histórico com autor, estado anterior, estado posterior e correlação. Um professor ou aluno recebe 403 em todas as rotas de `/contas`.
+A ficha agora devolve restrição nula quando uma conta bloqueada não tem evento BLOQUEAR no histórico. Antes, a consulta falhava.
 
-**Leitura temporária.** A busca de contas continua como projeção SQL em `suporte.infrastructure`. Ela lê `usuarios`, `student` e `professors` para listar contas com dados mascarados. O consumidor é a tela Contas e suporte. A projeção será retirada na AR6, quando Acadêmico publicar a busca de vínculos. O histórico passa a ser lido somente por HistoricoSuporte.
+**Verificação.** [AcessoContasServiceTest](../../src/test/java/com/dat/dateca/identidade/application/AcessoContasServiceTest.java) cobre as transições sem Spring. Bloquear, desbloquear e revogar incrementam a revisão, e desbloquear não a restaura. [AtendimentoTest](../../src/test/java/com/dat/dateca/suporte/domain/AtendimentoTest.java) cobre máscara, motivo, vínculo e revisão. [AtendimentoContasIntegracaoTest](../../src/test/java/com/dat/dateca/suporte/AtendimentoContasIntegracaoTest.java) usa commits reais e verifica estes casos: duas ações concorrentes com a mesma revisão produzem um 200, um 409 e um único registro; a falha no histórico ou no e-mail reverte a ação; ADMIN, a própria conta e conta inexistente recebem 403; professor e aluno recebem 403 em todas as rotas; e a ficha registra autor, estados, correlação e e-mail mascarado. Os testes de [permissões](../../src/test/java/com/dat/dateca/infra/security/PermissoesIntegracaoTest.java) continuam verificando a invalidação das sessões anteriores e o convite ao perfil vinculado.
 
-**Novas arestas esperadas na AR3.** Suporte → Acadêmico e Suporte → Auditoria como ALVO, ambas por contratos. Registre-as em contextos.tsv na mesma revisão que as introduzir.
+**Leitura temporária.** A busca e a ficha usam a projeção `suporte.infrastructure.BuscaContasSql`. Ela lê `usuarios`, `student` e `professors` para listar contas com dados mascarados. O consumidor é a tela Contas e suporte. A projeção será retirada na AR6, quando Acadêmico publicar a busca de vínculos. O histórico é lido somente por HistoricoSuporte.
+
+**Adiado.** `ContaAutenticada`, que substituirá `User` como autor nos demais módulos, será publicada na AR4 com o primeiro consumidor. `ProfessorService` ainda chama SessionService para enviar o convite do cadastro. Essa referência é retirada na AR6.
 
 ## Manter o mapa
 

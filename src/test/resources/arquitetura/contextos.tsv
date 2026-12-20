@@ -22,12 +22,10 @@ gamificacao	academico	ALVO	Pontos e ranking por aluno.
 gamificacao	aprendizado	ALVO	Consome fatos de desempenho.
 gamificacao	avaliacoes	ALVO	Erro de acesso compartilhado. O destino permanece aceitável.
 gamificacao	social	ALVO	Ranking entre amigos.
-identidade	academico	AR3	SessionService resolve o aluno para montar a sessão. Identidade não depende do perfil.
 identidade	comunicacao	ALVO	Convite e recuperação solicitam envio de e-mail.
 identidade	operacao	ALVO	Filtro HTTP registra métricas da API.
 importacao	avaliacoes	ALVO	Solicita publicação da prova revisada.
 importacao	identidade	ALVO	Autor autenticado da importação.
-operacao	identidade	AR3	Sondas reutilizam DadosTokenJWT. Usar um tipo próprio da sonda.
 plataforma	aprendizado	AR6	GlobalExceptions conhece exceções do caderno. Cada contexto traduz seus erros na borda HTTP ou usa erros da plataforma.
 plataforma	avaliacoes	AR4	GlobalExceptions conhece exceções de prova, simulado e exam.
 plataforma	importacao	AR5	GlobalExceptions conhece exceções de importação.
@@ -39,4 +37,6 @@ questoes	avisos	ALVO	Revisão de questão solicita aviso.
 questoes	identidade	ALVO	Autorização pelo autor autenticado.
 questoes	importacao	AR5	Banco editorial lê rascunhos e jobs de importação. Importação publica no banco pelo contrato.
 social	academico	ALVO	Relações entre perfis de aluno.
+suporte	academico	ALVO	Atendimento confere vínculo e e-mail do perfil pelo contrato de Acadêmico.
+suporte	auditoria	ALVO	Atendimento registra e consulta o histórico pelo contrato de Auditoria.
 suporte	identidade	ALVO	Atendimento solicita ações de acesso ao dono da conta.

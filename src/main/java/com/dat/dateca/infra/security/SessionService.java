@@ -1,8 +1,10 @@
 package com.dat.dateca.infra.security;
 
-import com.dat.dateca.domain.email.EmailService;
-import com.dat.dateca.domain.student.StudentRepository;
+import com.dat.dateca.comunicacao.contracts.Email;
+import com.dat.dateca.comunicacao.contracts.EntregaEmail;
 import com.dat.dateca.domain.user.*;
+import com.dat.dateca.identidade.application.EnvioDeLinks;
+import com.dat.dateca.identidade.contracts.DestinosDeRecuperacao;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import lombok.RequiredArgsConstructor;
@@ -22,12 +24,12 @@ import java.util.Base64;
 
 @Service
 @RequiredArgsConstructor
-public class SessionService {
+public class SessionService implements EnvioDeLinks {
     private final SecurityTokenRepository tokens;
     private final TokenService jwt;
     private final UserRepository users;
-    private final StudentRepository students;
-    private final EmailService mail;
+    private final DestinosDeRecuperacao destinos;
+    private final EntregaEmail mail;
     private final PasswordEncoder encoder;
     private final EntityManager em;
     private final SecureRandom random = new SecureRandom();
@@ -37,6 +39,7 @@ public class SessionService {
     @Value("${DATECA_ADMIN_URL:http://localhost:4201}")
     private String adminUrl;
 
+    @Override
     @Transactional
     public void enviarLink(User user, String email, boolean convite) {
         if (email == null || email.isBlank() || user.isBloqueado() || convite != user.isConvitePendente())
@@ -45,9 +48,9 @@ public class SessionService {
         String value = issue(user, "reset", Instant.now().plusSeconds(convite ? 86400 : 900));
         String base = user.getRoles() == RoleEnum.PROFESSOR ? adminUrl : clientUrl;
         try {
-            mail.sendSimpleMessage(email, convite ? "DATECA • Primeiro acesso" : "DATECA • Recuperação de senha",
+            mail.enviar(new Email(email, convite ? "DATECA • Primeiro acesso" : "DATECA • Recuperação de senha",
                     "Matrícula " + user.getLogin() + "\nDefina sua senha em até " + (convite ? "24 horas" : "15 minutos")
-                    + " pelo link de uso único.\n" + base + "/recuperar-senha#token=" + value);
+                    + " pelo link de uso único.\n" + base + "/recuperar-senha#token=" + value));
         } catch (RuntimeException e) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Não foi possível enviar o e-mail.");
         }
@@ -101,15 +104,15 @@ public class SessionService {
 
     @Async
     public void requestReset(String login) {
-        var student = students.findByUserLogin(login);
-        if (student == null || student.getEmail() == null || student.getEmail().isBlank()) return;
+        var email = destinos.emailDoAluno(login).orElse(null);
+        if (email == null) return;
         var user = (User) users.findByLogin(login);
         if (user == null || user.isBloqueado() || user.getRoles() != RoleEnum.STUDENT) return;
         String value = issue(user, "reset", Instant.now().plusSeconds(900));
         try {
-            mail.sendSimpleMessage(student.getEmail(), "Dateca • Recuperação de senha",
+            mail.enviar(new Email(email, "Dateca • Recuperação de senha",
                     "Use o link em até 15 minutos para definir sua senha:\n" + clientUrl
-                    + "/recuperar-senha#token=" + value + "\nSe não fez este pedido, ignore a mensagem.");
+                    + "/recuperar-senha#token=" + value + "\nSe não fez este pedido, ignore a mensagem."));
         } catch (RuntimeException e) {
             tokens.deleteById(TokenService.digest(value));
             LoggerFactory.getLogger("dateca.audit").warn("event=reset_delivery_failed actor={}", user.getId());

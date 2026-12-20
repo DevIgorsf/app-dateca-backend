@@ -7,11 +7,6 @@ API_BANCO	com.dat.dateca.controller.RankingController	org.springframework.data.d
 API_BANCO	com.dat.dateca.controller.RankingController	org.springframework.data.web.PageableDefault	AR6	Paginação exposta pelo Spring Data
 API_BANCO	com.dat.dateca.exam.api.ExamController	org.springframework.data.domain.Page	AR5	Paginação exposta pelo Spring Data
 API_BANCO	com.dat.dateca.exam.api.ExamController	org.springframework.data.domain.Pageable	AR5	Paginação exposta pelo Spring Data
-API_BANCO	com.dat.dateca.suporte.ContasController	jakarta.persistence.EntityManager	AR3	Bloqueio e consultas da ficha ainda no controller
-API_BANCO	com.dat.dateca.suporte.ContasController	jakarta.persistence.LockModeType	AR3	Bloqueio e consultas da ficha ainda no controller
-API_BANCO	com.dat.dateca.suporte.ContasController	java.sql.ResultSet	AR3	Bloqueio e consultas da ficha ainda no controller
-API_BANCO	com.dat.dateca.suporte.ContasController	java.sql.Timestamp	AR3	Bloqueio e consultas da ficha ainda no controller
-API_BANCO	com.dat.dateca.suporte.ContasController	org.springframework.jdbc.core.JdbcTemplate	AR3	Bloqueio e consultas da ficha ainda no controller
 APP_PERSISTENCIA	com.dat.dateca.exam.application.ExamPublicationService	com.dat.dateca.exam.infrastructure.persistence.ExamRepository	AR5	Caso de uso acessa persistência ou adaptador
 APP_PERSISTENCIA	com.dat.dateca.exam.application.ExamQueryService	com.dat.dateca.exam.infrastructure.persistence.ExamRepository	AR5	Caso de uso acessa persistência ou adaptador
 APP_PERSISTENCIA	com.dat.dateca.exam.application.ExamQueryService	org.springframework.data.domain.Page	AR5	Paginação exposta pelo Spring Data
@@ -151,7 +146,6 @@ CONTEXTO	com.dat.dateca.domain.prova.ProvaService	com.dat.dateca.domain.turma.Co
 CONTEXTO	com.dat.dateca.domain.prova.ProvaService	com.dat.dateca.domain.user.RoleEnum	AR4	Tipo interno de Identidade. Usar identidade.contracts
 CONTEXTO	com.dat.dateca.domain.prova.ProvaService	com.dat.dateca.domain.user.User	AR4	Tipo interno de Identidade. Usar identidade.contracts
 CONTEXTO	com.dat.dateca.domain.prova.ProvaSubmissao	com.dat.dateca.domain.question.PointsEnum	AR4	Tipo interno de Questões. Usar questoes.contracts
-CONTEXTO	com.dat.dateca.domain.prova.TentativasVencidasJob	com.dat.dateca.operacao.Operacao	AR4	Tipo interno de Operação. Usar operacao.contracts
 CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.domain.professor.Professor	AR5	Tipo interno de Acadêmico. Usar academico.contracts
 CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.domain.prova.Prova	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
 CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.domain.prova.ProvaConflitoException	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
@@ -313,14 +307,6 @@ CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.importac
 CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.importacao.domain.exceptions.ImportJobStateConflictException	AR5	Aresta plataforma para importacao a retirar. Ver contextos.tsv
 CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.importacao.domain.exceptions.PublishValidationException	AR5	Aresta plataforma para importacao a retirar. Ver contextos.tsv
 CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.importacao.domain.exceptions.UnsupportedFileTypeException	AR5	Aresta plataforma para importacao a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.infra.security.SecurityFilter	com.dat.dateca.operacao.Operacao	AR3	Tipo interno de Operação. Usar operacao.contracts
-CONTEXTO	com.dat.dateca.infra.security.SessionService	com.dat.dateca.domain.email.EmailService	AR3	Tipo interno de Comunicação. Usar comunicacao.contracts
-CONTEXTO	com.dat.dateca.infra.security.SessionService	com.dat.dateca.domain.student.Student	AR3	Aresta identidade para academico a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.infra.security.SessionService	com.dat.dateca.domain.student.StudentRepository	AR3	Aresta identidade para academico a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.operacao.Sondas	com.dat.dateca.infra.security.DadosTokenJWT	AR3	Aresta operacao para identidade a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.suporte.ContasController	com.dat.dateca.domain.user.RoleEnum	AR3	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.suporte.ContasController	com.dat.dateca.domain.user.User	AR3	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.suporte.ContasController	com.dat.dateca.infra.security.SessionService	AR3	Tipo interno de Identidade. Usar identidade.contracts
 DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.Page	AR6	Paginação exposta pelo Spring Data
 DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.PageRequest	AR6	Paginação exposta pelo Spring Data
 DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.Sort	AR6	Contrato do Spring Data no domínio legado

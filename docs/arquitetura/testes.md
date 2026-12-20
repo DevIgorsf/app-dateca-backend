@@ -12,7 +12,7 @@ sh mvnw -B -Dtest=ArquiteturaTest test
 
 O [CI da API](../../.github/workflows/ci.yml) já executa a fase Maven `verify`, que inclui o teste pelo nome. O ArchUnit 1.5.1 é uma dependência de teste. A análise lê as classes compiladas junto a DatecaApplication, incluindo referências escritas sem import. Detecta ausência dos pacotes monitorados e grava as dependências observadas em `target/arquitetura-atual.tsv`. Após mover ou remover classes, execute `sh mvnw -B clean -Dtest=ArquiteturaTest test` para descartar bytecode residual.
 
-Uma ocorrência é a combinação de regra, classe de origem e tipo de destino. Usar o mesmo tipo em outro método da mesma classe não cria uma segunda ocorrência. Uma referência pode infringir mais de uma regra. A AR1 registrou 554 ocorrências em 95 classes de origem. A AR2 substituiu EXAM_IMPORTACAO por CONTEXTO, que cobre todos os módulos, e incluiu CONTRATOS. Em 20/12/2026, o inventário tem 830 ocorrências em 133 classes de origem.
+Uma ocorrência é a combinação de regra, classe de origem e tipo de destino. Usar o mesmo tipo em outro método da mesma classe não cria uma segunda ocorrência. Uma referência pode infringir mais de uma regra. A AR1 registrou 554 ocorrências em 95 classes de origem. A AR2 substituiu EXAM_IMPORTACAO por CONTEXTO, que cobre todos os módulos, e incluiu CONTRATOS. A AR2 registrou 830 ocorrências em 133 classes de origem. Depois da AR3, restam 816 ocorrências em 129 classes. Um tipo array conta como o tipo do seu componente.
 
 | Regra | O que impede em código novo | Ocorrências |
 |---|---|---:|
@@ -20,8 +20,8 @@ Uma ocorrência é a combinação de regra, classe de origem e tipo de destino. 
 | DOM_SPRING | Outras dependências Spring no domínio | 118 |
 | DOM_CAMADA | Domínio acessando aplicação, transporte ou infraestrutura internos | 7 |
 | APP_PERSISTENCIA | Aplicação importando infraestrutura, tipos de persistência ou repositórios Spring Data | 13 |
-| API_BANCO | API ou controller dependendo de persistência, incluindo tipos de paginação Spring Data | 13 |
-| CONTEXTO | Referência a tipo de outro módulo fora do seu pacote contracts. A Plataforma é exceção como destino. | 296 |
+| API_BANCO | API ou controller dependendo de persistência, incluindo tipos de paginação Spring Data | 8 |
+| CONTEXTO | Referência a tipo de outro módulo fora do seu pacote contracts. A Plataforma é exceção como destino. | 287 |
 | CONTRATOS | Tipo em contracts dependendo de algo além de Java e de outros contracts | 0 |
 
 Mapeamento ORM, paginação Spring Data e acesso SQL têm custos de migração diferentes. A presença de uma anotação JPA não prova que uma classe execute consultas. As portas atuais em `importacao.domain.ports` aparecem no inventário por ainda estarem fora da fronteira pública de destino. A análise estática não atribui propriedade de tabelas, não interpreta SQL e não detecta dependências estabelecidas apenas em tempo de execução.

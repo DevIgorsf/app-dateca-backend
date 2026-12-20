@@ -40,7 +40,7 @@ A referência anterior à AR0 é o backend `a31efd4`, o painel `094ba22` e o alu
 | [ImportJobApplicationService](../../src/main/java/com/dat/dateca/importacao/application/ImportJobApplicationService.java) usa portas para PDF, armazenamento e publicação, mas importa o repositório da infraestrutura. | Preservar as portas e inverter a persistência em AR5. |
 | [EdicaoProvaService](../../src/main/java/com/dat/dateca/importacao/application/EdicaoProvaService.java) acessa repositórios de importação, publicação e prova. | Introduzir contratos por finalidade e manter a versão das tentativas antigas. |
 | [PrazoResposta](../../src/main/java/com/dat/dateca/domain/prova/PrazoResposta.java) é um objeto de valor independente. [ProvaService](../../src/main/java/com/dat/dateca/domain/prova/ProvaService.java) valida o estado antes de delegar o salvamento. | Usar o prazo como referência. Em AR4, proteger a transição também dentro da tentativa. |
-| [ContasController](../../src/main/java/com/dat/dateca/suporte/ContasController.java) reúne HTTP, SQL, bloqueio de linha e auditoria. [User](../../src/main/java/com/dat/dateca/domain/user/User.java) implementa UserDetails. | Começar por esse fluxo em AR3. Manter a invalidação de sessões e o histórico na mesma operação. |
+| ContasController reunia HTTP, SQL, bloqueio de linha e auditoria. [User](../../src/main/java/com/dat/dateca/domain/user/User.java) implementa UserDetails. | Extraído na AR3 em Identidade, Acadêmico, Auditoria e Suporte. Ver [primeiro corte](modulos.md#primeiro-corte--ar3). User permanece até a AR4. |
 | O painel usa HttpClient em Contas e na estação de importação. O app do aluno o usa em Turmas e Revisões. | Migrar uma funcionalidade de cada vez em AR7 e AR8. |
 
 ## Como manter as decisões

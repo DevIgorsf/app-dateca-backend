@@ -12,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 @Service
-public class Operacao {
+public class Operacao implements com.dat.dateca.operacao.contracts.RegistroOperacao {
     public enum App { PROFESSOR, ALUNO, API, COBRANCA }
     public enum Etapa { CARREGAMENTO, JAVASCRIPT, NAVEGACAO, LOGIN, RASCUNHO, ARQUIVO, PUBLICACAO,
         RELATORIO, INICIO, SALVAMENTO, RETOMADA, ENVIO, RESULTADO, REQUISICAO }
@@ -50,7 +50,7 @@ public class Operacao {
         for (var app:App.values()) amostras.put(app,new ArrayDeque<>());
     }
 
-    public void tarefaConcluida() { ultimaTarefa=clock.instant(); }
+    @Override public void tarefaConcluida() { ultimaTarefa=clock.instant(); }
 
     public void sonda(App app, int falhas, String responsavel, String procedimento) {
         sondas.put(app,new Sonda(app,clock.instant(),falhas,responsavel,procedimento));
@@ -62,7 +62,7 @@ public class Operacao {
                 sinal.requisicao(),sinal.ms(),sinal.versao()));
     }
 
-    public void api(String rota, int status, UUID operacao, UUID requisicao, long ms) {
+    @Override public void api(String rota, int status, UUID operacao, UUID requisicao, long ms) {
         var estado=status>=500?Estado.FALHA:status>=400?Estado.REJEICAO:Estado.SUCESSO;
         adicionar(App.API,new Amostra(clock.instant(),rota,estado,operacao,requisicao,(int)Math.min(ms,3600000),versao));
     }

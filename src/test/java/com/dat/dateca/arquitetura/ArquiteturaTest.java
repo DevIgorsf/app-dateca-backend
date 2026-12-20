@@ -164,7 +164,7 @@ class ArquiteturaTest {
             if (!tipo.getName().startsWith(RAIZ)) continue;
             ausentes.removeIf(pacote -> tipo.getName().startsWith(RAIZ + pacote + "."));
             for (var dependencia : tipo.getDirectDependenciesFromSelf()) {
-                var destino = dependencia.getTargetClass();
+                var destino = dependencia.getTargetClass().getBaseComponentType();
                 for (String regra : regras(tipo, destino))
                     encontrados.add(regra + "\t" + tipo.getName() + "\t" + destino.getName());
             }
@@ -195,10 +195,11 @@ class ArquiteturaTest {
                 continue;
             }
             for (var dependencia : tipo.getDirectDependenciesFromSelf()) {
-                String destino = contexto(dependencia.getTargetClass().getName());
+                var alvo = dependencia.getTargetClass().getBaseComponentType();
+                String destino = contexto(alvo.getName());
                 if (destino == null || destino.equals(origem) || PLATAFORMA.equals(destino)) continue;
                 pares.computeIfAbsent(origem + "\t" + destino, k -> new TreeSet<>())
-                        .add(tipo.getName() + " -> " + dependencia.getTargetClass().getName());
+                        .add(tipo.getName() + " -> " + alvo.getName());
             }
         }
         assertTrue(semContexto.isEmpty(), () -> "Classes sem contexto no mapa da AR2: " + semContexto

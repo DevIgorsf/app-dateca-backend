@@ -2,15 +2,15 @@
 
 [Mapa geral](README.md) · [Arquitetura oficial](../arquitetura/README.md)
 
-**Situação em 20/12/2026.** AR0, AR1 e AR2 concluídas. AR3 é a próxima fase. Concluir AR2 e AR3 antes do inventário comercial B0. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.
+**Situação em 20/12/2026.** AR0 a AR3 concluídas. AR4 é a próxima fase. Com AR2 e AR3 concluídas, o inventário comercial B0 pode começar. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.
 
 | Fase | Entrega | Evidência de conclusão |
 |---|---|---|
 | AR0 · Concluída | Decisões, diagramas, contextos e convenções | Índice acessível nos três repositórios, fluxos de avaliação e suporte e regras de dependência documentados. |
 | AR1 · Concluída | Testes arquiteturais e inventário de exceções | CI detecta violações novas e não falha pelo legado registrado. Prova negativa documentada. |
 | AR2 · Concluída | Formalizar módulos e contratos | Publicar mapa de dependências reais e contratos do primeiro corte. Identificar ciclos e definir sua retirada. |
-| AR3 · Próxima | Identidade e suporte | Extrair bloqueio, desbloqueio, revogação, convite e recuperação. Testar concorrência, auditoria, sessão anterior e autorização pela API. |
-| AR4 | Avaliações e tentativas | Separar casos de uso. Testar limites de prazo, envio concorrente, nota e gabarito adiado. |
+| AR3 · Concluída | Identidade e suporte | Extrair bloqueio, desbloqueio, revogação, convite e recuperação. Testar concorrência, auditoria, sessão anterior e autorização pela API. |
+| AR4 · Próxima | Avaliações e tentativas | Separar casos de uso. Testar limites de prazo, envio concorrente, nota e gabarito adiado. |
 | AR5 | Importação e banco editorial | Isolar persistência e publicação por contratos. Preservar PDF, imagens, autoria e histórico de versões. |
 | AR6 | Turmas, aprendizado e gamificação | Exercitar isolamento de duas turmas e verificar que uma submissão não duplica pontos nem revisão. |
 | AR7 | Painel Angular | Extrair clientes e estado de Contas e Importação. Testar ADMIN e PROFESSOR em rotas e ações protegidas. |
@@ -34,5 +34,9 @@ Registrar cada exceção pela regra, classe de origem e tipo de destino, associa
 ## AR2 · Módulos e ciclos
 
 O [mapa de módulos](../arquitetura/modulos.md) associa cada pacote a um de 14 módulos. O teste falha para classe sem módulo, aresta nova ou obsoleta e ciclo entre arestas aceitas. A linha de base tem 296 referências entre módulos, distribuídas em 41 arestas. Nove módulos formam um único ciclo. Das 41 arestas, 24 seguem a direção de destino e 17 têm fase de retirada. A AR3 retira Identidade e Operação do ciclo. Os demais ciclos terminam na AR6. O documento também define os contratos de identidade, vínculo acadêmico, auditoria, e-mail e operação que a AR3 implementa.
+
+## AR3 · Identidade e suporte
+
+O fluxo de [Contas e suporte](../suporte.md) foi dividido entre Identidade, Acadêmico, Auditoria e Suporte, com contratos e um caso de uso que delimita a transação. A API manteve URL, campos e mensagens. Identidade e Operação saíram do ciclo entre módulos, e o inventário passou de 830 para 816 exceções. Testes com commit real verificam concorrência com a mesma revisão, reversão quando o histórico ou o e-mail falham, e respostas 403 para ADMIN, própria conta, professor e aluno. Os testes de permissões continuam cobrindo as sessões anteriores. Detalhes em [primeiro corte](../arquitetura/modulos.md#primeiro-corte--ar3).
 
 As regras Angular serão introduzidas nos cortes AR7 e AR8. Para a validação final, cobrir os [cenários compartilhados](compartilhado.md) e a [ficha de suporte](../suporte.md).
