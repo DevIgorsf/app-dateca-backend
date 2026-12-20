@@ -15,7 +15,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.regex.Pattern;
+
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -30,10 +30,10 @@ class ProfessorIntegracaoTest {
     @MockitoBean EmailService email;
     @Autowired ProfessorService professores;
     @Autowired UserRepository usuarios;
-    @Autowired EntityManager em;
+    @Autowired com.dat.dateca.infra.security.SessionService sessions;
 
     @Test
-    void cadastroCriaOLoginDoProfessorEEnviaASenhaPorEmail() {
+    void cadastroEnviaConviteDeUsoUnicoSemSenha() {
         long matricula = matricula();
 
         var criado = professores.createProfessor(new ProfessorCreate(matricula, "Maria", "3599999", "maria@example.org"));
@@ -44,12 +44,17 @@ class ProfessorIntegracaoTest {
         assertThat(usuario.getRoles()).isEqualTo(RoleEnum.PROFESSOR);
 
         var texto = ArgumentCaptor.forClass(String.class);
-        verify(email).sendSimpleMessage(eq("maria@example.org"), eq("Você foi cadastrado no dateca"), texto.capture());
-        var senha = Pattern.compile("a senha (\\S+)").matcher(texto.getValue());
-        assertThat(senha.find()).isTrue();
-        // A senha do e-mail é a que foi gravada, com hash.
-        assertThat(usuario.getPassword()).isNotEqualTo(senha.group(1));
-        assertThat(BCRYPT.matches(senha.group(1), usuario.getPassword())).isTrue();
+        verify(email).sendSimpleMessage(eq("maria@example.org"), eq("DATECA • Primeiro acesso"), texto.capture());
+        assertThat(texto.getValue()).startsWith("Matrícula " + matricula + "\nDefina sua senha em até 24 horas pelo link de uso único.\n")
+                .contains("/recuperar-senha#token=").doesNotContain(usuario.getPassword());
+        assertThat(usuario.isEnabled()).isFalse();
+        var token = texto.getValue().split("#token=")[1];
+        assertThat(token).matches("[A-Za-z0-9_-]{43}");
+        sessions.reset(token,"primeira-senha-segura");
+        assertThat(usuario.isEnabled()).isTrue();
+        assertThat(BCRYPT.matches("primeira-senha-segura",usuario.getPassword())).isTrue();
+        assertThatThrownBy(() -> sessions.reset(token,"segunda-senha-segura"))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
     }
 
     @Test
@@ -79,11 +84,10 @@ class ProfessorIntegracaoTest {
     void exclusaoEBuscaDeProfessorInexistente() {
         var criado = professores.createProfessor(new ProfessorCreate(matricula(), "Maria", null, "maria@example.org"));
 
-        professores.deleteProfessor(criado.id());
-        em.flush();
-
-        assertThatThrownBy(() -> professores.getProfessor(criado.id())).isInstanceOf(EntityNotFoundException.class);
-        assertThatThrownBy(() -> professores.updateProfessor(criado.id(), new ProfessorUpdate(null, "X", null, null)))
+        assertThatThrownBy(() -> professores.deleteProfessor(criado.id()))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+        assertThat(professores.getProfessor(criado.id())).isNotNull();
+        assertThatThrownBy(() -> professores.updateProfessor(-1L, new ProfessorUpdate(null, "X", null, null)))
                 .isInstanceOf(EntityNotFoundException.class);
     }
 

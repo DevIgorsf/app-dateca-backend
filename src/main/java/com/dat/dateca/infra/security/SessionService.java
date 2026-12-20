@@ -34,6 +34,24 @@ public class SessionService {
 
     @Value("${DATECA_CLIENT_URL:http://localhost:4200}")
     private String clientUrl;
+    @Value("${DATECA_ADMIN_URL:http://localhost:4201}")
+    private String adminUrl;
+
+    @Transactional
+    public void enviarLink(User user, String email, boolean convite) {
+        if (email == null || email.isBlank() || user.isBloqueado() || convite != user.isConvitePendente())
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Confira a conta e o e-mail cadastrado.");
+        if (convite) user.revogar();
+        String value = issue(user, "reset", Instant.now().plusSeconds(convite ? 86400 : 900));
+        String base = user.getRoles() == RoleEnum.PROFESSOR ? adminUrl : clientUrl;
+        try {
+            mail.sendSimpleMessage(email, convite ? "DATECA • Primeiro acesso" : "DATECA • Recuperação de senha",
+                    "Matrícula " + user.getLogin() + "\nDefina sua senha em até " + (convite ? "24 horas" : "15 minutos")
+                    + " pelo link de uso único.\n" + base + "/recuperar-senha#token=" + value);
+        } catch (RuntimeException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Não foi possível enviar o e-mail.");
+        }
+    }
 
     private String issue(User user, String purpose, Instant expiry) {
         byte[] bytes = new byte[32];
@@ -64,7 +82,7 @@ public class SessionService {
 
     private User owner(SecurityToken token, HttpStatus status) {
         var user = em.find(User.class, token.getUserId(), LockModeType.PESSIMISTIC_WRITE);
-        if (user == null || !TokenService.version(user).equals(token.getVersionHash())) {
+        if (user == null || user.isBloqueado() || !TokenService.version(user).equals(token.getVersionHash())) {
             throw new ResponseStatusException(status, "Token inválido ou expirado.");
         }
         return user;
@@ -86,7 +104,7 @@ public class SessionService {
         var student = students.findByUserLogin(login);
         if (student == null || student.getEmail() == null || student.getEmail().isBlank()) return;
         var user = (User) users.findByLogin(login);
-        if (user == null || user.getRoles() != RoleEnum.STUDENT) return;
+        if (user == null || user.isBloqueado() || user.getRoles() != RoleEnum.STUDENT) return;
         String value = issue(user, "reset", Instant.now().plusSeconds(900));
         try {
             mail.sendSimpleMessage(student.getEmail(), "Dateca • Recuperação de senha",
@@ -101,6 +119,8 @@ public class SessionService {
     @Transactional
     public void reset(String value, String password) {
         var user = owner(consume(value, "reset", HttpStatus.BAD_REQUEST), HttpStatus.BAD_REQUEST);
+        user.setConvitePendente(false);
+        user.revogar();
         user.setPassword(encoder.encode(password));
         LoggerFactory.getLogger("dateca.audit").info("event=password_reset actor={}", user.getId());
     }

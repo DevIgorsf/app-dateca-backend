@@ -4,6 +4,6 @@ public record ProfessorCreate(
         Long registrationNumber,
         String name,
         String phone,
-        String email
+        @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Email String email
 ) {
 }

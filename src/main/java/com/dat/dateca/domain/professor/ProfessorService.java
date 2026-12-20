@@ -3,7 +3,7 @@ package com.dat.dateca.domain.professor;
 import com.dat.dateca.domain.Pagina;
 
 
-import com.dat.dateca.domain.email.EmailService;
+import com.dat.dateca.infra.security.SessionService;
 import com.dat.dateca.domain.user.RoleEnum;
 import com.dat.dateca.domain.user.User;
 import com.dat.dateca.domain.user.UserRepository;
@@ -13,7 +13,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Random;
+import java.util.UUID;
 
 @Service
 public class ProfessorService {
@@ -25,7 +25,7 @@ public class ProfessorService {
     UserRepository userRepository;
 
     @Autowired
-    private EmailService emailService;
+    private SessionService sessions;
 
     @org.springframework.transaction.annotation.Transactional
     public ProfessorDTO createProfessor(ProfessorCreate professorCreate) {
@@ -35,31 +35,14 @@ public class ProfessorService {
         User usuario = new User();
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
         usuario.setLogin(professorCreate.registrationNumber().toString());
-        CharSequence randomCharSequence = generateRandomCharSequence(8);
-        usuario.setPassword(encoder.encode(randomCharSequence));
+        usuario.setPassword(encoder.encode(UUID.randomUUID().toString()));
+        usuario.setConvitePendente(true);
         usuario.setRoles(RoleEnum.PROFESSOR);
         userRepository.save(usuario);
         professor.vincular(usuario);
 
-        emailService.sendSimpleMessage(
-                professorCreate.email(), "Você foi cadastrado no dateca",
-                "Faça seu acesso pelo link https://app-dateca-admin-front.vercel.app/login com o login "
-                        + usuario.getLogin() + " e a senha " + randomCharSequence);
-
+        sessions.enviarLink(usuario, professor.getEmail(), true);
         return new ProfessorDTO(professor);
-    }
-
-    public static CharSequence generateRandomCharSequence(int length) {
-        String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-        Random random = new Random();
-        StringBuilder sb = new StringBuilder();
-
-        for (int i = 0; i < length; i++) {
-            int index = random.nextInt(characters.length());
-            sb.append(characters.charAt(index));
-        }
-
-        return sb;
     }
 
     public List<ProfessorRepository.Opcao> opcoes() {
@@ -75,6 +58,9 @@ public class ProfessorService {
 
     public String deleteProfessor(Long id) {
         Professor professor = professorRepository.getReferenceById(id);
+        if (professor.getUsuarioId() != null)
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,
+                    "Perfil vinculado. Use Contas para bloquear o acesso e preservar o histórico.");
         professorRepository.delete(professor);
 
         return "Excluido com sucesso";
@@ -88,12 +74,22 @@ public class ProfessorService {
         return new ProfessorDTO(professor.get());
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public ProfessorDTO updateProfessor(Long id, ProfessorUpdate professorUpdate) {
         var professorOptional = professorRepository.findById(id);
         if( professorOptional.isEmpty()) {
             throw new EntityNotFoundException("Professor não encontrado");
         }
         Professor professor =  professorOptional.get();
+        if (professor.getUsuarioId() != null && professorUpdate.registrationNumber() != null &&
+                !professorUpdate.registrationNumber().equals(professor.getRegistrationNumber()))
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,
+                    "A matrícula está vinculada a uma conta.");
+        if (professor.getUsuarioId() != null && professorUpdate.email() != null &&
+                !professorUpdate.email().equals(professor.getEmail())) {
+            var conta = userRepository.findById(professor.getUsuarioId()).orElseThrow();
+            if (conta.isConvitePendente()) conta.revogar();
+        }
         professor.updateProfessor(professorUpdate);
         professorRepository.save(professor);
         return new ProfessorDTO(professor);
