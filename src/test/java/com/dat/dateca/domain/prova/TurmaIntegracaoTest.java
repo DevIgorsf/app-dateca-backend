@@ -125,6 +125,60 @@ class TurmaIntegracaoTest {
         assertThat(provas.ranking(id,b.aluno()).getFirst().acertos()).isOne();
     }
 
+    @Autowired com.dat.dateca.domain.desempenho.DesempenhoConsultaService desempenho;
+
+    @Test
+    void isolaExportacoesERetomaEntregaPrivadaComImagemClassificacaoERevisao() {
+        var autor = docente();
+        var outro = docente();
+        var turma = turmas.criar(autor, new TurmaService.Cadastro("A", "Redes", "2027")).id();
+        var segunda = turmas.criar(outro, new TurmaService.Cadastro("B", "Redes", "2027")).id();
+        var aluno = aluno(301);
+        var fora = aluno(302);
+        turmas.entrar(aluno.conta(), convite(autor, turma));
+        turmas.entrar(fora.conta(), convite(outro, segunda));
+        var base = pedido(List.of(aluno.aluno().getId()));
+        var form = new MontagemProvaService.Pedido("Privada", "Redes", PointsEnum.EASY, 30,
+                LocalDate.now(clock), LocalDate.now(clock), true, false, base.prova().questoes());
+        var id = turmas.publicar(autor, turma, new TurmaService.Publicacao(form, base.destinatarios())).id();
+        var q = em.find(Prova.class, id).getQuestoes().getFirst();
+        q.getImagens().add(new byte[]{1,2,3});
+        em.flush();
+        editorial.salvar(autor, List.of(q.getId().toString()),
+                new BancoEditorialService.Ficha("Redes", "", "Protocolos", null, null), false);
+        assertThatThrownBy(() -> provas.impressao(id, outro)).isInstanceOf(ProvaAccessDeniedException.class);
+        assertThatThrownBy(() -> provas.relatorio(id, outro)).isInstanceOf(ProvaAccessDeniedException.class);
+        assertThatThrownBy(() -> desempenho.evolucaoDaTurma(outro, 4, id, null, true))
+                .isInstanceOf(ProvaAccessDeniedException.class);
+        assertThatThrownBy(() -> provas.iniciar(id, fora.aluno())).isInstanceOf(ProvaAccessDeniedException.class);
+        assertThat(provas.impressao(id, autor).questoes().getFirst().imagens()).hasSize(1);
+        var inicio = provas.iniciar(id, aluno.aluno());
+        var respostas = List.of(new ProvaRespostaForm(q.getId(), 'B'));
+        provas.salvarRascunho(id, new ProvaRascunhoForm(respostas), aluno.aluno());
+        em.flush();
+        em.clear();
+        var retomada = provas.buscarParaAluno(id, aluno.aluno());
+        assertThat(retomada.tentativa().prazo().getEpochSecond()).isEqualTo(inicio.tentativa().prazo().getEpochSecond());
+        assertThat(retomada.tentativa().respostas()).isEqualTo(respostas);
+        assertThat(retomada.questoes().getFirst().imagens()).containsExactly("data:image/jpeg;base64,AQID");
+        assertThat(provas.responder(id, new ProvaResponderForm(respostas), aluno.aluno()).gabaritoDisponivel()).isFalse();
+        em.flush();
+        assertThat(desempenho.evolucaoDoAluno(aluno.aluno(), 4, true).topicos()).isEmpty();
+        assertThat(provas.relatorio(id, autor).participantes()).isOne();
+        db.update("update prova set data_encerramento=? where id=uuid_to_bin(?)", LocalDate.now(clock).minusDays(1), id.toString());
+        em.clear();
+        editorial.relatar(aluno.conta(), q.getId().toString(), new BancoEditorialService.Relato("Gabarito","Conferir"));
+        var relato = editorial.fila(autor, "ABERTA").getFirst().id();
+        var decisao = new RevisaoAplicacaoService.Proposta(RevisaoAplicacaoService.Tipo.GABARITO, 'B', null, "Análise", "Corrigido");
+        revisoes.publicar(autor, relato, revisoes.simular(autor, relato, decisao));
+        em.flush();
+        em.clear();
+        assertThat(provas.resultado(id, aluno.aluno()).acertos()).isOne();
+        assertThat(desempenho.evolucaoDoAluno(aluno.aluno(), 4).topicos().getFirst().topico()).isEqualTo("Protocolos");
+        assertThat(desempenho.evolucaoDaTurma(autor, 4, id, null, true).totais().acertos()).isOne();
+        assertThat(revisoes.minhas(fora.conta())).isEmpty();
+    }
+
     private User docente() {
         var u = new User(null,UUID.randomUUID().toString(),"teste",RoleEnum.PROFESSOR);
         em.persist(u);
