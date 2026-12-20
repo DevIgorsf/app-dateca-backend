@@ -253,7 +253,7 @@
 <li>☑ Restringir diretórios gerais e contagens, reduzir a exposição de dados nos rankings e conferir a autoria antes de alterar ou excluir questões avulsas.</li>
 <li>☑ Restringir rascunho e PDF ao titular e validar autorização por URL direta. Relatórios e impressão de provas permanecem no escopo do responsável ou administrador.</li>
 <li>☑ Validar o isolamento entre duas turmas, incluindo consulta por ID, matrícula posterior e dispensa.</li>
-<li>☐ Completar a matriz de exportações com os vínculos de C2.</li>
+<li>☑ Verificar exportações com os vínculos de C2. Professor acessa suas turmas, aluno acessa os próprios dados e ADMIN tem visão global.</li>
 <li>☑ Unificar entrada de importação no painel docente. Redirecionar a rota antiga após confirmar a retomada de rascunhos e impedir perda de links salvos.</li>
 <li>☐ Separar permissão acadêmica, condição da conta e benefício contratado. Pagar não concede autoria nem acesso à turma de terceiros.</li>
 </ul>
@@ -331,17 +331,21 @@
 <p><strong>Aceite.</strong> Um assunto encontrado na busca editorial também aparece na prática e na evolução quando elegível. A alteração de um rótulo mantém o histórico anterior reproduzível.</p>
 <h2>Cenário de regressão entre as aplicações</h2>
 <p>Criar dois professores, duas turmas e um aluno gratuito em apenas uma delas. Publicar uma prova privada com imagens, janela de tempo e gabarito adiado. Testar autorização, retomada, expiração comercial, envio, correção, relato e publicação de nova versão. Verificar que a outra turma permanece isolada e a tentativa original pode ser consultada.</p>
+<p><strong>Regressão de 20/12/2026.</strong> Passaram os 17 testes selecionados. O cenário de turma cobre isolamento, imagem, salvamento e retomada, prazo, envio, gabarito adiado e revisão da nota. A versão de prova importada é verificada separadamente em ProvaImportadaTest. A aplicação da turma preserva a cópia original. A conta usada não tinha classificação comercial. A expiração e a distinção entre gratuidade e assinatura dependem de B0–B2.</p>
 </section><section id="administracao"><small>04 / ADMINISTRAÇÃO</small><h1>Administração | Operação das duas aplicações</h1>
 <p><a href="#README">Mapa geral</a> · <a href="#cobranca">Assinaturas e cobrança</a></p>
 <p><strong>Recomendação de arquitetura.</strong> Criar um espaço de operação exclusivo do ADMIN no painel atual. Separar navegação, rotas e autorização da área docente. Manter a API compartilhada e o Grafana para diagnóstico técnico. Reavaliar um terceiro frontend quando isolamento de rede, implantação independente ou uma equipe operacional própria justificarem o custo.</p>
 <h2>O que já existe</h2>
 <p>O dashboard administrativo mostra totais de matérias, professores, alunos e questões, além de acertos e erros. O painel técnico acompanha coleta, volume, latência p95, erros HTTP 5xx, heap e conexões. Há auditoria de operações no filtro de segurança, tarefas agendadas e controle de sessão. Essas informações não demonstram, sozinhas, se o aluno conseguiu entregar a prova ou se um pagamento liberou o plano.</p>
 <h2>D1 · Saúde e jornadas</h2>
+<p><strong>Disponível em 20/12/2026.</strong> O ADMIN pode abrir <a href="http://localhost:4201/admin/operacao">Operação</a>. A visão cobre esta instância da API e os eventos recebidos dos navegadores. Consulte o guia de operação.</p>
 <ul>
-<li>☐ Criar a página “Operação” com período, aplicação, ambiente, versão e última coleta. Mostrar aluno, professor, API e cobrança separadamente. Dado ausente deve aparecer como “sem telemetria”.</li>
-<li>☐ Capturar falhas de carregamento, erros de JavaScript, falhas de navegação e latência percebida nos dois frontends. Associar um identificador de requisição aos logs do backend. Excluir campos de formulário, dados de pagamento, tokens e conteúdo das provas.</li>
-<li>☐ Medir as jornadas abaixo com eventos de início, conclusão e falha. Vincular tentativas pelo identificador da operação. Diferenciar abandono, rejeição de regra e falha técnica.</li>
-<li>☐ Configurar verificações sintéticas em contas isoladas e alertas com responsável, período e procedimento. Não publicar provas reais nem criar cobranças nas verificações. Permitir acesso ao diagnóstico no Grafana sem expor a credencial de métricas.</li>
+<li>☑ Criar a página “Operação” com período, aplicação, ambiente, versão e última coleta. Mostrar aluno, professor, API e cobrança separadamente. Dado ausente deve aparecer como “sem telemetria”.</li>
+<li>☑ Capturar falhas de carregamento, erros de JavaScript, falhas de navegação e latência percebida nos dois frontends. Associar um identificador de requisição aos logs do backend. Excluir campos de formulário, dados de pagamento, tokens e conteúdo das provas.</li>
+<li>☑ Medir as ações acadêmicas instrumentadas com identificadores de operação e requisição. Separar cancelamentos observados, rejeições e falhas técnicas.</li>
+<li>☑ Disponibilizar verificações da API, do login e da consulta de turmas e regras de alerta no Prometheus.</li>
+<li>☐ Integrar eventos financeiros e o alerta de pagamento sem acesso após B3.</li>
+<li>☐ Ativar as contas isoladas no ambiente de uso e definir o canal de notificação da equipe. Não publicar provas reais nem criar cobranças nas verificações. Permitir acesso ao diagnóstico no Grafana sem expor a credencial de métricas.</li>
 </ul>
 <div><table>
 <thead>

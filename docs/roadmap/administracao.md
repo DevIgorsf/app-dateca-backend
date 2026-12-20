@@ -10,10 +10,14 @@ O dashboard administrativo mostra totais de matérias, professores, alunos e que
 
 ## D1 · Saúde e jornadas
 
-- [ ] Criar a página “Operação” com período, aplicação, ambiente, versão e última coleta. Mostrar aluno, professor, API e cobrança separadamente. Dado ausente deve aparecer como “sem telemetria”.
-- [ ] Capturar falhas de carregamento, erros de JavaScript, falhas de navegação e latência percebida nos dois frontends. Associar um identificador de requisição aos logs do backend. Excluir campos de formulário, dados de pagamento, tokens e conteúdo das provas.
-- [ ] Medir as jornadas abaixo com eventos de início, conclusão e falha. Vincular tentativas pelo identificador da operação. Diferenciar abandono, rejeição de regra e falha técnica.
-- [ ] Configurar verificações sintéticas em contas isoladas e alertas com responsável, período e procedimento. Não publicar provas reais nem criar cobranças nas verificações. Permitir acesso ao diagnóstico no Grafana sem expor a credencial de métricas.
+**Disponível em 20/12/2026.** O ADMIN pode abrir [Operação](http://localhost:4201/admin/operacao). A visão cobre esta instância da API e os eventos recebidos dos navegadores. Consulte o [guia de operação](../operacao.md).
+
+- [x] Criar a página “Operação” com período, aplicação, ambiente, versão e última coleta. Mostrar aluno, professor, API e cobrança separadamente. Dado ausente deve aparecer como “sem telemetria”.
+- [x] Capturar falhas de carregamento, erros de JavaScript, falhas de navegação e latência percebida nos dois frontends. Associar um identificador de requisição aos logs do backend. Excluir campos de formulário, dados de pagamento, tokens e conteúdo das provas.
+- [x] Medir as ações acadêmicas instrumentadas com identificadores de operação e requisição. Separar cancelamentos observados, rejeições e falhas técnicas.
+- [x] Disponibilizar verificações da API, do login e da consulta de turmas e regras de alerta no Prometheus.
+- [ ] Integrar eventos financeiros e o alerta de pagamento sem acesso após B3.
+- [ ] Ativar as contas isoladas no ambiente de uso e definir o canal de notificação da equipe. Não publicar provas reais nem criar cobranças nas verificações. Permitir acesso ao diagnóstico no Grafana sem expor a credencial de métricas.
 
 | Área | O que acompanhar | Primeira ação diante de falha |
 |---|---|---|

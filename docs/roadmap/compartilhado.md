@@ -12,7 +12,7 @@ Primeira entrega implementada. Consulte o [guia de identidade acadêmica](../ide
 - [x] Restringir diretórios gerais e contagens, reduzir a exposição de dados nos rankings e conferir a autoria antes de alterar ou excluir questões avulsas.
 - [x] Restringir rascunho e PDF ao titular e validar autorização por URL direta. Relatórios e impressão de provas permanecem no escopo do responsável ou administrador.
 - [x] Validar o isolamento entre duas turmas, incluindo consulta por ID, matrícula posterior e dispensa.
-- [ ] Completar a matriz de exportações com os vínculos de C2.
+- [x] Verificar exportações com os vínculos de C2. Professor acessa suas turmas, aluno acessa os próprios dados e ADMIN tem visão global.
 - [x] Unificar entrada de importação no painel docente. Redirecionar a rota antiga após confirmar a retomada de rascunhos e impedir perda de links salvos.
 - [ ] Separar permissão acadêmica, condição da conta e benefício contratado. Pagar não concede autoria nem acesso à turma de terceiros.
 
@@ -65,3 +65,5 @@ Cada aplicação privada tem uma tentativa por aluno. O encerramento é opcional
 ## Cenário de regressão entre as aplicações
 
 Criar dois professores, duas turmas e um aluno gratuito em apenas uma delas. Publicar uma prova privada com imagens, janela de tempo e gabarito adiado. Testar autorização, retomada, expiração comercial, envio, correção, relato e publicação de nova versão. Verificar que a outra turma permanece isolada e a tentativa original pode ser consultada.
+
+**Regressão de 20/12/2026.** Passaram os 17 testes selecionados. O cenário de turma cobre isolamento, imagem, salvamento e retomada, prazo, envio, gabarito adiado e revisão da nota. A versão de prova importada é verificada separadamente em ProvaImportadaTest. A aplicação da turma preserva a cópia original. A conta usada não tinha classificação comercial. A expiração e a distinção entre gratuidade e assinatura dependem de B0–B2.
