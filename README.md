@@ -1,5 +1,7 @@
 # DATECA · API
 
+[Arquitetura do DATECA](docs/arquitetura/README.md) · [Roadmap de arquitetura](docs/roadmap/arquitetura.md)
+
 API de exercícios, provas, importação de PDFs e ranking. Usa Java 25, Spring Boot 4.1 e MySQL 8.4.
 
 ## Ambiente novo com Docker Compose
