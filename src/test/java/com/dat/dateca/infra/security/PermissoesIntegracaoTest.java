@@ -339,6 +339,71 @@ class PermissoesIntegracaoTest {
         }
     }
 
+    @Test
+    void suporteExigeAdminConfirmaJustificativaEInvalidaSessoes() throws Exception {
+        var u=(User) usuarios.findByLogin(tokens.verify(aluno).getSubject());
+        var sessao=sessions.login(u);
+        em.flush();
+        var url="/contas/"+u.getId();
+        assertThat(status(get(url),professor)).isEqualTo(403);
+        assertThat(status(get("/contas"),aluno)).isEqualTo(403);
+        var busca=mvc.perform(get("/contas").param("busca",u.getLogin()).param("perfil","STUDENT")
+                .header("Authorization","Bearer "+admin)).andReturn().getResponse();
+        assertThat(busca.getStatus()).isEqualTo(200);
+        assertThat(busca.getContentAsString()).contains("ATIVA").doesNotContain(u.getLogin(),"senha-nao-usada");
+        String pedido="""
+                {"acao":"BLOQUEAR","motivo":"Solicitação do titular","confirmar":true,"revisao":0}
+                """;
+        assertThat(status(post(url).contentType(MediaType.APPLICATION_JSON).content(pedido),professor)).isEqualTo(403);
+        assertThat(status(post(url).contentType(MediaType.APPLICATION_JSON).content(pedido.replace("true","false")),admin)).isEqualTo(400);
+        assertThat(status(post(url).contentType(MediaType.APPLICATION_JSON).content(pedido),admin)).isEqualTo(200);
+        assertThat(u.isAccountNonLocked()).isFalse();
+        assertThat(status(get("/turmas/minhas"),aluno)).isEqualTo(401);
+        assertThat(status(post(url).contentType(MediaType.APPLICATION_JSON)
+                .content(pedido.replace("BLOQUEAR","DESBLOQUEAR").replace(":0",":1")),admin)).isEqualTo(200);
+        assertThat(u.isAccountNonLocked()).isTrue();
+        assertThat(status(get("/turmas/minhas"),aluno)).isEqualTo(401);
+        assertThat(status(get("/turmas/minhas"),tokens.gerarToken(u))).isEqualTo(200);
+        var historico=mvc.perform(get(url).header("Authorization","Bearer "+admin)).andReturn().getResponse();
+        assertThat(historico.getContentAsString()).contains("DESBLOQUEAR","correlacao","anterior","posterior");
+        org.assertj.core.api.Assertions.assertThatThrownBy(()->sessions.refresh(sessao.refreshToken()))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+    }
+
+    @Test
+    void suporteRevogaAcessoSemBloquearENaoAceitaAlteracaoDesatualizada() throws Exception {
+        var u=(User) usuarios.findByLogin(tokens.verify(professor).getSubject());
+        em.flush();
+        String url="/contas/"+u.getId();
+        String pedido="""
+                {"acao":"REVOGAR","motivo":"Dispositivo perdido","confirmar":true,"revisao":0}
+                """;
+        assertThat(status(post(url).contentType(MediaType.APPLICATION_JSON).content(pedido),admin)).isEqualTo(200);
+        assertThat(status(get("/professor/perfil"),professor)).isEqualTo(401);
+        assertThat(status(get("/professor/perfil"),tokens.gerarToken(u))).isEqualTo(200);
+        assertThat(status(post(url).contentType(MediaType.APPLICATION_JSON).content(pedido),admin)).isEqualTo(409);
+    }
+
+    @Test
+    void suporteReenviaConviteSomenteAoPerfilVinculado() throws Exception {
+        long numero=matricula();
+        var u=usuarios.save(new User(null,Long.toString(numero),"hash",RoleEnum.PROFESSOR));
+        u.setConvitePendente(true);
+        em.flush();
+        String url="/contas/"+u.getId();
+        String pedido="""
+                {"acao":"CONVIDAR","motivo":"Convite expirado","confirmar":true,"revisao":0}
+                """;
+        assertThat(status(post(url).contentType(MediaType.APPLICATION_JSON).content(pedido),admin)).isEqualTo(409);
+        var perfil=new Professor(new ProfessorCreate(numero,"Professor",null,"prof@example.org"));
+        perfil.vincular(u);
+        em.persist(perfil);
+        em.flush();
+        assertThat(status(post(url).contentType(MediaType.APPLICATION_JSON).content(pedido),admin)).isEqualTo(200);
+        org.mockito.Mockito.verify(email).sendSimpleMessage(org.mockito.ArgumentMatchers.eq("prof@example.org"),
+                org.mockito.ArgumentMatchers.anyString(),org.mockito.ArgumentMatchers.contains("#token="));
+    }
+
     private int status(MockHttpServletRequestBuilder requisicao, String token) throws Exception {
         if (token != null) {
             requisicao.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);

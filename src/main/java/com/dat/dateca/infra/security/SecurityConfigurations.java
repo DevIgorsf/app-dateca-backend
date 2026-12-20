@@ -57,6 +57,7 @@ public class SecurityConfigurations implements WebMvcConfigurer {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.POST, "/operacao/eventos").permitAll()
+                        .requestMatchers("/contas", "/contas/**").hasAuthority("ADMIN")
                         .requestMatchers("/operacao", "/operacao/**").hasAuthority("ADMIN")
                         .requestMatchers("/actuator/prometheus").access((authentication, context) ->
                                 new org.springframework.security.authorization.AuthorizationDecision(
