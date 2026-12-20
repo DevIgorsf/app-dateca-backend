@@ -2,14 +2,14 @@
 
 [Mapa geral](README.md) · [Arquitetura oficial](../arquitetura/README.md)
 
-**Situação em 20/12/2026.** AR0 e AR1 concluídas. AR2 é a próxima fase. Concluir AR2 e AR3 antes do inventário comercial B0. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.
+**Situação em 20/12/2026.** AR0, AR1 e AR2 concluídas. AR3 é a próxima fase. Concluir AR2 e AR3 antes do inventário comercial B0. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.
 
 | Fase | Entrega | Evidência de conclusão |
 |---|---|---|
 | AR0 · Concluída | Decisões, diagramas, contextos e convenções | Índice acessível nos três repositórios, fluxos de avaliação e suporte e regras de dependência documentados. |
 | AR1 · Concluída | Testes arquiteturais e inventário de exceções | CI detecta violações novas e não falha pelo legado registrado. Prova negativa documentada. |
-| AR2 · Próxima | Formalizar módulos e contratos | Publicar mapa de dependências reais e contratos do primeiro corte. Identificar ciclos e definir sua retirada. |
-| AR3 | Identidade e suporte | Extrair bloqueio, desbloqueio, revogação, convite e recuperação. Testar concorrência, auditoria, sessão anterior e autorização pela API. |
+| AR2 · Concluída | Formalizar módulos e contratos | Publicar mapa de dependências reais e contratos do primeiro corte. Identificar ciclos e definir sua retirada. |
+| AR3 · Próxima | Identidade e suporte | Extrair bloqueio, desbloqueio, revogação, convite e recuperação. Testar concorrência, auditoria, sessão anterior e autorização pela API. |
 | AR4 | Avaliações e tentativas | Separar casos de uso. Testar limites de prazo, envio concorrente, nota e gabarito adiado. |
 | AR5 | Importação e banco editorial | Isolar persistência e publicação por contratos. Preservar PDF, imagens, autoria e histórico de versões. |
 | AR6 | Turmas, aprendizado e gamificação | Exercitar isolamento de duas turmas e verificar que uma submissão não duplica pontos nem revisão. |
@@ -27,8 +27,12 @@ O [guia de testes](../arquitetura/testes.md) descreve o uso do ArchUnit 1.5.1 co
 | Domínio novo independente de Spring, JPA e infraestrutura | PrazoResposta é referência positiva. User implementa UserDetails. | Uma dependência Spring introduzida numa classe de domínio testada deve falhar. |
 | Aplicação sem acesso direto à persistência concreta | EdicaoProvaService referencia ExamRepository pelo nome completo. | Adicionar dependência de outro repositório concreto deve falhar mesmo dentro de classe já registrada. |
 | API sem JDBC ou EntityManager | ContasController contém os dois acessos. | Uma nova dependência de JdbcTemplate em outro controller deve falhar. |
-| Comunicação entre contextos via contratos | Importação e publicação têm referências nos dois sentidos. | Registrar dependências atuais. Ativar a regra de ciclos por contexto depois de definir o mapa de pacotes em AR2. |
+| Comunicação entre contextos via contratos | Importação e publicação têm referências nos dois sentidos. | Na AR2, a regra CONTEXTO e o inventário de arestas acusam referências e arestas novas. |
 
 Registrar cada exceção pela regra, classe de origem e tipo de destino, associando motivo e fase de retirada. Não ignorar pacotes inteiros. Falhar para dependências novas e eliminar exceções obsoletas. Uma alteração no inventário exige revisão explícita. No teste negativo, introduzir a violação temporariamente, verificar se a mensagem identifica origem e destino, retirar a alteração e repetir a suíte. A AR1 não deve reorganizar código produtivo para maquiar a linha de base.
+
+## AR2 · Módulos e ciclos
+
+O [mapa de módulos](../arquitetura/modulos.md) associa cada pacote a um de 14 módulos. O teste falha para classe sem módulo, aresta nova ou obsoleta e ciclo entre arestas aceitas. A linha de base tem 296 referências entre módulos, distribuídas em 41 arestas. Nove módulos formam um único ciclo. Das 41 arestas, 24 seguem a direção de destino e 17 têm fase de retirada. A AR3 retira Identidade e Operação do ciclo. Os demais ciclos terminam na AR6. O documento também define os contratos de identidade, vínculo acadêmico, auditoria, e-mail e operação que a AR3 implementa.
 
 As regras Angular serão introduzidas nos cortes AR7 e AR8. Para a validação final, cobrir os [cenários compartilhados](compartilhado.md) e a [ficha de suporte](../suporte.md).

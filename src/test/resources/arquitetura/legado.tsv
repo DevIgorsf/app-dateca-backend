@@ -25,6 +25,302 @@ APP_PERSISTENCIA	com.dat.dateca.importacao.application.EdicaoProvaService	com.da
 APP_PERSISTENCIA	com.dat.dateca.importacao.application.EdicaoProvaService	jakarta.persistence.EntityNotFoundException	AR5	Erro da JPA propagado pelo caso de uso
 APP_PERSISTENCIA	com.dat.dateca.importacao.application.ImportJobApplicationService	com.dat.dateca.importacao.infrastructure.persistence.ImportJobRepository	AR5	Caso de uso acessa persistência ou adaptador
 APP_PERSISTENCIA	com.dat.dateca.importacao.application.PdfImportProcessor	com.dat.dateca.importacao.infrastructure.persistence.ImportJobRepository	AR5	Caso de uso acessa persistência ou adaptador
+CONTEXTO	com.dat.dateca.controller.BancoEditorialController	com.dat.dateca.domain.user.User	AR5	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.controller.BancoEditorialController	com.dat.dateca.importacao.application.dto.ExamDraftReviewView	AR5	Aresta questoes para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.controller.CadernoController	com.dat.dateca.domain.student.StudentService	AR6	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.controller.CourseController	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.controller.DesempenhoController	com.dat.dateca.domain.student.StudentService	AR6	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.controller.DesempenhoController	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.controller.FriendshipController	com.dat.dateca.domain.student.StudentService	AR6	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.controller.GamificacaoController	com.dat.dateca.domain.student.StudentService	AR6	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.controller.NotificacaoController	com.dat.dateca.domain.student.StudentService	AR6	Aresta avisos para academico a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.controller.ProfessorController	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.controller.ProvaController	com.dat.dateca.domain.student.StudentService	AR4	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.controller.ProvaController	com.dat.dateca.domain.user.User	AR4	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.controller.QuestionController	com.dat.dateca.domain.user.User	AR5	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.controller.RankingController	com.dat.dateca.domain.student.StudentService	AR6	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.controller.SimuladoController	com.dat.dateca.domain.student.StudentService	AR4	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.controller.StudentController	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.controller.StudentController	com.dat.dateca.domain.user.UserService	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.controller.TaxonomiaController	com.dat.dateca.domain.user.User	AR5	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.controller.TurmaController	com.dat.dateca.domain.prova.MontagemProvaService$Publicada	AR6	Aresta academico para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.controller.TurmaController	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.caderno.CadernoBackfill	com.dat.dateca.domain.prova.Prova	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.caderno.CadernoBackfill	com.dat.dateca.domain.prova.ProvaQuestao	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.caderno.CadernoBackfill	com.dat.dateca.domain.prova.ProvaQuestaoRepository	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.caderno.CadernoService	com.dat.dateca.domain.prova.Prova	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.caderno.CadernoService	com.dat.dateca.domain.prova.ProvaAccessDeniedException	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.caderno.CadernoService	com.dat.dateca.domain.prova.ProvaQuestao	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.caderno.CadernoService	com.dat.dateca.domain.prova.ProvaQuestaoAlunoDTO	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.caderno.CadernoService	com.dat.dateca.domain.prova.ProvaQuestaoRepository	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.caderno.CadernoService	com.dat.dateca.domain.question.ClassificacaoAtual	AR6	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.caderno.CadernoService	com.dat.dateca.domain.question.TaxonomiaService	AR6	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.caderno.CadernoService	com.dat.dateca.domain.student.Student	AR6	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.caderno.RevisaoDTO	com.dat.dateca.domain.prova.ProvaQuestaoAlunoDTO	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.course.Course	com.dat.dateca.domain.question.Question	AR5	Aresta academico para questoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoBackfill	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoConsultaService	com.dat.dateca.domain.prova.ProvaAccessDeniedException	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoConsultaService	com.dat.dateca.domain.prova.ProvaInvalidaException	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoConsultaService	com.dat.dateca.domain.prova.ProvaRepository	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoConsultaService	com.dat.dateca.domain.student.Student	AR6	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoConsultaService	com.dat.dateca.domain.user.RoleEnum	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoConsultaService	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoConsultaService$1	com.dat.dateca.domain.user.RoleEnum	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	com.dat.dateca.domain.prova.Prova	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	com.dat.dateca.domain.prova.ProvaQuestao	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	com.dat.dateca.domain.question.ClassificacaoAtual	AR6	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	com.dat.dateca.exam.domain.ExamQuestion	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoService	com.dat.dateca.domain.prova.Prova	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoService	com.dat.dateca.domain.prova.ProvaQuestao	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoService	com.dat.dateca.domain.prova.ProvaQuestaoRepository	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoService	com.dat.dateca.domain.prova.ProvaRespondidaEvent	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoService	com.dat.dateca.domain.prova.ProvaResposta	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoService	com.dat.dateca.domain.prova.ProvaSubmissao	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoService	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoService	com.dat.dateca.domain.question.QuestaoQuizRespondidaEvent	AR6	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoService	com.dat.dateca.domain.question.TaxonomiaService	AR6	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoService	com.dat.dateca.domain.simulado.SimuladoFinalizadoEvent	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.friendship.FriendDTO	com.dat.dateca.domain.student.Student	AR6	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.friendship.FriendshipService	com.dat.dateca.domain.student.Student	AR6	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.friendship.FriendshipService	com.dat.dateca.domain.student.StudentRepository	AR6	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.friendship.UserSearchDTO	com.dat.dateca.domain.student.Student	AR6	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.caderno.CadernoItemRepository	AR6	Tipo interno de Aprendizado. Usar aprendizado.contracts
+CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.desempenho.ContagemAluno	AR6	Tipo interno de Aprendizado. Usar aprendizado.contracts
+CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.desempenho.DesempenhoQuestao	AR6	Tipo interno de Aprendizado. Usar aprendizado.contracts
+CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	AR6	Tipo interno de Aprendizado. Usar aprendizado.contracts
+CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.desempenho.DesempenhoRegistradoEvent	AR6	Tipo interno de Aprendizado. Usar aprendizado.contracts
+CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.desempenho.FonteDesempenho	AR6	Tipo interno de Aprendizado. Usar aprendizado.contracts
+CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.friendship.FriendshipRepository	AR6	Tipo interno de Social. Usar social.contracts
+CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.friendship.FriendshipStatus	AR6	Tipo interno de Social. Usar social.contracts
+CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.prova.ProvaAccessDeniedException	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.student.Student	AR6	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.student.StudentRepository	AR6	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.desempenho.ContagemAluno	AR6	Aresta avisos para aprendizado a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.desempenho.DesempenhoQuestao	AR6	Aresta avisos para aprendizado a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	AR6	Aresta avisos para aprendizado a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.desempenho.FonteDesempenho	AR6	Aresta avisos para aprendizado a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.friendship.FriendshipRepository	AR6	Aresta avisos para social a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.friendship.FriendshipStatus	AR6	Aresta avisos para social a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.prova.Prova	AR6	Aresta avisos para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.prova.ProvaRepository	AR6	Aresta avisos para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.prova.ProvaSubmissao	AR6	Aresta avisos para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	AR6	Aresta avisos para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.prova.VisibilidadeProva	AR6	Aresta avisos para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.student.Student	AR6	Aresta avisos para academico a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.student.StudentRepository	AR6	Aresta avisos para academico a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.turma.Convocacoes	AR6	Aresta avisos para academico a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.notificacao.NotificacaoListener	com.dat.dateca.domain.desempenho.DesempenhoQuestao	AR6	Aresta avisos para aprendizado a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.notificacao.NotificacaoListener	com.dat.dateca.domain.desempenho.DesempenhoRegistradoEvent	AR6	Aresta avisos para aprendizado a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.notificacao.NotificacaoListener	com.dat.dateca.domain.prova.ProvaPublicadaEvent	AR6	Aresta avisos para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.notificacao.NotificacaoListener	com.dat.dateca.domain.prova.ProvaRespondidaEvent	AR6	Aresta avisos para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.notificacao.NotificacaoService	com.dat.dateca.domain.prova.ProvaAccessDeniedException	AR6	Aresta avisos para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.notificacao.NotificacaoService	com.dat.dateca.domain.student.Student	AR6	Aresta avisos para academico a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.professor.Professor	com.dat.dateca.domain.user.RoleEnum	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.professor.Professor	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.professor.ProfessorService	com.dat.dateca.domain.user.RoleEnum	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.professor.ProfessorService	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.professor.ProfessorService	com.dat.dateca.domain.user.UserRepository	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.professor.ProfessorService	com.dat.dateca.infra.security.SessionService	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.prova.MontagemProvaService	com.dat.dateca.domain.question.CorrecaoBanco	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.prova.MontagemProvaService	com.dat.dateca.domain.question.CorrecaoBanco$Conteudo	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.prova.MontagemProvaService	com.dat.dateca.domain.question.ImageQuestion	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.prova.MontagemProvaService	com.dat.dateca.domain.question.QuestaoBancoDTO$Origem	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.prova.MontagemProvaService	com.dat.dateca.domain.question.QuestionMultipleChoice	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.prova.MontagemProvaService	com.dat.dateca.domain.question.QuestionMultipleChoiceRepository	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.prova.MontagemProvaService	com.dat.dateca.domain.question.TaxonomiaService	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.prova.MontagemProvaService	com.dat.dateca.domain.user.RoleEnum	AR4	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.prova.MontagemProvaService	com.dat.dateca.domain.user.User	AR4	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.prova.MontagemProvaService$Item	com.dat.dateca.domain.question.QuestaoBancoDTO$Origem	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.prova.MontagemProvaService$Pedido	com.dat.dateca.domain.question.PointsEnum	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.prova.Prova	com.dat.dateca.domain.question.PointsEnum	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.prova.ProvaAdminDetalheDTO	com.dat.dateca.domain.question.PointsEnum	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.prova.ProvaAdminResumoDTO	com.dat.dateca.domain.question.PointsEnum	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.prova.ProvaAlunoDTO	com.dat.dateca.domain.question.PointsEnum	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.prova.ProvaDetalheDTO	com.dat.dateca.domain.question.PointsEnum	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.prova.ProvaForm	com.dat.dateca.domain.question.PointsEnum	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.prova.ProvaRepository	com.dat.dateca.domain.desempenho.ProvaFiltroDTO	AR4	Aresta avaliacoes para aprendizado a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.prova.ProvaResumoDTO	com.dat.dateca.domain.question.PointsEnum	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.prova.ProvaService	com.dat.dateca.domain.friendship.Friendship	AR4	Tipo interno de Social. Usar social.contracts
+CONTEXTO	com.dat.dateca.domain.prova.ProvaService	com.dat.dateca.domain.friendship.FriendshipRepository	AR4	Tipo interno de Social. Usar social.contracts
+CONTEXTO	com.dat.dateca.domain.prova.ProvaService	com.dat.dateca.domain.friendship.FriendshipStatus	AR4	Tipo interno de Social. Usar social.contracts
+CONTEXTO	com.dat.dateca.domain.prova.ProvaService	com.dat.dateca.domain.question.BancoEditorialService	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.prova.ProvaService	com.dat.dateca.domain.question.PointsEnum	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.prova.ProvaService	com.dat.dateca.domain.student.Student	AR4	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.prova.ProvaService	com.dat.dateca.domain.student.StudentRepository	AR4	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.prova.ProvaService	com.dat.dateca.domain.turma.Convocacoes	AR4	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.prova.ProvaService	com.dat.dateca.domain.user.RoleEnum	AR4	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.prova.ProvaService	com.dat.dateca.domain.user.User	AR4	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.prova.ProvaSubmissao	com.dat.dateca.domain.question.PointsEnum	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.prova.TentativasVencidasJob	com.dat.dateca.operacao.Operacao	AR4	Tipo interno de Operação. Usar operacao.contracts
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.domain.professor.Professor	AR5	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.domain.prova.Prova	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.domain.prova.ProvaConflitoException	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.domain.prova.ProvaInvalidaException	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.domain.prova.ProvaQuestao	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.domain.prova.ProvaQuestaoRepository	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.domain.prova.ProvaRepository	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.domain.student.Student	AR5	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.domain.student.StudentRepository	AR5	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.domain.user.RoleEnum	AR5	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.domain.user.User	AR5	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.exam.domain.Exam	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.exam.domain.ExamQuestion	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.exam.domain.ExamQuestionAlternative	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.exam.domain.ExamQuestionImage	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.importacao.application.dto.ExamDraftReviewView	AR5	Aresta questoes para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.importacao.domain.AlternativeDraft	AR5	Aresta questoes para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.importacao.domain.ExamDraft	AR5	Aresta questoes para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.importacao.domain.ImportJob	AR5	Aresta questoes para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.importacao.domain.QuestionDraft	AR5	Aresta questoes para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.importacao.domain.QuestionImageDraft	AR5	Aresta questoes para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.importacao.infrastructure.persistence.ImportJobRepository	AR5	Aresta questoes para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.CorrecaoBanco	com.dat.dateca.domain.prova.ProvaInvalidaException	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.CorrecaoBanco	com.dat.dateca.domain.prova.ProvaQuestao	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.QuestaoBancoService	com.dat.dateca.domain.user.RoleEnum	AR5	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.question.QuestaoBancoService	com.dat.dateca.domain.user.User	AR5	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.question.QuestaoBancoService$1	com.dat.dateca.domain.user.RoleEnum	AR5	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.question.Question	com.dat.dateca.domain.course.Course	AR5	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.question.Question	com.dat.dateca.domain.course.CourseDTO	AR5	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.question.Question	com.dat.dateca.domain.professor.Professor	AR5	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleAllDTO	com.dat.dateca.domain.course.Course	AR5	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleChoice	com.dat.dateca.domain.course.Course	AR5	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleChoice	com.dat.dateca.domain.professor.Professor	AR5	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleChoiceRandDTO	com.dat.dateca.domain.prova.Prova	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleChoiceRandDTO	com.dat.dateca.domain.prova.ProvaQuestao	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleChoiceRandDTO	com.dat.dateca.exam.domain.ExamQuestion	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleChoiceRandDTO	com.dat.dateca.exam.domain.ExamQuestionImage	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleDTO	com.dat.dateca.domain.course.CourseDTO	AR5	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.course.Course	AR5	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.course.CourseRepository	AR5	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.professor.Professor	AR5	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.professor.ProfessorRepository	AR5	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.prova.Prova	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.prova.ProvaInvalidaException	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.prova.ProvaQuestao	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.prova.ProvaQuestaoRepository	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.student.Student	AR5	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.student.StudentRepository	AR5	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.user.RoleEnum	AR5	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.user.User	AR5	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService	com.dat.dateca.domain.caderno.CadernoService	AR5	Aresta questoes para aprendizado a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService	com.dat.dateca.domain.desempenho.DesempenhoQuestao	AR5	Aresta questoes para aprendizado a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	AR5	Aresta questoes para aprendizado a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService	com.dat.dateca.domain.desempenho.FonteDesempenho	AR5	Aresta questoes para aprendizado a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService	com.dat.dateca.domain.notificacao.Notificacoes	AR5	Tipo interno de Avisos. Usar avisos.contracts
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService	com.dat.dateca.domain.notificacao.NovaNotificacao	AR5	Tipo interno de Avisos. Usar avisos.contracts
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService	com.dat.dateca.domain.notificacao.TipoNotificacao	AR5	Tipo interno de Avisos. Usar avisos.contracts
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService	com.dat.dateca.domain.prova.Prova	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService	com.dat.dateca.domain.prova.ProvaAccessDeniedException	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService	com.dat.dateca.domain.prova.ProvaConflitoException	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService	com.dat.dateca.domain.prova.ProvaInvalidaException	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService	com.dat.dateca.domain.prova.ProvaQuestao	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService	com.dat.dateca.domain.prova.ProvaRepository	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService	com.dat.dateca.domain.prova.ProvaResposta	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService	com.dat.dateca.domain.prova.ProvaSubmissao	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService	com.dat.dateca.domain.student.Student	AR5	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService	com.dat.dateca.domain.student.StudentRepository	AR5	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService	com.dat.dateca.domain.user.RoleEnum	AR5	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService	com.dat.dateca.domain.user.User	AR5	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService$Contexto	com.dat.dateca.domain.prova.Prova	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService$Contexto	com.dat.dateca.domain.prova.ProvaQuestao	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.RevisaoAplicacaoService$Mudanca	com.dat.dateca.domain.prova.ProvaSubmissao	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.TaxonomiaService	com.dat.dateca.domain.prova.ProvaAccessDeniedException	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.TaxonomiaService	com.dat.dateca.domain.prova.ProvaConflitoException	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.TaxonomiaService	com.dat.dateca.domain.prova.ProvaInvalidaException	AR5	Aresta questoes para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.question.TaxonomiaService	com.dat.dateca.domain.user.RoleEnum	AR5	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.question.TaxonomiaService	com.dat.dateca.domain.user.User	AR5	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.ranking.RankingService	com.dat.dateca.domain.friendship.FriendshipRepository	AR6	Tipo interno de Social. Usar social.contracts
+CONTEXTO	com.dat.dateca.domain.ranking.RankingService	com.dat.dateca.domain.friendship.FriendshipStatus	AR6	Tipo interno de Social. Usar social.contracts
+CONTEXTO	com.dat.dateca.domain.ranking.RankingService	com.dat.dateca.domain.student.Student	AR6	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.ranking.RankingService	com.dat.dateca.domain.student.StudentRepository	AR6	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.ranking.RankingService	com.dat.dateca.domain.student.StudentRepository$RankingProjection	AR6	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.simulado.SimuladoService	com.dat.dateca.domain.friendship.FriendshipRepository	AR4	Tipo interno de Social. Usar social.contracts
+CONTEXTO	com.dat.dateca.domain.simulado.SimuladoService	com.dat.dateca.domain.friendship.FriendshipStatus	AR4	Tipo interno de Social. Usar social.contracts
+CONTEXTO	com.dat.dateca.domain.simulado.SimuladoService	com.dat.dateca.domain.question.ClassificacaoAtual	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.simulado.SimuladoService	com.dat.dateca.domain.question.TaxonomiaService	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.domain.simulado.SimuladoService	com.dat.dateca.domain.student.Student	AR4	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.domain.simulado.Simulados	com.dat.dateca.domain.desempenho.DesempenhoQuestao	AR4	Aresta avaliacoes para aprendizado a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.student.Student	com.dat.dateca.domain.user.RoleEnum	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.student.Student	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.student.StudentService	com.dat.dateca.domain.user.RoleEnum	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.student.StudentService	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.student.StudentService	com.dat.dateca.domain.user.UserRepository	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.turma.Convocacoes	com.dat.dateca.domain.notificacao.Notificacoes	AR6	Tipo interno de Avisos. Usar avisos.contracts
+CONTEXTO	com.dat.dateca.domain.turma.Convocacoes	com.dat.dateca.domain.notificacao.NovaNotificacao	AR6	Tipo interno de Avisos. Usar avisos.contracts
+CONTEXTO	com.dat.dateca.domain.turma.Convocacoes	com.dat.dateca.domain.notificacao.TipoNotificacao	AR6	Tipo interno de Avisos. Usar avisos.contracts
+CONTEXTO	com.dat.dateca.domain.turma.Convocacoes	com.dat.dateca.domain.prova.Prova	AR6	Aresta academico para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.turma.TurmaService	com.dat.dateca.domain.prova.MontagemProvaService	AR6	Aresta academico para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.turma.TurmaService	com.dat.dateca.domain.prova.MontagemProvaService$Publicada	AR6	Aresta academico para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.turma.TurmaService	com.dat.dateca.domain.prova.Prova	AR6	Aresta academico para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.turma.TurmaService	com.dat.dateca.domain.prova.ProvaAccessDeniedException	AR6	Aresta academico para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.turma.TurmaService	com.dat.dateca.domain.prova.ProvaConflitoException	AR6	Aresta academico para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.turma.TurmaService	com.dat.dateca.domain.prova.ProvaInvalidaException	AR6	Aresta academico para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.turma.TurmaService	com.dat.dateca.domain.prova.ProvaRepository	AR6	Aresta academico para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.domain.turma.TurmaService	com.dat.dateca.domain.user.RoleEnum	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.turma.TurmaService	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.domain.turma.TurmaService$Publicacao	com.dat.dateca.domain.prova.MontagemProvaService$Pedido	AR6	Aresta academico para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.exam.api.ExamController	com.dat.dateca.importacao.application.EdicaoProvaService	AR5	Aresta avaliacoes para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.exam.application.ExamPublicationService	com.dat.dateca.importacao.domain.ports.ExamPublicationPort	AR5	Aresta avaliacoes para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.exam.application.ExamPublicationService	com.dat.dateca.importacao.domain.ports.ExamPublicationRequest	AR5	Aresta avaliacoes para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.exam.application.ExamPublicationService	com.dat.dateca.importacao.domain.ports.ExamPublicationRequest$AlternativePublicationData	AR5	Aresta avaliacoes para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.exam.application.ExamPublicationService	com.dat.dateca.importacao.domain.ports.ExamPublicationRequest$ImagePublicationData	AR5	Aresta avaliacoes para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.exam.application.ExamPublicationService	com.dat.dateca.importacao.domain.ports.ExamPublicationRequest$QuestionPublicationData	AR5	Aresta avaliacoes para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.exam.application.ExamPublicationService	com.dat.dateca.importacao.domain.ports.PublishedExamResult	AR5	Aresta avaliacoes para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.exam.application.ProvaImportadaService	com.dat.dateca.domain.question.PointsEnum	AR4	Tipo interno de Questões. Usar questoes.contracts
+CONTEXTO	com.dat.dateca.exam.application.ProvaImportadaService	com.dat.dateca.domain.student.Student	AR4	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.exam.application.ProvaImportadaService	com.dat.dateca.domain.student.StudentRepository	AR4	Tipo interno de Acadêmico. Usar academico.contracts
+CONTEXTO	com.dat.dateca.exam.application.ProvaImportadaService	com.dat.dateca.domain.user.RoleEnum	AR4	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.exam.application.ProvaImportadaService	com.dat.dateca.domain.user.User	AR4	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.exam.application.ProvaImportadaService	com.dat.dateca.domain.user.UserRepository	AR4	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.exam.application.ProvaImportadaService	com.dat.dateca.importacao.domain.exceptions.PublishValidationException	AR5	Aresta avaliacoes para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.exam.application.ProvaImportadaService	com.dat.dateca.importacao.domain.ports.ExamPublicationRequest	AR5	Aresta avaliacoes para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.exam.application.ProvaImportadaService	com.dat.dateca.importacao.domain.ports.ExamPublicationRequest$AlternativePublicationData	AR5	Aresta avaliacoes para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.exam.application.ProvaImportadaService	com.dat.dateca.importacao.domain.ports.ExamPublicationRequest$ImagePublicationData	AR5	Aresta avaliacoes para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.exam.application.ProvaImportadaService	com.dat.dateca.importacao.domain.ports.ExamPublicationRequest$QuestionPublicationData	AR5	Aresta avaliacoes para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.importacao.api.ImportacaoController	com.dat.dateca.domain.user.User	AR5	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.importacao.application.EdicaoProvaService	com.dat.dateca.domain.prova.Prova	AR5	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.importacao.application.EdicaoProvaService	com.dat.dateca.domain.prova.ProvaConflitoException	AR5	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.importacao.application.EdicaoProvaService	com.dat.dateca.domain.prova.ProvaQuestao	AR5	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.importacao.application.EdicaoProvaService	com.dat.dateca.domain.prova.ProvaRepository	AR5	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.importacao.application.EdicaoProvaService	com.dat.dateca.exam.application.ExamPublicationService	AR5	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.importacao.application.EdicaoProvaService	com.dat.dateca.exam.domain.Exam	AR5	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.importacao.application.EdicaoProvaService	com.dat.dateca.exam.domain.ExamQuestion	AR5	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.importacao.application.EdicaoProvaService	com.dat.dateca.exam.infrastructure.persistence.ExamRepository	AR5	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.importacao.application.EdicaoProvaService$Origem	com.dat.dateca.domain.prova.Prova	AR5	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.importacao.application.dto.ExamDraftReviewView	com.dat.dateca.exam.domain.Exam	AR5	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.importacao.application.dto.ExamDraftReviewView	com.dat.dateca.exam.domain.ExamQuestion	AR5	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.importacao.application.dto.ExamDraftReviewView	com.dat.dateca.exam.domain.ExamQuestionAlternative	AR5	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.importacao.application.dto.ExamDraftReviewView	com.dat.dateca.exam.domain.ExamQuestionImage	AR5	Tipo interno de Avaliações. Usar avaliacoes.contracts
+CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.domain.caderno.CadernoConflitoException	AR6	Aresta plataforma para aprendizado a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.domain.caderno.CadernoInvalidoException	AR6	Aresta plataforma para aprendizado a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.domain.friendship.BlockedUserException	AR6	Aresta plataforma para social a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.domain.friendship.CannotFriendYourselfException	AR6	Aresta plataforma para social a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.domain.friendship.DuplicateFriendshipException	AR6	Aresta plataforma para social a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.domain.friendship.ForbiddenFriendshipActionException	AR6	Aresta plataforma para social a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.domain.friendship.FriendshipNotFoundException	AR6	Aresta plataforma para social a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.domain.friendship.IllegalFriendshipStateException	AR6	Aresta plataforma para social a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.domain.prova.ProvaAccessDeniedException	AR4	Aresta plataforma para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.domain.prova.ProvaConflitoException	AR4	Aresta plataforma para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.domain.prova.ProvaInvalidaException	AR4	Aresta plataforma para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.domain.simulado.SimuladoConflitoException	AR4	Aresta plataforma para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.domain.simulado.SimuladoInvalidoException	AR4	Aresta plataforma para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.exam.domain.ExamNotFoundException	AR4	Aresta plataforma para avaliacoes a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.importacao.domain.exceptions.CorruptedPdfException	AR5	Aresta plataforma para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.importacao.domain.exceptions.ExtractionFailedException	AR5	Aresta plataforma para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.importacao.domain.exceptions.ImportJobNotFoundException	AR5	Aresta plataforma para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.importacao.domain.exceptions.ImportJobStateConflictException	AR5	Aresta plataforma para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.importacao.domain.exceptions.PublishValidationException	AR5	Aresta plataforma para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.importacao.domain.exceptions.UnsupportedFileTypeException	AR5	Aresta plataforma para importacao a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.infra.security.SecurityFilter	com.dat.dateca.operacao.Operacao	AR3	Tipo interno de Operação. Usar operacao.contracts
+CONTEXTO	com.dat.dateca.infra.security.SessionService	com.dat.dateca.domain.email.EmailService	AR3	Tipo interno de Comunicação. Usar comunicacao.contracts
+CONTEXTO	com.dat.dateca.infra.security.SessionService	com.dat.dateca.domain.student.Student	AR3	Aresta identidade para academico a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.infra.security.SessionService	com.dat.dateca.domain.student.StudentRepository	AR3	Aresta identidade para academico a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.operacao.Sondas	com.dat.dateca.infra.security.DadosTokenJWT	AR3	Aresta operacao para identidade a retirar. Ver contextos.tsv
+CONTEXTO	com.dat.dateca.suporte.ContasController	com.dat.dateca.domain.user.RoleEnum	AR3	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.suporte.ContasController	com.dat.dateca.domain.user.User	AR3	Tipo interno de Identidade. Usar identidade.contracts
+CONTEXTO	com.dat.dateca.suporte.ContasController	com.dat.dateca.infra.security.SessionService	AR3	Tipo interno de Identidade. Usar identidade.contracts
 DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.Page	AR6	Paginação exposta pelo Spring Data
 DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.PageRequest	AR6	Paginação exposta pelo Spring Data
 DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.Sort	AR6	Contrato do Spring Data no domínio legado
@@ -533,23 +829,3 @@ DOM_SPRING	com.dat.dateca.domain.user.User	org.springframework.security.core.use
 DOM_SPRING	com.dat.dateca.domain.user.UserRepository	org.springframework.security.core.userdetails.UserDetails	AR3	Autenticação e autorização acopladas ao Spring
 DOM_SPRING	com.dat.dateca.domain.user.UserService	org.springframework.beans.factory.annotation.Autowired	AR3	Serviço ou contrato Spring no domínio legado
 DOM_SPRING	com.dat.dateca.domain.user.UserService	org.springframework.stereotype.Service	AR3	Serviço ou contrato Spring no domínio legado
-EXAM_IMPORTACAO	com.dat.dateca.exam.api.ExamController	com.dat.dateca.importacao.application.EdicaoProvaService	AR5	Edição e publicação entre módulos existentes
-EXAM_IMPORTACAO	com.dat.dateca.exam.application.ExamPublicationService	com.dat.dateca.importacao.domain.ports.ExamPublicationPort	AR5	Contrato de importação ainda em domain.ports
-EXAM_IMPORTACAO	com.dat.dateca.exam.application.ExamPublicationService	com.dat.dateca.importacao.domain.ports.ExamPublicationRequest	AR5	Contrato de importação ainda em domain.ports
-EXAM_IMPORTACAO	com.dat.dateca.exam.application.ExamPublicationService	com.dat.dateca.importacao.domain.ports.ExamPublicationRequest$AlternativePublicationData	AR5	Contrato de importação ainda em domain.ports
-EXAM_IMPORTACAO	com.dat.dateca.exam.application.ExamPublicationService	com.dat.dateca.importacao.domain.ports.ExamPublicationRequest$ImagePublicationData	AR5	Contrato de importação ainda em domain.ports
-EXAM_IMPORTACAO	com.dat.dateca.exam.application.ExamPublicationService	com.dat.dateca.importacao.domain.ports.ExamPublicationRequest$QuestionPublicationData	AR5	Contrato de importação ainda em domain.ports
-EXAM_IMPORTACAO	com.dat.dateca.exam.application.ExamPublicationService	com.dat.dateca.importacao.domain.ports.PublishedExamResult	AR5	Contrato de importação ainda em domain.ports
-EXAM_IMPORTACAO	com.dat.dateca.exam.application.ProvaImportadaService	com.dat.dateca.importacao.domain.exceptions.PublishValidationException	AR5	Edição e publicação entre módulos existentes
-EXAM_IMPORTACAO	com.dat.dateca.exam.application.ProvaImportadaService	com.dat.dateca.importacao.domain.ports.ExamPublicationRequest	AR5	Contrato de importação ainda em domain.ports
-EXAM_IMPORTACAO	com.dat.dateca.exam.application.ProvaImportadaService	com.dat.dateca.importacao.domain.ports.ExamPublicationRequest$AlternativePublicationData	AR5	Contrato de importação ainda em domain.ports
-EXAM_IMPORTACAO	com.dat.dateca.exam.application.ProvaImportadaService	com.dat.dateca.importacao.domain.ports.ExamPublicationRequest$ImagePublicationData	AR5	Contrato de importação ainda em domain.ports
-EXAM_IMPORTACAO	com.dat.dateca.exam.application.ProvaImportadaService	com.dat.dateca.importacao.domain.ports.ExamPublicationRequest$QuestionPublicationData	AR5	Contrato de importação ainda em domain.ports
-EXAM_IMPORTACAO	com.dat.dateca.importacao.application.EdicaoProvaService	com.dat.dateca.exam.application.ExamPublicationService	AR5	Edição e publicação entre módulos existentes
-EXAM_IMPORTACAO	com.dat.dateca.importacao.application.EdicaoProvaService	com.dat.dateca.exam.domain.Exam	AR5	Edição e publicação entre módulos existentes
-EXAM_IMPORTACAO	com.dat.dateca.importacao.application.EdicaoProvaService	com.dat.dateca.exam.domain.ExamQuestion	AR5	Edição e publicação entre módulos existentes
-EXAM_IMPORTACAO	com.dat.dateca.importacao.application.EdicaoProvaService	com.dat.dateca.exam.infrastructure.persistence.ExamRepository	AR5	Edição e publicação entre módulos existentes
-EXAM_IMPORTACAO	com.dat.dateca.importacao.application.dto.ExamDraftReviewView	com.dat.dateca.exam.domain.Exam	AR5	Edição e publicação entre módulos existentes
-EXAM_IMPORTACAO	com.dat.dateca.importacao.application.dto.ExamDraftReviewView	com.dat.dateca.exam.domain.ExamQuestion	AR5	Edição e publicação entre módulos existentes
-EXAM_IMPORTACAO	com.dat.dateca.importacao.application.dto.ExamDraftReviewView	com.dat.dateca.exam.domain.ExamQuestionAlternative	AR5	Edição e publicação entre módulos existentes
-EXAM_IMPORTACAO	com.dat.dateca.importacao.application.dto.ExamDraftReviewView	com.dat.dateca.exam.domain.ExamQuestionImage	AR5	Edição e publicação entre módulos existentes

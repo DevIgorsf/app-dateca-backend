@@ -7,6 +7,7 @@ O DATECA evolui como um monólito modular. Os dois aplicativos Angular usam a me
 | Para decidir | Consulte |
 |---|---|
 | Como executar as regras e revisar exceções | [Testes de arquitetura](testes.md) |
+| A qual módulo pertence um pacote, quais dependências são aceitas e quais contratos a AR3 implementa | [Módulos, dependências e contratos](modulos.md) |
 | Onde implementar uma regra e quem pode alterar o dado | [Mapa de contextos e fluxos](contextos.md) |
 | Quais dependências aceitar em uma revisão | [Convenções de implementação](convencoes.md) |
 | Por que manter uma API e um banco compartilhado | [ADR 0001 · Monólito modular](adr/0001-monolito.md) |
@@ -32,7 +33,7 @@ As portas são locais. O painel reúne professor e ADMIN. A API autoriza cada op
 
 ## Ponto de partida verificável
 
-A referência anterior à AR0 é o backend `a31efd4`, o painel `094ba22` e o aluno `f1c1031`. A estrutura atual é híbrida. Os nomes de destino no mapa orientam código novo. Nenhum pacote foi movido na AR0.
+A referência anterior à AR0 é o backend `a31efd4`, o painel `094ba22` e o aluno `f1c1031`. A estrutura atual é híbrida. Os nomes de destino no mapa orientam código novo. Nenhum pacote foi movido na AR0 nem na AR2.
 
 | Evidência | Decisão de migração |
 |---|---|

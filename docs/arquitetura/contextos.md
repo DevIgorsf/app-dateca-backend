@@ -1,8 +1,8 @@
 # Contextos e propriedade dos dados
 
-[Arquitetura](README.md) · [Convenções](convencoes.md)
+[Arquitetura](README.md) · [Convenções](convencoes.md) · [Módulos e dependências](modulos.md)
 
-O mapa define limites de responsabilidade. Cada linha identifica o dono da escrita no modelo de destino. Os pacotes atuais ainda compartilham consultas, entidades e transações. A coluna de contratos descreve exemplos para a migração.
+O mapa define limites de responsabilidade. Cada linha identifica o dono da escrita no modelo de destino. O [mapa de módulos](modulos.md) associa cada pacote a um módulo e separa Comunicação de Avisos e Operação de Suporte. Os pacotes atuais ainda compartilham consultas, entidades e transações. A coluna de contratos descreve exemplos para a migração.
 
 | Contexto de destino | Origem atual | Dados e decisões sob sua responsabilidade | Contrato de saída ou consulta |
 |---|---|---|---|
