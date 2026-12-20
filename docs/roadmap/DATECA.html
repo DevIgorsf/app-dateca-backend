@@ -4,7 +4,7 @@
 </style><nav aria-label="Seções"><b>DATECA</b><a href="#README">Visão geral</a><a href="#professores">Professores</a><a href="#alunos">Alunos</a><a href="#compartilhado">Compartilhado</a><a href="#administracao">Administração</a><a href="#cobranca">Cobrança</a><a href="#arquitetura">Arquitetura</a></nav><main><section id="README"><small>00 / VISÃO GERAL</small><h1>DATECA | Roadmap de produto e operação</h1>
 <p><strong>Decisão de produto.</strong> Aluno e professor terão ofertas independentes, gratuitas e pagas. Um aluno poderá responder a uma avaliação atribuída sem contratar um plano, mesmo que seu professor seja assinante. Essa última regra é uma recomendação para preservar a atividade acadêmica.</p>
 <p><strong>Prioridade recomendada.</strong> Primeiro permitir que o professor publique para a turma certa e que o aluno encontre a atividade. Em paralelo, identificar o titular de cada conta e calcular os acessos sem restringir ninguém. Cobrar somente depois de validar suspensão, reativação e suporte em ambiente de teste.</p>
-<p><strong>Arquitetura.</strong> A <a href="#arquitetura">AR0</a> registra o desenho atual e a direção de evolução. Antes de B0, executar AR1 a AR3 para proteger as fronteiras e separar identidade e suporte.</p>
+<p><strong>Arquitetura.</strong> A <a href="#arquitetura">AR0</a> registra o desenho atual e a direção de evolução. A AR1 protege as dependências Java. Antes de B0, executar AR2 e AR3 para formalizar contratos e separar identidade e suporte.</p>
 <h2>Onde decidir e executar</h2>
 <div><table>
 <thead>
@@ -811,7 +811,7 @@
 </ol>
 </section><section id="arquitetura"><small>06 / ARQUITETURA</small><h1>Arquitetura | Evolução incremental</h1>
 <p><a href="#README">Mapa geral</a> · <a href="../arquitetura/README.md">Arquitetura oficial</a></p>
-<p><strong>Situação em 20/12/2026.</strong> AR0 documentada. AR1 é a próxima fase. Concluir AR1, AR2 e AR3 antes do inventário comercial B0. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.</p>
+<p><strong>Situação em 20/12/2026.</strong> AR0 e AR1 concluídas. AR2 é a próxima fase. Concluir AR2 e AR3 antes do inventário comercial B0. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.</p>
 <div><table>
 <thead>
 <tr>
@@ -827,12 +827,12 @@
 <td>Índice acessível nos três repositórios, fluxos de avaliação e suporte e regras de dependência documentados.</td>
 </tr>
 <tr>
-<td>AR1 · Próxima</td>
+<td>AR1 · Concluída</td>
 <td>Testes arquiteturais e inventário de exceções</td>
 <td>CI detecta violações novas e não falha pelo legado registrado. Prova negativa documentada.</td>
 </tr>
 <tr>
-<td>AR2</td>
+<td>AR2 · Próxima</td>
 <td>Formalizar módulos e contratos</td>
 <td>Publicar mapa de dependências reais e contratos do primeiro corte. Identificar ciclos e definir sua retirada.</td>
 </tr>
@@ -878,8 +878,8 @@
 </tr>
 </tbody>
 </table></div>
-<h2>Especificação de entrada para AR1</h2>
-<p>Começar com testes de dependências Java sob <code>src/test/java/com/dat/dateca/arquitetura</code>. Avaliar ArchUnit com o Java 25 do projeto antes de fixar a versão. Verificar classes compiladas, inclusive tipos qualificados sem import. Não considerar um pacote vazio como evidência de conformidade.</p>
+<h2>AR1 · Regras e verificação</h2>
+<p>O <a href="../arquitetura/testes.md">guia de testes</a> descreve o uso do ArchUnit 1.5.1 com Java 25, o inventário inicial e a prova negativa. O teste verifica classes compiladas e os pacotes esperados.</p>
 <div><table>
 <thead>
 <tr>

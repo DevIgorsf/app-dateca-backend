@@ -4,7 +4,7 @@
 
 **Prioridade recomendada.** Primeiro permitir que o professor publique para a turma certa e que o aluno encontre a atividade. Em paralelo, identificar o titular de cada conta e calcular os acessos sem restringir ninguém. Cobrar somente depois de validar suspensão, reativação e suporte em ambiente de teste.
 
-**Arquitetura.** A [AR0](arquitetura.md) registra o desenho atual e a direção de evolução. Antes de B0, executar AR1 a AR3 para proteger as fronteiras e separar identidade e suporte.
+**Arquitetura.** A [AR0](arquitetura.md) registra o desenho atual e a direção de evolução. A AR1 protege as dependências Java. Antes de B0, executar AR2 e AR3 para formalizar contratos e separar identidade e suporte.
 
 ## Onde decidir e executar
 

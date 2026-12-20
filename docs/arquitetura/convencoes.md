@@ -57,4 +57,4 @@ Exemplo em Contas e suporte. O componente coleta o motivo. A fachada garante que
 
 ## Verificações atuais
 
-Executar a partir da raiz do repositório correspondente e com ambiente de teste isolado. O backend usa `sh mvnw -B verify` com o banco e as variáveis descritos no [CI](../../.github/workflows/ci.yml). Os dois frontends usam `npm ci`, `npm run build` e `npx tsc --noEmit -p tsconfig.spec.json`. O CI do painel também executa `npm run lint`. Compilar especificações TypeScript não executa os testes. A automação das regras de fronteira começa na AR1.
+Executar a partir da raiz do repositório correspondente e com ambiente de teste isolado. O backend usa `sh mvnw -B verify` com o banco e as variáveis descritos no [CI](../../.github/workflows/ci.yml). Os dois frontends usam `npm ci`, `npm run build` e `npx tsc --noEmit -p tsconfig.spec.json`. O CI do painel também executa `npm run lint`. Compilar especificações TypeScript não executa os testes. Veja [testes de arquitetura](testes.md) para executar as regras Java e revisar exceções.

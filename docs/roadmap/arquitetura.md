@@ -2,13 +2,13 @@
 
 [Mapa geral](README.md) · [Arquitetura oficial](../arquitetura/README.md)
 
-**Situação em 20/12/2026.** AR0 documentada. AR1 é a próxima fase. Concluir AR1, AR2 e AR3 antes do inventário comercial B0. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.
+**Situação em 20/12/2026.** AR0 e AR1 concluídas. AR2 é a próxima fase. Concluir AR2 e AR3 antes do inventário comercial B0. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.
 
 | Fase | Entrega | Evidência de conclusão |
 |---|---|---|
 | AR0 · Concluída | Decisões, diagramas, contextos e convenções | Índice acessível nos três repositórios, fluxos de avaliação e suporte e regras de dependência documentados. |
-| AR1 · Próxima | Testes arquiteturais e inventário de exceções | CI detecta violações novas e não falha pelo legado registrado. Prova negativa documentada. |
-| AR2 | Formalizar módulos e contratos | Publicar mapa de dependências reais e contratos do primeiro corte. Identificar ciclos e definir sua retirada. |
+| AR1 · Concluída | Testes arquiteturais e inventário de exceções | CI detecta violações novas e não falha pelo legado registrado. Prova negativa documentada. |
+| AR2 · Próxima | Formalizar módulos e contratos | Publicar mapa de dependências reais e contratos do primeiro corte. Identificar ciclos e definir sua retirada. |
 | AR3 | Identidade e suporte | Extrair bloqueio, desbloqueio, revogação, convite e recuperação. Testar concorrência, auditoria, sessão anterior e autorização pela API. |
 | AR4 | Avaliações e tentativas | Separar casos de uso. Testar limites de prazo, envio concorrente, nota e gabarito adiado. |
 | AR5 | Importação e banco editorial | Isolar persistência e publicação por contratos. Preservar PDF, imagens, autoria e histórico de versões. |
@@ -18,9 +18,9 @@
 | AR9 | Compartilhamento | Comparar autenticação, contratos e telemetria. Validar a extração em ambos os aplicativos ou registrar por que mantê-los separados. |
 | AR10 | Verificação contínua | Executar testes arquiteturais, integração e jornadas críticas no CI. Revisar exceções e atualizar os guias. |
 
-## Especificação de entrada para AR1
+## AR1 · Regras e verificação
 
-Começar com testes de dependências Java sob `src/test/java/com/dat/dateca/arquitetura`. Avaliar ArchUnit com o Java 25 do projeto antes de fixar a versão. Verificar classes compiladas, inclusive tipos qualificados sem import. Não considerar um pacote vazio como evidência de conformidade.
+O [guia de testes](../arquitetura/testes.md) descreve o uso do ArchUnit 1.5.1 com Java 25, o inventário inicial e a prova negativa. O teste verifica classes compiladas e os pacotes esperados.
 
 | Regra | Exemplo para a linha de base | Como demonstrar a proteção |
 |---|---|---|
