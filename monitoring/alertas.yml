@@ -1,0 +1,17 @@
+groups:
+  - name: dateca
+    interval: 15s
+    rules:
+      - alert: DatecaColetaIndisponivel
+        expr: up{job="dateca"} == 0 or absent(up{job="dateca"})
+        for: 30s
+        labels:
+          responsavel: infraestrutura
+        annotations:
+          summary: Verificar a saúde da API, a rede e a credencial de coleta.
+      - alert: DatecaSondaFalhando
+        expr: dateca_sonda_falhas{job="dateca"} >= 2
+        labels:
+          responsavel: '{{ if eq $labels.aplicacao "API" }}infraestrutura{{ else }}suporte-academico{{ end }}'
+        annotations:
+          summary: Duas falhas em {{ $labels.aplicacao }}. Consultar o procedimento em Operação e conferir o Grafana.

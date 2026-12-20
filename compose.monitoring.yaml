@@ -11,6 +11,7 @@ services:
       - metrics_token
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alertas.yml:/etc/prometheus/alertas.yml:ro
       - prometheus-data:/prometheus
   grafana:
     image: grafana/grafana:12.1.1
