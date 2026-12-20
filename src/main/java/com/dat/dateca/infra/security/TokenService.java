@@ -49,7 +49,8 @@ public class TokenService {
     }
 
     static String version(User user) {
-        return digest(user.getId() + ":" + user.getRoles() + ":" + user.getPassword());
+        return digest(user.getId() + ":" + user.getRoles() + ":" + user.getPassword()
+                + (user.getRevisaoAcesso() == 0 ? "" : ":" + user.getRevisaoAcesso()));
     }
 
     static String digest(String value) {

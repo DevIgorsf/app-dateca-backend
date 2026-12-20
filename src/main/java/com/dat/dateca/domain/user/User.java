@@ -1,7 +1,6 @@
 package com.dat.dateca.domain.user;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -17,7 +16,7 @@ import java.util.*;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
+@org.hibernate.annotations.DynamicUpdate
 public class User implements UserDetails {
 
     @Id
@@ -28,6 +27,19 @@ public class User implements UserDetails {
 
     @Enumerated(EnumType.STRING)
     private RoleEnum roles;
+
+    private boolean bloqueado;
+    private boolean convitePendente;
+    private long revisaoAcesso;
+
+    public User(Long id, String login, String password, RoleEnum roles) {
+        this.id = id;
+        this.login = login;
+        this.password = password;
+        this.roles = roles;
+    }
+
+    public void revogar() { revisaoAcesso++; }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -51,7 +63,7 @@ public class User implements UserDetails {
 
     @Override
     public boolean isAccountNonLocked() {
-        return true;
+        return !bloqueado;
     }
 
     @Override
@@ -61,7 +73,7 @@ public class User implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return !convitePendente;
     }
 
     @Override

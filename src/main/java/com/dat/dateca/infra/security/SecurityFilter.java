@@ -103,7 +103,7 @@ public class SecurityFilter extends OncePerRequestFilter {
             return null;
         }
         var user = (User) repository.findByLogin(jwt.getSubject());
-        return user != null && TokenService.version(user).equals(jwt.getClaim("version").asString())
+        return user != null && user.isEnabled() && user.isAccountNonLocked() && TokenService.version(user).equals(jwt.getClaim("version").asString())
                 ? user : null;
     }
 
