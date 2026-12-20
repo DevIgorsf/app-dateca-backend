@@ -24,10 +24,32 @@ public class SecurityFilter extends OncePerRequestFilter {
     private TokenService tokenService;
 
     @Autowired
+    private com.dat.dateca.operacao.Operacao operacao;
+
+    private static java.util.UUID id(String value) {
+        if (value != null && value.length() == 36) {
+            try { return java.util.UUID.fromString(value); }
+            catch (IllegalArgumentException ignored) { }
+        }
+        return java.util.UUID.randomUUID();
+    }
+
+    @Autowired
     private UserRepository repository;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+        var requestId = id(request.getHeader("X-Request-Id"));
+        var operationId = request.getHeader("X-Operation-Id") == null ? requestId : id(request.getHeader("X-Operation-Id"));
+        response.setHeader("X-Request-Id",requestId.toString());
+        long inicio = System.nanoTime();
+        try (var ignored = org.slf4j.MDC.putCloseable("requestId",requestId.toString())) {
+            executar(request,response,filterChain,requestId,operationId,inicio);
+        }
+    }
+
+    private void executar(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain,
+                          java.util.UUID requestId, java.util.UUID operationId, long inicio) throws IOException, ServletException {
         var tokenJWT = recuperarToken(request);
 
         if (tokenJWT != null) {
@@ -46,11 +68,18 @@ public class SecurityFilter extends OncePerRequestFilter {
             completed = true;
         } finally {
             int status = completed ? response.getStatus() : 500;
-            if (!"GET".equals(request.getMethod()) || status >= 400) {
-                Object route = request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
+            String path=request.getRequestURI();
+            boolean medir=!path.startsWith("/operacao") && !path.startsWith("/actuator/") && !"OPTIONS".equals(request.getMethod());
+            Object route = request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
+            if (medir) {
+                String nome = route instanceof String pattern ? pattern : "sem rota";
+                operacao.api(request.getMethod()+" "+nome,status,operationId,requestId,(System.nanoTime()-inicio)/1_000_000);
+            }
+            if (medir && (!"GET".equals(request.getMethod()) || status >= 400)) {
                 Object target = request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
                 LoggerFactory.getLogger("dateca.audit").info(
-                        "actor={} role={} ip={} method={} route={} target={} status={}",
+                        "request={} operation={} actor={} role={} ip={} method={} route={} target={} status={}",
+                        requestId, operationId,
                         actor == null ? "-" : actor.getId(), actor == null ? "-" : actor.getRoles(),
                         request.getRemoteAddr(), request.getMethod(), route == null ? deniedRoute(request) : route,
                         target instanceof java.util.Map<?, ?> vars && vars.get("id") instanceof String id

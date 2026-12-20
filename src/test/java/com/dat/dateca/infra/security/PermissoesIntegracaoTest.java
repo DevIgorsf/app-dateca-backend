@@ -67,6 +67,27 @@ class PermissoesIntegracaoTest {
     }
 
     @Test
+    void operacaoExigeAdminEMantemDadosDoNavegadorSeparados() throws Exception {
+        assertThat(status(get("/operacao"), aluno)).isEqualTo(PROIBIDO);
+        assertThat(status(get("/operacao"), professor)).isEqualTo(PROIBIDO);
+        assertThat(status(get("/operacao"), null)).isEqualTo(PROIBIDO);
+        var id = UUID.randomUUID();
+        var sinal = """
+                {"app":"ALUNO","etapa":"ENVIO","estado":"FALHA","operacao":"%s",
+                 "requisicao":"%s","ms":120,"versao":"1.0.0"}
+                """.formatted(id,id);
+        assertThat(status(post("/operacao/eventos").contentType(MediaType.APPLICATION_JSON).content(sinal),null)).isEqualTo(204);
+        assertThat(status(post("/operacao/eventos").contentType(MediaType.APPLICATION_JSON)
+                .content(sinal.replace("ALUNO","API")),null)).isEqualTo(400);
+        var painel=mvc.perform(get("/operacao?minutos=15&app=ALUNO").header("Authorization","Bearer "+admin)
+                .header("X-Request-Id",id.toString())).andReturn().getResponse();
+        assertThat(painel.getStatus()).isEqualTo(200);
+        assertThat(painel.getHeader("X-Request-Id")).isEqualTo(id.toString());
+        assertThat(painel.getContentAsString()).contains("ENVIO",id.toString()).doesNotContain(admin,"teste-coleta","PROFESSOR");
+        assertThat(status(get("/operacao?minutos=0"),admin)).isEqualTo(400);
+    }
+
+    @Test
     void coletaExigeCredencialPropria() throws Exception {
         String rota = "/actuator/prometheus";
         assertThat(status(get(rota), null)).isEqualTo(PROIBIDO);

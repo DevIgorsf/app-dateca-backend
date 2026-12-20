@@ -24,6 +24,7 @@ class TentativasVencidasJob {
     private final ProvaService provaService;
     private final ProvaTentativaRepository tentativaRepository;
     private final Clock clock;
+    private final com.dat.dateca.operacao.Operacao operacao;
 
     @Scheduled(fixedDelayString = "${dateca.tentativas.job.intervalo:PT1M}", initialDelayString = "PT30S")
     void enviarVencidas() {
@@ -37,6 +38,7 @@ class TentativasVencidasJob {
                 log.warn("Não foi possível enviar a tentativa vencida {}", id, e);
             }
         }
+        operacao.tarefaConcluida();
         if (enviadas > 0) {
             log.info("{} prova(s) enviada(s) automaticamente pelo fim do tempo", enviadas);
         }

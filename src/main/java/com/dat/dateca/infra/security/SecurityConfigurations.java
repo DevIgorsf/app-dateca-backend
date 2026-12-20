@@ -56,6 +56,8 @@ public class SecurityConfigurations implements WebMvcConfigurer {
                                 response.setStatus(request.getHeader("Authorization") == null ? 403 : 401)))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers(HttpMethod.POST, "/operacao/eventos").permitAll()
+                        .requestMatchers("/operacao", "/operacao/**").hasAuthority("ADMIN")
                         .requestMatchers("/actuator/prometheus").access((authentication, context) ->
                                 new org.springframework.security.authorization.AuthorizationDecision(
                                         coletaAutorizada(context.getRequest().getHeader("X-Dateca-Metrics"))))
@@ -123,6 +125,7 @@ public class SecurityConfigurations implements WebMvcConfigurer {
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
                 .allowedOrigins("*")
+                .exposedHeaders("X-Request-Id")
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD", "TRACE", "CONNECT");
     }
 
