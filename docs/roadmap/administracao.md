@@ -30,11 +30,14 @@ O dashboard administrativo mostra totais de matérias, professores, alunos e que
 
 ## D2 · Contas e suporte
 
-- [ ] Buscar por ID interno, matrícula e endereço de e-mail com dados minimizados. Filtrar por perfil, plano, situação da conta, situação financeira, cortesia e prazo de regularização.
-- [ ] Na ficha, mostrar separadamente identidade, papel, restrição administrativa, plano base, assinatura, fatura relevante, concessões e direitos efetivos. Exibir o motivo de cada restrição e o próximo evento esperado.
-- [ ] Permitir revogar sessões, reenviar convite, iniciar recuperação, bloquear ou desbloquear com justificativa. Substituir envio de senha por convite de uso único. Verificar consistência dos registros antes de desativar um perfil.
-- [ ] Separar permissões de suporte, financeiro, editorial e operação. Enquanto existir somente ADMIN, controlar operações sensíveis no servidor e registrar o agente. Não mostrar faturas de terceiros aos professores.
-- [ ] Exigir confirmação e motivo em ações de impacto. Registrar valores anterior e posterior, alvo, autor, horário e identificador de correlação. Usar dupla aprovação para alterações financeiras em massa.
+**Entrega administrativa de 20/12/2026.** Acesse [Contas e suporte](http://localhost:4201/admin/contas) como ADMIN. Consulte o [guia de atendimento](../suporte.md). A situação administrativa independe do estado da assinatura.
+
+- [x] Buscar por ID de conta, matrícula ou e-mail completo com dados minimizados. Filtrar por perfil e situação da conta.
+- [x] Mostrar perfil, vínculo, restrição administrativa, motivo, próxima ação e histórico de suporte.
+- [x] Permitir revogar sessões, reenviar convite, iniciar recuperação, bloquear ou desbloquear com justificativa. Usar convite de uso único para professores. Proteger os vínculos antes de desativar um perfil.
+- [x] Exigir ADMIN na API e registrar motivo, valores anterior e posterior, alvo, autor, horário e identificador de correlação nas ações confirmadas da ficha.
+- [ ] Separar permissões de suporte, financeiro, editorial e operação quando houver delegação além de ADMIN.
+- [ ] Integrar filtros e ficha com plano, assinatura, fatura, cortesias, regularização e direitos efetivos após B0–B3. Exigir dupla aprovação para alterações financeiras em massa.
 
 **Aceite.** O atendente explica um caso de “paguei e não liberou” sem pedir a senha, sem criar outra cobrança e sem precisar editar o banco.
 
