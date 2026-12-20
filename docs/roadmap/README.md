@@ -4,6 +4,8 @@
 
 **Prioridade recomendada.** Primeiro permitir que o professor publique para a turma certa e que o aluno encontre a atividade. Em paralelo, identificar o titular de cada conta e calcular os acessos sem restringir ninguém. Cobrar somente depois de validar suspensão, reativação e suporte em ambiente de teste.
 
+**Arquitetura.** A [AR0](arquitetura.md) registra o desenho atual e a direção de evolução. Antes de B0, executar AR1 a AR3 para proteger as fronteiras e separar identidade e suporte.
+
 ## Onde decidir e executar
 
 | Frente | Resultado da primeira entrega | Responsabilidade |
@@ -24,7 +26,7 @@
 | A aplicação do aluno inclui quiz, criação de provas, simulados filtráveis, revisão espaçada, metas, evolução, amigos e ranking. | Conectar as ferramentas em uma rotina. Não planejar novamente a criação do caderno ou do simulado. |
 | O banco, a prática e o caderno usam a classificação atual. Os relatórios oferecem leitura histórica ou atual. | Conferir o impacto antes de mesclar termos e acompanhar questões sem classificação editorial. |
 | A entrada antiga de importação continua no cliente sob guarda de perfil. O editor mais recente está no painel. | Escolher o painel como editor principal e validar links antigos antes de retirar manutenção duplicada. |
-| O painel conta cadastros e acertos. Grafana acompanha a API. O usuário possui um único papel e os métodos de conta ativa retornam verdadeiro. | Faltam visibilidade de falhas nos dois navegadores, gestão de acesso comercial e trilha de cobrança. |
+| D1 acompanha os navegadores e a API. D2 permite bloquear contas, revogar sessões e consultar o histórico administrativo. | A gestão comercial e a trilha de cobrança continuam pendentes. |
 
 ## Sequência integrada
 

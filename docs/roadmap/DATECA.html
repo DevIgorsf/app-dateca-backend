@@ -1,9 +1,10 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DATECA · Roadmap de produto e operação</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#172e47;font:17px/1.65 system-ui,sans-serif}nav{background:#0c223b;padding:16px 5%;display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;position:sticky;top:0;z-index:1}nav b{letter-spacing:4px;color:#67e0ca;margin-right:auto}nav a{color:white;text-decoration:none;font-size:14px}nav a:hover,nav a:focus{text-decoration:underline}main{max-width:1100px;padding:0 18px;margin:auto}section{scroll-margin-top:104px;padding:5%;background:white;margin:26px 0;border-radius:14px;border:1px solid #dbe5ee}h1,h2,h3{line-height:1.25;text-wrap:balance}h1{font-size:clamp(26px,4vw,42px);letter-spacing:-1px;margin:12px 0 25px}h2{font-size:25px;margin:42px 0 12px;border-top:1px solid #d9e5ee;padding-top:24px}small{font-weight:750;letter-spacing:2px;color:#007363}a{color:#145bb2}li{margin:9px 0}div{overflow:auto}table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.5}th,td{text-align:left;padding:12px;vertical-align:top;border-bottom:1px solid #dae5ee;min-width:140px}th{background:#15395a;color:white}tr:nth-child(even){background:#f3f7fb}td:first-child{font-weight:600}p,li,td{overflow-wrap:anywhere}ul{padding-left:22px} @media(max-width:820px){nav{position:static}nav b{width:100%}body{font-size:16px}section{scroll-margin-top:0}}@media print{nav{display:none}body{background:white;font-size:10pt}section{break-before:page;padding:0;border:0}section:first-child{break-before:auto}div{overflow:visible}th,td{min-width:0;color:black;font-size:8pt;padding:5px}tr{break-inside:avoid}h2,h3{break-after:avoid}h1{font-size:21pt}h2{font-size:15pt}}
-</style><nav aria-label="Seções"><b>DATECA</b><a href="#README">Visão geral</a><a href="#professores">Professores</a><a href="#alunos">Alunos</a><a href="#compartilhado">Compartilhado</a><a href="#administracao">Administração</a><a href="#cobranca">Cobrança</a></nav><main><section id="README"><small>00 / VISÃO GERAL</small><h1>DATECA | Roadmap de produto e operação</h1>
+</style><nav aria-label="Seções"><b>DATECA</b><a href="#README">Visão geral</a><a href="#professores">Professores</a><a href="#alunos">Alunos</a><a href="#compartilhado">Compartilhado</a><a href="#administracao">Administração</a><a href="#cobranca">Cobrança</a><a href="#arquitetura">Arquitetura</a></nav><main><section id="README"><small>00 / VISÃO GERAL</small><h1>DATECA | Roadmap de produto e operação</h1>
 <p><strong>Decisão de produto.</strong> Aluno e professor terão ofertas independentes, gratuitas e pagas. Um aluno poderá responder a uma avaliação atribuída sem contratar um plano, mesmo que seu professor seja assinante. Essa última regra é uma recomendação para preservar a atividade acadêmica.</p>
 <p><strong>Prioridade recomendada.</strong> Primeiro permitir que o professor publique para a turma certa e que o aluno encontre a atividade. Em paralelo, identificar o titular de cada conta e calcular os acessos sem restringir ninguém. Cobrar somente depois de validar suspensão, reativação e suporte em ambiente de teste.</p>
+<p><strong>Arquitetura.</strong> A <a href="#arquitetura">AR0</a> registra o desenho atual e a direção de evolução. Antes de B0, executar AR1 a AR3 para proteger as fronteiras e separar identidade e suporte.</p>
 <h2>Onde decidir e executar</h2>
 <div><table>
 <thead>
@@ -75,8 +76,8 @@
 <td>Escolher o painel como editor principal e validar links antigos antes de retirar manutenção duplicada.</td>
 </tr>
 <tr>
-<td>O painel conta cadastros e acertos. Grafana acompanha a API. O usuário possui um único papel e os métodos de conta ativa retornam verdadeiro.</td>
-<td>Faltam visibilidade de falhas nos dois navegadores, gestão de acesso comercial e trilha de cobrança.</td>
+<td>D1 acompanha os navegadores e a API. D2 permite bloquear contas, revogar sessões e consultar o histórico administrativo.</td>
+<td>A gestão comercial e a trilha de cobrança continuam pendentes.</td>
 </tr>
 </tbody>
 </table></div>
@@ -750,7 +751,7 @@
 </tr>
 <tr>
 <td>B1 · Base local</td>
-<td>Migrações aditivas após V20, catálogo por perfil, conta comercial, concessões e auditoria. Cadastro novo nasce gratuito.</td>
+<td>Migrações aditivas na próxima versão livre do Flyway, catálogo por perfil, conta comercial, concessões e auditoria. Cadastro novo nasce gratuito.</td>
 <td>Executar migração duas vezes sem duplicar contas. Legado mantém os direitos acordados.</td>
 </tr>
 <tr>
@@ -808,4 +809,108 @@
 <li>Validar com responsáveis fiscal e jurídico o fluxo de faturamento, termos, cancelamentos, comunicações, tratamento de dados e eventuais contas de menores.</li>
 <li>Nomear responsáveis pela operação, autorizar o piloto e definir critérios de pausa e retomada.</li>
 </ol>
+</section><section id="arquitetura"><small>06 / ARQUITETURA</small><h1>Arquitetura | Evolução incremental</h1>
+<p><a href="#README">Mapa geral</a> · <a href="../arquitetura/README.md">Arquitetura oficial</a></p>
+<p><strong>Situação em 20/12/2026.</strong> AR0 documentada. AR1 é a próxima fase. Concluir AR1, AR2 e AR3 antes do inventário comercial B0. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.</p>
+<div><table>
+<thead>
+<tr>
+<th>Fase</th>
+<th>Entrega</th>
+<th>Evidência de conclusão</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AR0 · Concluída</td>
+<td>Decisões, diagramas, contextos e convenções</td>
+<td>Índice acessível nos três repositórios, fluxos de avaliação e suporte e regras de dependência documentados.</td>
+</tr>
+<tr>
+<td>AR1 · Próxima</td>
+<td>Testes arquiteturais e inventário de exceções</td>
+<td>CI detecta violações novas e não falha pelo legado registrado. Prova negativa documentada.</td>
+</tr>
+<tr>
+<td>AR2</td>
+<td>Formalizar módulos e contratos</td>
+<td>Publicar mapa de dependências reais e contratos do primeiro corte. Identificar ciclos e definir sua retirada.</td>
+</tr>
+<tr>
+<td>AR3</td>
+<td>Identidade e suporte</td>
+<td>Extrair bloqueio, desbloqueio, revogação, convite e recuperação. Testar concorrência, auditoria, sessão anterior e autorização pela API.</td>
+</tr>
+<tr>
+<td>AR4</td>
+<td>Avaliações e tentativas</td>
+<td>Separar casos de uso. Testar limites de prazo, envio concorrente, nota e gabarito adiado.</td>
+</tr>
+<tr>
+<td>AR5</td>
+<td>Importação e banco editorial</td>
+<td>Isolar persistência e publicação por contratos. Preservar PDF, imagens, autoria e histórico de versões.</td>
+</tr>
+<tr>
+<td>AR6</td>
+<td>Turmas, aprendizado e gamificação</td>
+<td>Exercitar isolamento de duas turmas e verificar que uma submissão não duplica pontos nem revisão.</td>
+</tr>
+<tr>
+<td>AR7</td>
+<td>Painel Angular</td>
+<td>Extrair clientes e estado de Contas e Importação. Testar ADMIN e PROFESSOR em rotas e ações protegidas.</td>
+</tr>
+<tr>
+<td>AR8</td>
+<td>Angular do aluno</td>
+<td>Separar Turmas, execução e retomada da prova. Testar falha de rede e continuidade da tentativa.</td>
+</tr>
+<tr>
+<td>AR9</td>
+<td>Compartilhamento</td>
+<td>Comparar autenticação, contratos e telemetria. Validar a extração em ambos os aplicativos ou registrar por que mantê-los separados.</td>
+</tr>
+<tr>
+<td>AR10</td>
+<td>Verificação contínua</td>
+<td>Executar testes arquiteturais, integração e jornadas críticas no CI. Revisar exceções e atualizar os guias.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Especificação de entrada para AR1</h2>
+<p>Começar com testes de dependências Java sob <code>src/test/java/com/dat/dateca/arquitetura</code>. Avaliar ArchUnit com o Java 25 do projeto antes de fixar a versão. Verificar classes compiladas, inclusive tipos qualificados sem import. Não considerar um pacote vazio como evidência de conformidade.</p>
+<div><table>
+<thead>
+<tr>
+<th>Regra</th>
+<th>Exemplo para a linha de base</th>
+<th>Como demonstrar a proteção</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Domínio novo independente de Spring, JPA e infraestrutura</td>
+<td>PrazoResposta é referência positiva. User implementa UserDetails.</td>
+<td>Uma dependência Spring introduzida numa classe de domínio testada deve falhar.</td>
+</tr>
+<tr>
+<td>Aplicação sem acesso direto à persistência concreta</td>
+<td>EdicaoProvaService referencia ExamRepository pelo nome completo.</td>
+<td>Adicionar dependência de outro repositório concreto deve falhar mesmo dentro de classe já registrada.</td>
+</tr>
+<tr>
+<td>API sem JDBC ou EntityManager</td>
+<td>ContasController contém os dois acessos.</td>
+<td>Uma nova dependência de JdbcTemplate em outro controller deve falhar.</td>
+</tr>
+<tr>
+<td>Comunicação entre contextos via contratos</td>
+<td>Importação e publicação têm referências nos dois sentidos.</td>
+<td>Registrar dependências atuais. Ativar a regra de ciclos por contexto depois de definir o mapa de pacotes em AR2.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Registrar cada exceção pela regra, classe de origem e tipo de destino, associando motivo e fase de retirada. Não ignorar pacotes inteiros. Falhar para dependências novas e eliminar exceções obsoletas. Uma alteração no inventário exige revisão explícita. No teste negativo, introduzir a violação temporariamente, verificar se a mensagem identifica origem e destino, retirar a alteração e repetir a suíte. A AR1 não deve reorganizar código produtivo para maquiar a linha de base.</p>
+<p>As regras Angular serão introduzidas nos cortes AR7 e AR8. Para a validação final, cobrir os <a href="#compartilhado">cenários compartilhados</a> e a ficha de suporte.</p>
 </section></main></html>

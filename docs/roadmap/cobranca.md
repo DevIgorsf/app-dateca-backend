@@ -123,7 +123,7 @@ Comparar com [Stripe Billing](https://docs.stripe.com/billing/subscriptions/webh
 | Etapa | Entrega | Verificação antes da próxima |
 |---|---|---|
 | B0 · Inventário | Listar contas, papéis e vínculos. Separar órfãos, duplicidades e exceções. Medir uso atual e definir oferta de transição. | Totais reconciliados por perfil, sem chamadas de cobrança. |
-| B1 · Base local | Migrações aditivas após V20, catálogo por perfil, conta comercial, concessões e auditoria. Cadastro novo nasce gratuito. | Executar migração duas vezes sem duplicar contas. Legado mantém os direitos acordados. |
+| B1 · Base local | Migrações aditivas na próxima versão livre do Flyway, catálogo por perfil, conta comercial, concessões e auditoria. Cadastro novo nasce gratuito. | Executar migração duas vezes sem duplicar contas. Legado mantém os direitos acordados. |
 | B2 · Acesso simulado | Serviço central, consulta de direitos, painel administrativo e comparação entre política atual e futura sem negar ações. | Conferir negativas simuladas, titularidade e cotas em paralelo. Desligar a política sem alterar dados acadêmicos. |
 | B3 · Homologação | Adaptador, checkout, eventos autenticados, pagamento, renovação e cancelamento. | Percorrer os dois públicos sem débito real. Uma operação por contratação e um benefício por período. |
 | B4 · Recuperação | Rotinas de tolerância, suspensão, reativação, avisos, conciliação e fila de exceções. | Simular tempo, atraso de evento, queda do provedor e pagamento posterior. |
