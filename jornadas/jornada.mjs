@@ -187,12 +187,18 @@ try {
 
   await passo('fechar a aba no simulado também não perde a resposta', async () => {
     const token = await entrar('900000002');
-    // O simulado só sorteia questões cujo gabarito a aluna já pode conhecer.
-    const prova = await api('POST', '/prova', { token: await entrar('900000003'), corpo: { titulo: 'Treino da Jornada', disciplina: 'Matemática',
-      dificuldade: 'Fácil', visibilidade: 'TODOS', questoes: [{ statement: 'Quanto é 4 + 4?', correctAnswer: 'A',
-        alternativeA: 'oito', alternativeB: 'nove', alternativeC: 'dez', alternativeD: 'onze', alternativeE: 'doze' }] } });
-    assert.equal(prova.status, 201, JSON.stringify(prova.dados));
-    const resposta = await api('POST', `/prova/${prova.dados.id}/responder`, { token, corpo: { respostas: [] } });
+    // O simulado só sorteia questões do banco oficial cujo gabarito a aluna já pode conhecer.
+    const admin = await entrar('admin@jornada.test');
+    const chamar = async (metodo, caminho, corpo) => {
+      const r = await api(metodo, '/importacao/provas' + caminho, { token: admin, corpo });
+      assert.equal(r.status, 200, JSON.stringify(r.dados));
+      return r.dados;
+    };
+    const { importJobId } = await chamar('POST', '/rascunhos?title=Treino');
+    await chamar('PUT', `/${importJobId}/rascunho`, { title: 'Treino da Jornada', questions: [{ number: 1, statement: 'Quanto é 4 + 4?',
+      annulled: false, needsReview: false, correctAlternativeLabel: 'A', alternatives: [{ label: 'A', text: 'oito' }, { label: 'B', text: 'nove' }] }] });
+    const { provaId } = await chamar('POST', `/${importJobId}/publicar`, { paraAlunos: true });
+    const resposta = await api('POST', `/prova/${provaId}/responder`, { token, corpo: { respostas: [] } });
     assert.equal(resposta.status, 200, JSON.stringify(resposta.dados));
     const criado = await api('POST', '/simulado', { token, corpo: { disciplina: null, topico: null, quantidade: 1, duracaoMinutos: null } });
     assert.equal(criado.status, 201, JSON.stringify(criado.dados));

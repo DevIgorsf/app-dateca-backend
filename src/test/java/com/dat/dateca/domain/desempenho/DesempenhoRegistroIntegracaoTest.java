@@ -61,7 +61,9 @@ class DesempenhoRegistroIntegracaoTest {
         var form=new ProvaForm("Prova C4",null,"Original",PointsEnum.EASY,null,
                 List.of(new ProvaQuestaoForm("C4","a","b","c","d","e",'A',null)),
                 null,null,null,null,VisibilidadeProva.TODOS,null);
-        var prova=provas.saveAndFlush(new Prova(form,UUID.randomUUID(),true));
+        var oficial=new Prova(form,UUID.randomUUID(),true);
+        oficial.tornarOficial();
+        var prova=provas.saveAndFlush(oficial);
         var id=prova.getQuestoes().getFirst().getId().toString();
         editorial.salvar(Contas.de(admin),List.of(id),new BancoEditorialService.Ficha("Medicina","Clínica","HAS",null,null),false);
         tentativas.responder(prova.getId(),new ProvaResponderForm(List.of()),aluno.getId());
@@ -81,7 +83,7 @@ class DesempenhoRegistroIntegracaoTest {
         assertThatThrownBy(()->taxonomia.mesclar(Contas.de(admin),previa)).isInstanceOf(com.dat.dateca.domain.question.QuestaoConflitoException.class);
         taxonomia.mesclar(Contas.de(admin),taxonomia.simular(Contas.de(admin),origem,destino));
         em.clear();
-        assertThat(banco.listar(Contas.de(admin),0,10,"padrao,desc","HAS","Medicina","","PROVA").content())
+        assertThat(banco.listar(Contas.de(admin),0,10,"padrao,desc","HAS","Medicina","","PROVA", "").content())
                 .anyMatch(q->q.id().equals(id) && q.ficha().assunto().equals("Hipertensão arterial"));
         assertThat(simulados.opcoes(aluno.getId(),"Medicina").topicos()).anyMatch(t->t.nome().equals("Hipertensão arterial"));
         assertThat(caderno.listar(aluno.getId(),"Hipertensão arterial").ativos()).isOne();
@@ -131,7 +133,9 @@ class DesempenhoRegistroIntegracaoTest {
         var form = new ProvaForm("Prova", null, "Geometria", PointsEnum.EASY, null,
                 List.of(new ProvaQuestaoForm("Q1", "a", "b", "c", "d", "e", 'C', null)),
                 null, null, null, null, VisibilidadeProva.TODOS, null);
-        UUID questao = provas.saveAndFlush(new Prova(form, UUID.randomUUID(), true)).getQuestoes().getFirst().getId();
+        var oficial = new Prova(form, UUID.randomUUID(), true);
+        oficial.tornarOficial();
+        UUID questao = provas.saveAndFlush(oficial).getQuestoes().getFirst().getId();
 
         quiz.answerQuestion(questao.toString(), "c", Contas.de(conta));
         quiz.answerQuestion(questao.toString(), "A", Contas.de(conta));

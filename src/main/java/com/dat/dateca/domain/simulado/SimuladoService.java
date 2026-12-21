@@ -1,6 +1,6 @@
 package com.dat.dateca.domain.simulado;
 
-import com.dat.dateca.social.contracts.Amizades;
+import com.dat.dateca.questoes.contracts.SegmentosDoBanco;
 import com.dat.dateca.avaliacoes.contracts.SimuladoFinalizadoEvent;
 
 import com.dat.dateca.domain.prova.PrazoResposta;
@@ -36,8 +36,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Simulados de treino. As questões vêm de provas publicadas que o aluno pode ver e cujo gabarito ele já pode
- * conhecer: provas encerradas, ou provas que ele já respondeu fora do modo prova.
+ * Simulados de treino. As questões vêm das provas do banco oficial cujo gabarito o aluno já pode conhecer: as
+ * encerradas e as que ele já respondeu fora do modo prova.
  */
 @Service
 @RequiredArgsConstructor
@@ -45,12 +45,9 @@ public class SimuladoService {
 
     static final int LIMITE_HISTORICO = 50;
 
-    /** Marcador para o {@code in} da consulta quando o aluno não tem amigos: lista vazia não é aceita em todo banco. */
-    private static final Set<UUID> SEM_AMIGOS = Set.of(new UUID(0, 0));
-
     private final SimuladoRepository simulados;
     private final ProvaQuestaoRepository provaQuestoes;
-    private final Amizades amizades;
+    private final SegmentosDoBanco segmentos;
     private final FileStoragePort storage;
     private final ApplicationEventPublisher eventos;
     private final Clock clock;
@@ -84,7 +81,7 @@ public class SimuladoService {
         List<UUID> sorteadas = Simulados.sortear(pool, form.quantidade(), ThreadLocalRandom.current());
         if (sorteadas.isEmpty()) {
             throw new SimuladoConflitoException(
-                    "Ainda não há questões liberadas para simulado com esses filtros. As questões de uma prova entram "
+                    "Ainda não há questões liberadas para simulado com esses filtros. As questões de uma prova oficial entram "
                             + "depois que ela encerra ou depois que você a responde.");
         }
 
@@ -238,8 +235,7 @@ public class SimuladoService {
     }
 
     private List<ProvaQuestao> pool(UUID aluno) {
-        List<UUID> amigos = amizades.amigosDe(aluno);
-        return provaQuestoes.poolParaSimulado(aluno, amigos.isEmpty() ? SEM_AMIGOS : amigos, LocalDate.now(clock));
+        return provaQuestoes.poolParaSimulado(aluno, LocalDate.now(clock), segmentos.liberados());
     }
 
     private Simulado doAluno(UUID id, UUID current) {

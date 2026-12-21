@@ -21,7 +21,6 @@ import java.util.*;
 public class BancoEditorialService {
     private final NamedParameterJdbcTemplate jdbc;
     private final QuestoesDeProva deProvas;
-    private final QuestionMultipleChoiceRepository avulsas;
     private final AlunosDaConta alunos;
     private final TaxonomiaService taxonomia;
 
@@ -44,17 +43,18 @@ public class BancoEditorialService {
 
     /** Recusa o pedido se alguma questão estiver fora do banco visível à conta. */
     public void autorizar(ContaAutenticada conta, Collection<String> ids) {
-        autorizar(escopo(conta), ids);
+        exigir(conta, ids, "", "Questão fora do seu banco.");
     }
 
-    private void autorizar(Map<String, Object> params, Collection<String> ids) {
+    private void exigir(ContaAutenticada conta, Collection<String> ids, String filtro, String recusa) {
+        var params = escopo(conta);
         params.put("ids", ids);
-        var total = jdbc.queryForObject(QuestaoBancoService.BASE + "select count(*) from banco where id in (:ids)", params, Long.class);
-        if (total == null || total != ids.size()) throw new AccessDeniedException("Questão fora do seu banco.");
+        var total = jdbc.queryForObject(QuestaoBancoService.BASE + "select count(*) from banco where id in (:ids)" + filtro, params, Long.class);
+        if (total == null || total != ids.size()) throw new AccessDeniedException(recusa);
     }
 
     public void salvar(ContaAutenticada user, List<String> ids, Ficha f, boolean lote) {
-        autorizar(user, ids);
+        exigir(user, ids, " and editavel", "A questão não é sua. Só a administração altera o banco oficial.");
         if (!lote && ids.size() != 1) throw new QuestaoInvalidaException("Edite uma resolução de cada vez.");
         if (!f.especialidade().isBlank() && f.disciplina().isBlank())
             throw new QuestaoInvalidaException("Informe a disciplina da especialidade.");
@@ -63,10 +63,6 @@ public class BancoEditorialService {
         String especialidade=taxonomia.registrar(TaxonomiaService.Nivel.ESPECIALIDADE,f.especialidade());
         String assunto=taxonomia.registrar(TaxonomiaService.Nivel.ASSUNTO,f.assunto());
         for (String id : ids) {
-            if (user.papel() != Papel.ADMIN && id.matches("[0-9]+")) {
-                if (!Long.valueOf(user.contaId()).equals(avulsas.findById(Long.valueOf(id)).orElseThrow().getContaDoAutor()))
-                    throw new AccessDeniedException("A questão avulsa pertence a outro professor.");
-            }
             var params = new HashMap<String,Object>();
             params.put("id", id);
             params.put("d", disciplina);
@@ -101,15 +97,10 @@ public class BancoEditorialService {
             throw new QuestaoInvalidaException("Motivo inválido.");
         var aluno = alunos.alunoDaConta(user)
                 .orElseThrow(() -> new AccessDeniedException("Aluno não encontrado."));
-        if (id.matches("[1-9][0-9]{0,17}")) {
-            if (!avulsas.existsById(Long.valueOf(id))) throw new EntityNotFoundException();
-        } else {
-            UUID chave = uuid(id);
-            var agora = LocalDateTime.now();
-            if (deProvas.abertaAoQuiz(chave, agora).isEmpty()
-                    && !deProvas.respondidaPor(chave, aluno).orElseThrow(EntityNotFoundException::new))
-                throw new AccessDeniedException("Prova indisponível.");
-        }
+        UUID chave = uuid(id);
+        if (deProvas.abertaAoQuiz(chave, LocalDateTime.now()).isEmpty()
+                && !deProvas.respondidaPor(chave, aluno).orElseThrow(EntityNotFoundException::new))
+            throw new AccessDeniedException("Prova indisponível.");
         jdbc.update("""
             insert into questao_revisao(questao,usuario_id,motivo,descricao) values (:id,:user,:tipo,:texto)
             on duplicate key update rodada=rodada+1, motivo=:tipo, descricao=:texto, estado='ABERTA', parecer=null
@@ -124,7 +115,7 @@ public class BancoEditorialService {
             select r.id,r.questao,b.titulo,b.enunciado,b.prova,r.motivo,r.descricao,r.estado,r.parecer,r.criada_em,
                    p.versao,t.nome,q.correct_answer,q.alternativea,q.alternativeb,q.alternativec,q.alternatived,q.alternativee,
                    h.comunicado,h.tipo,h.entregas,h.aumentos,h.reducoes,h.publicada_em,h.aprovador_id
-            from questao_revisao r join banco b on b.id=r.questao
+            from questao_revisao r join banco b on b.id=r.questao and b.editavel
             left join prova_questao q on bin_to_uuid(q.id)=r.questao
             left join prova p on p.id=q.prova_id
             left join turma_aplicacao a on a.prova_id=p.id left join turma t on t.id=a.turma_id

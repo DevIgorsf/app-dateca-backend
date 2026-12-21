@@ -81,8 +81,8 @@ class SegmentosIntegracaoTest {
         long antes = questoesDeMedicina();
         String prova = UUID.randomUUID().toString();
         db.update("""
-                insert into prova(id,criador_id,criada_em,publicada,gabarito_ao_final,versao,usuario_importador_id)
-                values (uuid_to_bin(?),uuid_to_bin(uuid()),now(6),true,false,1,?)
+                insert into prova(id,criador_id,criada_em,publicada,gabarito_ao_final,versao,usuario_importador_id,oficial)
+                values (uuid_to_bin(?),uuid_to_bin(uuid()),now(6),true,false,1,?,true)
                 """, prova, admin.getId());
         for (int i = 0; i < 2; i++)
             db.update("insert into prova_questao(id,ordem,prova_id,anulada) values (uuid_to_bin(uuid()),?,uuid_to_bin(?),false)", i, prova);

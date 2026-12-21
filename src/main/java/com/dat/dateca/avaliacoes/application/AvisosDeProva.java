@@ -1,5 +1,6 @@
 package com.dat.dateca.avaliacoes.application;
 
+import com.dat.dateca.questoes.contracts.SegmentosDoBanco;
 import com.dat.dateca.academico.contracts.PerfisDeAlunos;
 import com.dat.dateca.avisos.contracts.Aviso;
 import com.dat.dateca.avisos.contracts.CategoriaAviso;
@@ -39,13 +40,15 @@ public class AvisosDeProva {
     private final RegistroAvisos registro;
     private final RegistroAplicacoes aplicacoes;
     private final Amizades amizades;
+    private final SegmentosDoBanco segmentos;
     private final PerfisDeAlunos alunos;
     private final Clock clock;
 
     /** Prova aberta agora: "nova prova"; agendada: "abre em". Encerrada não gera aviso. */
     @Transactional
     public int avisarPublicacao(UUID provaId) {
-        Optional<Prova> encontrada = registro.prova(provaId).filter(Prova::isPublicada);
+        Optional<Prova> encontrada = registro.prova(provaId).filter(Prova::isPublicada)
+                .filter(p -> !p.ocultaPeloSegmento(segmentos.liberados()));
         if (encontrada.isEmpty()) {
             return 0;
         }

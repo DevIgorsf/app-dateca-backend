@@ -5,6 +5,8 @@ import com.dat.dateca.avaliacoes.application.RevisaoAplicacao;
 import com.dat.dateca.questoes.contracts.OrigemQuestao;
 import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.dat.dateca.domain.course.*;
+import com.dat.dateca.domain.professor.Professor;
+import com.dat.dateca.domain.professor.ProfessorCreate;
 import com.dat.dateca.domain.question.*;
 import com.dat.dateca.domain.student.Student;
 import com.dat.dateca.Contas;
@@ -54,7 +56,7 @@ class TurmaIntegracaoTest {
             lista.add(perfil);
             turmas.entrar(perfil.conta(),codigo);
         }
-        var id=aplicacoes.publicar(dono,turma,pedido(lista.stream().map(x->x.aluno().getId()).toList())).id();
+        var id=aplicacoes.publicar(dono,turma,pedido(dono,lista.stream().map(x->x.aluno().getId()).toList())).id();
         var primeiro=lista.getFirst();
         var q=em.find(Prova.class,id).getQuestoes().getFirst();
         for (int i=0;i<20;i++) {
@@ -98,7 +100,7 @@ class TurmaIntegracaoTest {
         var b=aluno(111);
         turmas.entrar(a.conta(),codigo);
         turmas.entrar(b.conta(),codigo);
-        var base=pedido(List.of(a.aluno().getId(),b.aluno().getId()));
+        var base=pedido(dono,List.of(a.aluno().getId(),b.aluno().getId()));
         var form=new MontagemProvaService.Pedido("Avaliação","Redes",PointsEnum.EASY,null,null,
                 LocalDate.now(clock),true,false,base.prova().questoes());
         var id=aplicacoes.publicar(dono,turma,new AplicacaoTurma.Publicacao(form,base.destinatarios())).id();
@@ -148,7 +150,7 @@ class TurmaIntegracaoTest {
         var fora = aluno(302);
         turmas.entrar(aluno.conta(), convite(autor, turma));
         turmas.entrar(fora.conta(), convite(outro, segunda));
-        var base = pedido(List.of(aluno.aluno().getId()));
+        var base = pedido(autor,List.of(aluno.aluno().getId()));
         var form = new MontagemProvaService.Pedido("Privada", "Redes", PointsEnum.EASY, 30,
                 LocalDate.now(clock), LocalDate.now(clock), true, false, base.prova().questoes());
         var id = aplicacoes.publicar(autor, turma, new AplicacaoTurma.Publicacao(form, base.destinatarios())).id();
@@ -208,10 +210,13 @@ class TurmaIntegracaoTest {
         return new Perfil(Contas.de(u),s);
     }
 
-    private AplicacaoTurma.Publicacao pedido(List<UUID> ids) {
+    private AplicacaoTurma.Publicacao pedido(ContaAutenticada docente,List<UUID> ids) {
+        var autor = new Professor(new ProfessorCreate(880000000L+docente.contaId(),"Docente",null,null));
+        autor.vincular(docente.contaId());
+        em.persist(autor);
         var curso = new Course(new CourseForm(null,UUID.randomUUID().toString(),"Redes",1,List.of()));
         em.persist(curso);
-        var q = new QuestionMultipleChoice("Pergunta",PointsEnum.EASY,curso,null,'A',"Sim","Não",null,null,null);
+        var q = new QuestionMultipleChoice("Pergunta",PointsEnum.EASY,curso,autor,'A',"Sim","Não",null,null,null);
         em.persist(q);
         em.flush();
         var item = new MontagemProvaService.Item(OrigemQuestao.AVULSA,q.getId().toString());
@@ -236,13 +241,14 @@ class TurmaIntegracaoTest {
         turmas.entrar(a.conta(),codigo);
         turmas.entrar(a.conta(),codigo);
         assertThat(aplicacoes.detalhe(dono,id).historico()).hasSize(1);
-        var prova = aplicacoes.publicar(dono,id,pedido(List.of(a.aluno().getId()))).id();
+        var solicitacao = pedido(dono,List.of(a.aluno().getId()));
+        var prova = aplicacoes.publicar(dono,id,solicitacao).id();
         turmas.entrar(b.conta(),codigo);
         assertThat(aplicacoes.painel(b.conta()).provas()).isEmpty();
         assertThat(provas.listarPublicas(b.aluno().getId())).extracting(ProvaResumoDTO::id).doesNotContain(prova);
         assertThatThrownBy(() -> tentativas.abrir(prova,b.aluno().getId())).isInstanceOf(ProvaAccessDeniedException.class);
         assertThatThrownBy(() -> aplicacoes.detalhe(outro,id)).isInstanceOf(AcessoNegadoException.class);
-        assertThatThrownBy(() -> aplicacoes.publicar(dono,id,pedido(List.of(a.aluno().getId()))))
+        assertThatThrownBy(() -> aplicacoes.publicar(dono,id,solicitacao))
                 .isInstanceOf(ProvaConflitoException.class);
         aplicacoes.ajustar(dono,id,prova,b.aluno().getId(),false);
         assertThat(aplicacoes.painel(b.conta()).provas()).hasSize(1);
@@ -272,7 +278,7 @@ class TurmaIntegracaoTest {
             alunos.add(a);
             turmas.entrar(a.conta(),codigo);
         }
-        var solicitacao = pedido(alunos.stream().map(a->a.aluno().getId()).toList());
+        var solicitacao = pedido(dono,alunos.stream().map(a->a.aluno().getId()).toList());
         var prova = aplicacoes.publicar(dono,id,solicitacao).id();
         var primeiro = alunos.getFirst().aluno();
         tentativas.abrir(prova,primeiro.getId());
@@ -294,7 +300,7 @@ class TurmaIntegracaoTest {
         assertThat(resumo.elegiveis()).isEqualTo(28);
         assertThat(resumo.entregas()).isEqualTo(25);
         assertThat(resumo.adesao()).isEqualTo(89.3);
-        assertThat(questoes.poolParaSimulado(primeiro.getId(),List.of(),LocalDate.now(clock)))
+        assertThat(questoes.poolParaSimulado(primeiro.getId(),LocalDate.now(clock),List.of(1L)))
                 .noneMatch(q -> q.getProva().getId().equals(prova));
     }
 }

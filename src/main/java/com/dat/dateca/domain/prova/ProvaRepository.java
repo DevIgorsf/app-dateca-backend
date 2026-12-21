@@ -19,12 +19,12 @@ public interface ProvaRepository extends JpaRepository<Prova, UUID> {
 
     @Query("""
             select p from Prova p where p.publicada = true and (
-                p.proximaVersaoId is null
+                (p.proximaVersaoId is null and (p.oficial = false or p.segmentoId in :segmentos))
                 or exists (select t.id from ProvaTentativa t where t.provaId = p.id and t.studentId = :aluno)
                 or exists (select s.id from ProvaSubmissao s where s.prova = p and s.studentId = :aluno)
             ) order by p.criadaEm desc
             """)
-    List<Prova> publicasPara(UUID aluno);
+    List<Prova> publicasPara(UUID aluno, java.util.Collection<Long> segmentos);
 
     /** Candidatas ao aviso de abertura: publicadas e com abertura entre os dois dias. */
     List<Prova> findByPublicadaTrueAndDataAberturaBetween(java.time.LocalDate de, java.time.LocalDate ate);

@@ -1,5 +1,6 @@
 package com.dat.dateca.avaliacoes.application;
 
+import com.dat.dateca.questoes.contracts.SegmentosDoBanco;
 import com.dat.dateca.avaliacoes.contracts.ProvaRespondidaEvent;
 import com.dat.dateca.domain.prova.*;
 import com.dat.dateca.questoes.contracts.ComentariosEditoriais;
@@ -27,6 +28,7 @@ public class TentativasProva {
     private final RegistroTentativas registro;
     private final ConvocacoesDoAluno convocacoes;
     private final Amizades amizades;
+    private final SegmentosDoBanco segmentos;
     private final ComentariosEditoriais comentarios;
     private final FileStoragePort storage;
     private final ApplicationEventPublisher eventos;
@@ -41,6 +43,7 @@ public class TentativasProva {
         if (aluno == null) {
             Prova prova = registro.prova(id).orElseThrow(() -> naoEncontrada(id));
             exigirVisivel(prova, null);
+            exigirSegmentoLiberado(prova);
             exigirAtiva(prova, INDISPONIVEL);
             return new ProvaAlunoDTO(prova, storage);
         }
@@ -48,7 +51,7 @@ public class TentativasProva {
         exigirVisivel(prova, aluno);
         exigirSemSubmissao(prova, aluno);
         ProvaTentativa tentativa = registro.tentativa(id, aluno).orElse(null);
-        if (tentativa == null) exigirVersaoAtual(prova);
+        if (tentativa == null) exigirNovasTentativas(prova);
         if (tentativa == null && prova.getDuracaoMinutos() != null) {
             exigirAtiva(prova, INDISPONIVEL);
             return ProvaAlunoDTO.naoIniciada(prova);
@@ -173,7 +176,7 @@ public class TentativasProva {
     }
 
     private ProvaTentativa novaTentativa(Prova prova, UUID aluno, Instant agora) {
-        exigirVersaoAtual(prova);
+        exigirNovasTentativas(prova);
         exigirAtiva(prova, INDISPONIVEL);
         if (prova.getMaxParticipantes() != null && registro.vagasOcupadas(prova.getId()) >= prova.getMaxParticipantes()) {
             throw new ProvaConflitoException("O limite de participantes desta prova foi atingido");
@@ -196,10 +199,16 @@ public class TentativasProva {
                 () -> amizades.amigos(prova.getCriadorId(), aluno));
     }
 
-    private void exigirVersaoAtual(Prova prova) {
+    /** Quem já começou conclui a prova mesmo que ela seja substituída ou mude para um segmento em rascunho. */
+    private void exigirNovasTentativas(Prova prova) {
+        exigirSegmentoLiberado(prova);
         if (prova.getProximaVersaoId() != null) {
             throw new ProvaConflitoException("Esta versão foi substituída. Abra a versão atual em Provas disponíveis.");
         }
+    }
+
+    private void exigirSegmentoLiberado(Prova prova) {
+        if (prova.ocultaPeloSegmento(segmentos.liberados())) throw naoEncontrada(prova.getId());
     }
 
     private void exigirAtiva(Prova prova, String mensagem) {

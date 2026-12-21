@@ -36,10 +36,10 @@ public class QuestionController {
     }
 
     @GetMapping
-    public Pagina<QuestionMultipleAllDTO> listar(@RequestParam(defaultValue = "0") int page,
+    public Pagina<QuestionMultipleAllDTO> listar(ContaAutenticada conta, @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "id,asc") String sort) {
-        return questionService.listar(page, size, sort);
+        return questionService.listar(conta, page, size, sort);
     }
 
     /** Banco de questões do painel, com a dificuldade calibrada pelo histórico de acertos. */
@@ -48,13 +48,13 @@ public class QuestionController {
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "padrao,desc") String sort, @RequestParam(defaultValue = "") String busca,
             @RequestParam(defaultValue = "") String materia, @RequestParam(defaultValue = "") String dificuldade,
-            @RequestParam(defaultValue = "") String origem) {
-        return questaoBancoService.listar(usuario, page, size, sort, busca, materia, dificuldade, origem);
+            @RequestParam(defaultValue = "") String origem, @RequestParam(defaultValue = "") String acervo) {
+        return questaoBancoService.listar(usuario, page, size, sort, busca, materia, dificuldade, origem, acervo);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<QuestionMultipleDTO> getQuestion(@PathVariable Long id) {
-        return ResponseEntity.status(HttpStatus.OK).body(questionService.getQuestion(id));
+    public ResponseEntity<QuestionMultipleDTO> getQuestion(ContaAutenticada conta, @PathVariable Long id) {
+        return ResponseEntity.status(HttpStatus.OK).body(questionService.getQuestion(conta, id));
     }
 
     @GetMapping("/aluno")

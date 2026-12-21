@@ -216,8 +216,9 @@ A AR5 separou Importação, Questões e Avaliações por contratos. As rotas, os
 |---|---|---|---|
 | `PublicacaoExames` | Avaliações | `exam.application.ExamPublicationService` | Importação publica, cria versões e bloqueia a prova ou o exame antes de alterar. |
 | `QuestoesDeProva` | Questões | `avaliacoes.infrastructure.QuestoesDeProvaJpa` | Quiz, relato de erro e reuso de questões que pertencem a provas. |
-| `BancoReutilizavel` | Questões | `questoes.infrastructure.BancoReutilizavelEditorial` | Importação copia uma questão do banco para o rascunho. |
+| `BancoReutilizavel` | Questões | `questoes.infrastructure.BancoReutilizavelEditorial` | Importação copia uma questão do banco para o rascunho. A montagem de prova confere o acesso às questões. |
 | `QuestoesAvulsas`, `Classificacoes` | Questões | Adaptadores em `questoes.infrastructure` | Montagem de prova e simulado. |
+| `SegmentosDoBanco` | Questões | `questoes.application.GestaoDeSegmentos` | Avaliações e Importação conferem o segmento da prova e quais segmentos já foram liberados. |
 | `PointsEnum`, `OrigemQuestao` | Questões | Enums do contrato | Dificuldade e origem, usadas por Avaliações. |
 | `CorrecaoDeDesempenho` | Avaliações | `aprendizado.infrastructure.CorrecaoDeDesempenhoJpa` | Reaplicar a revisão no desempenho e no caderno. |
 | `EnvioAvisos` | Avisos | `avisos.infrastructure.EnvioAvisosNotificacoes` | Aviso de revisão publicada. |

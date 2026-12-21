@@ -11,7 +11,7 @@
 ## Regras
 
 - O cadastro de professores e alunos vincula a conta ao perfil na mesma transação. Uma mudança de matrícula não muda o login automaticamente nem transfere o vínculo para outro perfil. Login e matrícula divergentes aparecem na auditoria.
-- A edição de uma questão avulsa exige o usuário autor ou administrador. Questões sem autor vinculado ficam sob gestão administrativa. A consulta do banco de questões continua compartilhada dentro do escopo já permitido.
+- A edição de uma questão avulsa exige o usuário autor ou administrador. Questões sem autor vinculado ficam sob gestão administrativa. Só o autor e a administração consultam uma questão própria. O banco oficial é compartilhado.
 - Os diretórios globais e seus totais são administrativos. Professores consultam o próprio perfil, as provas autorizadas, matérias, questões e ranking resumido. A aplicação não oferece um diretório de turma antes de existirem matrículas de turma.
 - O ranking expõe nome, pontos e posição. Listas de matérias oferecem apenas a identificação e o nome do docente associado.
 - Os links do cliente para importação redirecionam professores e administradores ao painel. A URL de destino vem de painelUrl na configuração Angular. Conferir o domínio em cada ambiente antes de publicar. O redirecionamento não envia tokens e pode exigir novo login. O destino permitido é a lista de importações ou a revisão de um rascunho identificado por UUID.

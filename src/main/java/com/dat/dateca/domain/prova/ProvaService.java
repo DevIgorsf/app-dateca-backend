@@ -1,5 +1,6 @@
 package com.dat.dateca.domain.prova;
 
+import com.dat.dateca.questoes.contracts.SegmentosDoBanco;
 import com.dat.dateca.identidade.contracts.ContaAutenticada;
 import com.dat.dateca.identidade.contracts.Papel;
 import com.dat.dateca.shared.storage.FileStoragePort;
@@ -42,6 +43,9 @@ public class ProvaService {
     private Amizades amizades;
 
     @Autowired
+    private SegmentosDoBanco segmentos;
+
+    @Autowired
     private FileStoragePort storage;
 
     @Autowired
@@ -66,7 +70,7 @@ public class ProvaService {
      */
     public List<ProvaResumoDTO> listarPublicas(UUID current) {
         var recebidas = current == null ? java.util.Set.<UUID>of() : convocacoes.provas(current);
-        return provaRepository.publicasPara(current).stream()
+        return provaRepository.publicasPara(current, segmentos.liberados()).stream()
                 .filter(prova -> prova.getVisibilidade() != VisibilidadeProva.TURMA || recebidas.contains(prova.getId()))
                 .filter(prova -> current == null || !prova.getCriadorId().equals(current))
                 .filter(prova -> prova.getVisibilidade() != VisibilidadeProva.AMIGOS

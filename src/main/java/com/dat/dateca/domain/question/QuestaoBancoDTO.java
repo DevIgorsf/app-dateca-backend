@@ -22,19 +22,21 @@ public record QuestaoBancoDTO(
         String dificuldadeEfetiva,
         long respostas,
         long acertos,
-        Double taxaAcerto, BancoEditorialService.Ficha ficha, long pendencias, boolean editavel
+        Double taxaAcerto, BancoEditorialService.Ficha ficha, long pendencias, boolean editavel,
+        /** Do banco mantido pela administração. */
+        boolean oficial
 ) {
 
     public QuestaoBancoDTO(String id, OrigemQuestao origem, int numero, UUID provaId, String tituloProva, String enunciado,
                            String materia, PointsEnum declarada, CalibracaoDificuldade calibracao,
-                           BancoEditorialService.Ficha ficha, long pendencias, boolean editavel) {
+                           BancoEditorialService.Ficha ficha, long pendencias, boolean editavel, boolean oficial) {
         this(id, origem, numero, provaId, tituloProva, enunciado, materia,
                 descricao(declarada),
                 descricao(calibracao.calibrada()),
                 descricao(calibracao.efetiva(declarada)),
                 calibracao.respostas(),
                 calibracao.acertos(),
-                calibracao.taxaAcerto(), ficha, pendencias, editavel);
+                calibracao.taxaAcerto(), ficha, pendencias, editavel, oficial);
     }
 
     private static String descricao(PointsEnum dificuldade) {

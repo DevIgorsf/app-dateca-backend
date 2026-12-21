@@ -45,9 +45,7 @@ A participação gratuita em provas recebidas e desafios vale por enquanto e ser
 | Hoje | Mudança |
 |---|---|
 | A prova importada guarda instituição, ano e edição. O banco classifica por disciplina, especialidade e assunto | Reaproveitar nos filtros e acrescentar o segmento |
-| O simulado sorteia questões de provas encerradas ou já respondidas pelo aluno | Sortear do banco oficial do segmento |
-| O quiz usa questões de provas públicas, inclusive as digitadas por alunos | Usar somente o banco oficial |
-| Questões avulsas de um professor aparecem para os outros | Ficar visíveis só para o autor |
+| O simulado sorteia questões oficiais de provas encerradas ou já respondidas pelo aluno | Sortear do banco oficial inteiro do segmento |
 | Professores podem importar arquivos | Restringir à administração, com aviso e destino para os rascunhos existentes |
 | O aluno cria provas para amigos ou para todos digitando as questões | Permitir escolher do banco e limitar o público geral a desafios com questões oficiais |
 
@@ -82,7 +80,7 @@ O recorte aprovado começa pelo aluno que se prepara para a residência, porque 
 
 - [x] Cadastro de segmentos no painel, com histórico. Medicina reúne todo o conteúdo existente.
 - [x] Escolha do segmento ao importar. A nova versão de uma prova herda o segmento. A correção é feita na página da prova, leva as versões anteriores e fica no histórico.
-- [ ] Separar o banco oficial das questões próprias na busca, no quiz e na montagem.
+- [x] Banco oficial separado das questões próprias na busca, no quiz, no simulado e na montagem. Um segmento em rascunho esconde o conteúdo oficial de professores e alunos. Quem já começou uma prova consegue terminá-la.
 - [ ] Restringir a importação à administração, com destino para os rascunhos de professores.
 
 ## Depois do MVP

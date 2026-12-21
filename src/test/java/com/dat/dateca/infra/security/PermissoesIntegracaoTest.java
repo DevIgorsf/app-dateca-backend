@@ -260,6 +260,9 @@ class PermissoesIntegracaoTest {
         String url = "/questao/" + questao.getId();
         assertThat(status(put(url).contentType(MediaType.APPLICATION_JSON).content("{}"), professor)).isEqualTo(PROIBIDO);
         assertThat(status(delete(url), professor)).isEqualTo(PROIBIDO);
+        assertThat(status(get(url), professor)).isEqualTo(PROIBIDO);
+        assertThat(status(get(url), admin)).isEqualTo(200);
+        assertThat(status(get(url), tokens.gerarToken(usuario))).isEqualTo(200);
         assertThat(status(delete(url), tokens.gerarToken(usuario))).isEqualTo(204);
     }
 

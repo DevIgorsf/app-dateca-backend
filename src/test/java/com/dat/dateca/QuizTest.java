@@ -71,22 +71,23 @@ class QuizTest {
     }
 
     @Test
-    void mantemQuestoesAvulsas() {
+    void naoUsaQuestoesAvulsas() {
         var curso = new Course(new CourseForm(null, "QUIZ", "Quiz", 1, List.of()));
         em.persist(curso);
         var q = new QuestionMultipleChoice("Avulsa", PointsEnum.HARD, curso, null, 'B', "A", "B", "C", "D", "E");
         em.persist(q);
-        alunos.save(new Student(null, 12345L, "Aluno", null, null, 1, 0));
         em.flush();
-        em.clear();
-        assertThat(quiz.getQuestionAleatoria().id()).isEqualTo(q.getId());
-        assertThat(quiz.answerQuestion(q.getId().toString(), "B", new ContaAutenticada(0L, Papel.STUDENT)).result()).isTrue();
+        assertThatThrownBy(quiz::getQuestionAleatoria).isInstanceOf(EntityNotFoundException.class);
+        assertThatThrownBy(() -> quiz.answerQuestion(q.getId().toString(), "B", new ContaAutenticada(0L, Papel.STUDENT)))
+                .isInstanceOf(EntityNotFoundException.class).hasMessageContaining("indisponível");
     }
 
     private UUID criarProva(boolean publicada, VisibilidadeProva acesso, LocalDate abertura) {
         var q = new ProvaQuestaoForm("Pergunta", "Sim", "Não", null, null, null, 'A', null);
         var form = new ProvaForm("Quiz", null, "Teste", PointsEnum.EASY, null, List.of(q),
                 abertura, null, null, null, acesso, null);
-        return provas.saveAndFlush(new Prova(form, UUID.randomUUID(), publicada)).getQuestoes().getFirst().getId();
+        var prova = new Prova(form, UUID.randomUUID(), publicada);
+        prova.tornarOficial();
+        return provas.saveAndFlush(prova).getQuestoes().getFirst().getId();
     }
 }

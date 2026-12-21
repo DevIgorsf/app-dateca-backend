@@ -93,9 +93,22 @@ public class Prova {
     @Column(name = "segmento_id", nullable = false)
     private long segmentoId = SegmentosDoBanco.PADRAO;
 
+    /** Importada pela administração. As questões entram no banco usado por todos. */
+    @Column(nullable = false)
+    private boolean oficial;
+
     /** Veio de um arquivo. As provas montadas repetem questões que já estão no banco. */
     public boolean isImportada() {
         return usuarioImportadorId != null && embaralharAlternativas == null;
+    }
+
+    /** O segmento em rascunho esconde só o conteúdo oficial. As provas próprias não dependem dele. */
+    public boolean ocultaPeloSegmento(java.util.Set<Long> liberados) {
+        return oficial && !liberados.contains(segmentoId);
+    }
+
+    public void tornarOficial() {
+        this.oficial = true;
     }
 
     public void classificar(long segmento) {

@@ -194,7 +194,9 @@ class SimuladoIntegracaoTest {
                 List.of(new ProvaQuestaoForm(titulo, "a", "b", "c", null, null, 'A', "Porque sim")),
                 hoje.minusDays(10), null, encerramento, null, VisibilidadeProva.TODOS, null, null,
                 modoProva);
-        return provas.saveAndFlush(new Prova(form, UUID.randomUUID(), true));
+        var prova = new Prova(form, UUID.randomUUID(), true);
+        prova.tornarOficial();
+        return provas.saveAndFlush(prova);
     }
 
     private Student aluno(long matricula) {

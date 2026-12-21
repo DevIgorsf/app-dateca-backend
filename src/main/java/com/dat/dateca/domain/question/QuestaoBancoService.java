@@ -22,21 +22,26 @@ public class QuestaoBancoService {
     public record Resultado(List<QuestaoBancoDTO> content, long totalElements, int number, int size,
                             long totalQuestoes, List<String> materias) {}
 
+    // O professor encontra o banco oficial e as próprias questões, e só altera as próprias.
     // Aplica o escopo do usuário antes de combinar as duas origens, inclusive para os filtros e totais.
     static final String BASE = """
             with banco as (
               select bin_to_uuid(q.id) id, 'PROVA' origem, q.ordem + 1 numero,
                      bin_to_uuid(p.id) prova, p.titulo, q.statement enunciado,
-                     coalesce(nullif(f.disciplina,''), p.disciplina) materia, p.dificuldade declarada, p.criada_em criada, true editavel
+                     coalesce(nullif(f.disciplina,''), p.disciplina) materia, p.dificuldade declarada, p.criada_em criada,
+                     (:admin or coalesce(p.usuario_importador_id = :usuario, false)) editavel, p.oficial
               from prova_questao q join prova p on p.id = q.prova_id
               left join tax_ficha f on f.questao = bin_to_uuid(q.id)
               where :admin or p.usuario_importador_id = :usuario
+                 or (p.oficial and p.proxima_versao_id is null
+                     and exists (select 1 from segmento s where s.id = p.segmento_id and s.situacao <> 'RASCUNHO'))
               union all
               select cast(q.id as char), 'AVULSA', q.id, null, null, q.statement, coalesce(nullif(f.disciplina,''), c.name), q.points_enum, null,
-                     (:admin or coalesce(autor.usuario_id = :usuario, false))
+                     true, false
               from question q join question_multiple_choice m on m.id = q.id join course c on c.id = q.course_id
               left join professors autor on autor.id = q.professor_create_id
               left join tax_ficha f on f.questao = cast(q.id as char)
+              where :admin or autor.usuario_id = :usuario
             )
             """;
 
@@ -55,6 +60,7 @@ public class QuestaoBancoService {
               from banco b left join historico h on b.origem = h.origem and b.id = h.id
               left join tax_ficha f on f.questao=b.id
               where (:origem = '' or b.origem = :origem) and (:materia = '' or b.materia = :materia)
+                and (:acervo = '' or b.oficial = (:acervo = 'OFICIAL'))
                 and (:busca = '' or convert(b.enunciado using utf8mb4) collate utf8mb4_0900_ai_ci like :padrao escape '!'
                      or convert(concat_ws(' ',f.disciplina,f.especialidade,f.assunto) using utf8mb4) collate utf8mb4_0900_ai_ci like :padrao escape '!'
                      or exists (select 1 from tax_nome n where n.termo_id in (f.assunto_id,f.especialidade_id,f.disciplina_id)
@@ -70,14 +76,15 @@ public class QuestaoBancoService {
 
     @Transactional(readOnly = true)
     public Resultado listar(ContaAutenticada usuario, int page, int size, String sort, String busca, String materia,
-                            String dificuldade, String origem) {
+                            String dificuldade, String origem, String acervo) {
         boolean admin = switch (usuario.papel()) {
             case ADMIN -> true;
             case PROFESSOR -> false;
             default -> throw new AccessDeniedException("Acesso restrito ao painel");
         };
         if (!List.of("", "Fácil", "Médio", "Difícil").contains(dificuldade)
-                || !List.of("", "AVULSA", "PROVA").contains(origem)) {
+                || !List.of("", "AVULSA", "PROVA").contains(origem)
+                || !List.of("", "OFICIAL", "PROPRIA").contains(acervo)) {
             throw new org.springframework.web.server.ResponseStatusException(
                     org.springframework.http.HttpStatus.BAD_REQUEST, "Filtro de questões inválido");
         }
@@ -99,14 +106,14 @@ public class QuestaoBancoService {
                 .addValue("facil", CalibracaoDificuldade.LIMITE_FACIL)
                 .addValue("media", CalibracaoDificuldade.LIMITE_DIFICIL)
                 .addValue("padrao", "%" + busca.trim().replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%")
-                .addValue("busca", busca.trim()).addValue("materia", materia).addValue("origem", origem)
+                .addValue("busca", busca.trim()).addValue("materia", materia).addValue("origem", origem).addValue("acervo", acervo)
                 .addValue("dificuldade", dificuldade.isBlank() ? "" : PointsEnum.fromString(dificuldade).name())
                 .addValue("size", size).addValue("offset", pedido.getOffset());
         var grupos = jdbc.query(BASE + "select materia, count(*) from banco group by materia order by materia",
                 params, (rs, i) -> new Grupo(rs.getString(1), rs.getLong(2)));
         long total = grupos.stream().mapToLong(Grupo::quantidade).sum();
         var materias = grupos.stream().map(Grupo::materia).filter(m -> m != null && !m.isBlank()).toList();
-        long filtradas = busca.isBlank() && materia.isEmpty() && origem.isEmpty() && dificuldade.isBlank()
+        long filtradas = busca.isBlank() && materia.isEmpty() && origem.isEmpty() && acervo.isEmpty() && dificuldade.isBlank()
                 ? total : jdbc.queryForObject(FILTRADAS.formatted("count(*)"), params, Long.class);
         var linhas = jdbc.query(FILTRADAS.formatted("*") + " order by " + coluna
                 + (ordem.isAscending() ? " asc" : " desc") + ", prova, numero, id limit :size offset :offset",
@@ -120,7 +127,7 @@ public class QuestaoBancoService {
                             CalibracaoDificuldade.de(rs.getLong("respostas"), rs.getLong("acertos")),
                             new BancoEditorialService.Ficha(rs.getString("disciplina"), rs.getString("especialidade"),
                                     rs.getString("assunto"), rs.getString("resolucao"), rs.getString("referencia")),
-                            rs.getLong("pendencias"), rs.getBoolean("editavel"));
+                            rs.getLong("pendencias"), rs.getBoolean("editavel"), rs.getBoolean("oficial"));
                 });
         return new Resultado(linhas, filtradas, page, size, total, materias);
     }

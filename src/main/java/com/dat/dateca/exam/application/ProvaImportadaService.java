@@ -50,7 +50,9 @@ class ProvaImportadaService {
         if (anterior == null) {
             var form = new ProvaForm(request.title(), request.institution(), disciplina,
                     PointsEnum.REGULAR, null, questoes, null, null, null, null, VisibilidadeProva.TODOS, null);
-            prova = new Prova(form, criador(request.publishedByUserId()), true);
+            var papel = contas.consultar(request.publishedByUserId()).orElseThrow().papel();
+            prova = new Prova(form, criador(request.publishedByUserId(), papel), true);
+            if (papel == Papel.ADMIN) prova.tornarOficial();
             prova.registrarImportador(request.publishedByUserId());
             prova.classificar(request.segmentoId());
         } else {
@@ -61,6 +63,7 @@ class ProvaImportadaService {
                     anterior.getCriadorId(), true);
             prova.registrarImportador(anterior.getUsuarioImportadorId());
             prova.classificar(anterior.getSegmentoId());
+            if (anterior.isOficial()) prova.tornarOficial();
         }
         for (int i = 0; i < origens.size(); i++) {
             prova.getQuestoes().get(i).vincularOrigem(origens.get(i));
@@ -71,8 +74,7 @@ class ProvaImportadaService {
         return id;
     }
 
-    private UUID criador(Long userId) {
-        var papel = contas.consultar(userId).orElseThrow().papel();
+    private UUID criador(Long userId, Papel papel) {
         if (papel == Papel.STUDENT) {
             return alunos.alunoDaConta(new ContaAutenticada(userId, papel))
                     .orElseThrow(() -> new PublicacaoInvalida("Aluno não cadastrado."));

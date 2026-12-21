@@ -238,9 +238,9 @@ DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoice	jakarta.persiste
 DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoice	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoice	jakarta.persistence.Lob	ACEITA	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoice	jakarta.persistence.PrimaryKeyJoinColumn	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoiceRepository	org.springframework.data.domain.Page	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoiceRepository	org.springframework.data.domain.Pageable	ACEITA	Contrato do Spring Data no domínio legado
 DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoiceRepository	org.springframework.data.jpa.repository.JpaRepository	ACEITA	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoiceRepository	org.springframework.data.jpa.repository.Query	ACEITA	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoiceRepository	org.springframework.data.repository.query.Param	ACEITA	Contrato do Spring Data no domínio legado
 DOM_BANCO	com.dat.dateca.domain.question.QuestionService	jakarta.persistence.EntityNotFoundException	ACEITA	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.question.QuestionService	org.springframework.data.domain.Page	ACEITA	Paginação exposta pelo Spring Data
 DOM_BANCO	com.dat.dateca.domain.question.TaxonomiaService	jakarta.persistence.EntityManager	ACEITA	Mapeamento ORM no modelo legado

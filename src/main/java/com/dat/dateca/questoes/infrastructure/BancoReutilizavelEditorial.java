@@ -1,5 +1,6 @@
 package com.dat.dateca.questoes.infrastructure;
 
+import java.util.Collection;
 import com.dat.dateca.domain.question.BancoEditorialService;
 import com.dat.dateca.identidade.contracts.ContaAutenticada;
 import com.dat.dateca.questoes.contracts.BancoReutilizavel;
@@ -27,8 +28,8 @@ class BancoReutilizavelEditorial implements BancoReutilizavel {
     private final JdbcTemplate db;
 
     @Override
-    public void autorizar(ContaAutenticada conta, String questao) {
-        editorial.autorizar(conta, List.of(questao));
+    public void autorizar(ContaAutenticada conta, Collection<String> questoes) {
+        editorial.autorizar(conta, questoes);
     }
 
     @Override

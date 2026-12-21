@@ -1,5 +1,6 @@
 package com.dat.dateca.avaliacoes.infrastructure;
 
+import com.dat.dateca.questoes.contracts.SegmentosDoBanco;
 import com.dat.dateca.domain.prova.CorrecoesPublicadas;
 import com.dat.dateca.domain.prova.ProvaQuestao;
 import com.dat.dateca.domain.prova.ProvaQuestaoRepository;
@@ -27,15 +28,16 @@ class QuestoesDeProvaJpa implements QuestoesDeProva {
     private final ProvaQuestaoRepository questoes;
     private final ProvaSubmissaoRepository submissoes;
     private final CorrecoesPublicadas correcoes;
+    private final SegmentosDoBanco segmentos;
 
     @Override
     public List<UUID> abertasAoQuiz(LocalDateTime agora) {
-        return questoes.idsParaQuiz(agora.toLocalDate(), agora.toLocalTime());
+        return questoes.idsParaQuiz(agora.toLocalDate(), agora.toLocalTime(), segmentos.liberados());
     }
 
     @Override
     public Optional<QuestaoDeProva> abertaAoQuiz(UUID questao, LocalDateTime agora) {
-        return questoes.buscarParaQuiz(questao, agora.toLocalDate(), agora.toLocalTime()).map(q ->
+        return questoes.buscarParaQuiz(questao, agora.toLocalDate(), agora.toLocalTime(), segmentos.liberados()).map(q ->
                 new QuestaoDeProva(q.getId(), q.getStatement(), Arrays.asList(q.getAlternativeA(), q.getAlternativeB(),
                         q.getAlternativeC(), q.getAlternativeD(), q.getAlternativeE()), q.getCorrectAnswer(),
                         q.getProva().getDificuldade(), q.getProva().getTitulo(), numeroNaProva(q)));

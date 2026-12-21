@@ -1,5 +1,6 @@
 package com.dat.dateca.importacao.application;
 
+import java.util.List;
 import com.dat.dateca.avaliacoes.contracts.PublicacaoExames;
 import com.dat.dateca.identidade.contracts.ContaAutenticada;
 import com.dat.dateca.identidade.contracts.Papel;
@@ -34,7 +35,7 @@ public class ReusoDeQuestoes {
     /** @param provaId prova em edição; nulo quando o rascunho ainda não foi publicado */
     @Transactional
     public ExamDraftReviewView copiar(ContaAutenticada conta, String questao, UUID jobId, UUID provaId) {
-        banco.autorizar(conta, questao);
+        banco.autorizar(conta, List.of(questao));
         if (provaId != null) exigirVersaoAtual(conta, jobId, provaId);
         var job = jobs.findById(jobId).orElseThrow(() -> new ImportJobNotFoundException("Importação não encontrada: " + jobId));
         if (provaId == null && (!job.isReadyForReview()

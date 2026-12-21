@@ -65,13 +65,13 @@ A rota `GET /actuator/prometheus` exige o cabeçalho `X-Dateca-Metrics` com o se
 
 ## Listagens do painel
 
-Os GETs de `/aluno`, `/professor`, `/materia`, `/questao` e `/questao/banco` retornam `content`, `number`, `size` e `totalElements`. Use `page` a partir de zero, `size` de 1 a 100 e `sort` no formato `name,asc`. O banco recebe também `busca`, `materia`, `dificuldade` e `origem`. Retorna as matérias e a contagem sem filtros dentro do escopo autorizado. Para sortear uma amostra, use `sort=sorteio,asc&page=0`. O seletor de professores usa `/professor/opcoes` com apenas os IDs e nomes.
+Os GETs de `/aluno`, `/professor`, `/materia`, `/questao` e `/questao/banco` retornam `content`, `number`, `size` e `totalElements`. Use `page` a partir de zero, `size` de 1 a 100 e `sort` no formato `name,asc`. O banco recebe também `busca`, `materia`, `dificuldade`, `origem` e `acervo` (`OFICIAL` ou `PROPRIA`). Retorna as matérias e a contagem sem filtros dentro do escopo autorizado. Para sortear uma amostra, use `sort=sorteio,asc&page=0`. O seletor de professores usa `/professor/opcoes` com apenas os IDs e nomes.
 
 ## Montagem de provas
 
 Em **Questões → Montar prova**, o professor pode selecionar questões de várias páginas ou sortear entre os resultados filtrados. O sorteio substitui a seleção. Confira a ordem, o título, a disciplina, a dificuldade e as datas antes de publicar. A duração é opcional. Para adiar a divulgação das notas e do gabarito é preciso definir o encerramento. A publicação disponibiliza a prova a todos os alunos no período escolhido, no horário de Brasília.
 
-O POST `/prova/montar` recebe as referências `origem` e `id` de até 100 questões em ordem. O servidor busca os enunciados e gabaritos e confere o acesso às provas de origem. O professor pode usar questões avulsas e as das próprias provas. O administrador pode usar todas. Quando `embaralharAlternativas` está ativo, cada aluno vê uma ordem estável por questão. O rascunho e o resultado usam as letras exibidas ao aluno. A submissão salva as letras originais para a análise por alternativa.
+O POST `/prova/montar` recebe as referências `origem` e `id` de até 100 questões em ordem. O servidor busca os enunciados e gabaritos e confere o acesso a cada questão. O professor pode usar o banco oficial e as próprias questões. O administrador pode usar todas, exceto as de um segmento ainda em rascunho. Quando `embaralharAlternativas` está ativo, cada aluno vê uma ordem estável por questão. O rascunho e o resultado usam as letras exibidas ao aluno. A submissão salva as letras originais para a análise por alternativa.
 
 ## Sessão, recuperação de senha e auditoria
 

@@ -1,5 +1,7 @@
 package com.dat.dateca.questoes.application;
 
+import java.util.stream.Collectors;
+import java.util.Set;
 import com.dat.dateca.questoes.contracts.ConteudoDeSegmentos;
 import com.dat.dateca.questoes.contracts.ConteudoDeSegmentos.Conteudo;
 import com.dat.dateca.questoes.contracts.SegmentosDoBanco;
@@ -70,6 +72,13 @@ public class GestaoDeSegmentos implements SegmentosDoBanco {
     @Override
     public void exigirDisponivel(long segmento) {
         disponivel(segmento);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Set<Long> liberados() {
+        return registro.todos().stream().filter(s -> s.situacao() != Situacao.RASCUNHO).map(Segmento::id)
+                .collect(Collectors.toSet());
     }
 
     @Override

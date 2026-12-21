@@ -74,19 +74,15 @@ public class QuestionService {
     }
 
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
-    public Pagina<QuestionMultipleAllDTO> listar(int page, int size, String sort) {
+    public Pagina<QuestionMultipleAllDTO> listar(ContaAutenticada conta, int page, int size, String sort) {
         var pedido = Pagina.pedido(page, size, sort, "id", "statement", "pointsEnum", "course.name");
-        var resultado = questionMultipleChoiceRepository.findAll(pedido);
+        var resultado = conta.papel() == Papel.ADMIN ? questionMultipleChoiceRepository.findAll(pedido)
+                : questionMultipleChoiceRepository.findByProfessorCreate_UsuarioId(conta.contaId(), pedido);
         return new Pagina<>(resultado.map(QuestionMultipleAllDTO::new));
     }
 
-    public QuestionMultipleDTO getQuestion(Long id) {
-        var question = questionMultipleChoiceRepository.findById(id);
-
-        if(question.isEmpty()) {
-            throw new EntityNotFoundException("Questão não encontrada");
-        }
-        return new QuestionMultipleDTO(question.get());
+    public QuestionMultipleDTO getQuestion(ContaAutenticada conta, Long id) {
+        return new QuestionMultipleDTO(editavel(conta, id));
     }
 
     private QuestionMultipleChoice editavel(ContaAutenticada usuario, Long id) {
@@ -119,20 +115,12 @@ public class QuestionService {
 
     @Transactional(readOnly = true)
     public QuestionMultipleChoiceRandDTO getQuestionAleatoria() {
-        var avulsas = questionMultipleChoiceRepository.findIdsOfMultipleChoiceQuestions();
         var agora = LocalDateTime.now();
         var deProvas = questoesDeProva.abertasAoQuiz(agora);
-        int total = avulsas.size() + deProvas.size();
-        if (total == 0) {
+        if (deProvas.isEmpty()) {
             throw new EntityNotFoundException("Nenhuma questão disponível para o quiz");
         }
-        int index = ThreadLocalRandom.current().nextInt(total);
-        if (index < avulsas.size()) {
-            var question = questionMultipleChoiceRepository.findById(avulsas.get(index))
-                    .orElseThrow(EntityNotFoundException::new);
-            return new QuestionMultipleChoiceRandDTO(question);
-        }
-        var questao = questaoDeProva(deProvas.get(index - avulsas.size()), agora);
+        var questao = questaoDeProva(deProvas.get(ThreadLocalRandom.current().nextInt(deProvas.size())), agora);
         return new QuestionMultipleChoiceRandDTO(questao, questoesDeProva.imagens(questao.id()).stream()
                 .map(i -> i.chave() == null ? new ImageQuestionDTO(null, null, i.conteudo(), "image/jpeg", null)
                         : new ImageQuestionDTO(null, null, storage.load(i.chave()), i.contentType(), i.alternativa()))
@@ -150,42 +138,28 @@ public class QuestionService {
             throw new QuestaoInvalidaException("Selecione uma alternativa válida");
         }
         char escolha = Character.toUpperCase(answer.charAt(0));
-        char gabarito;
-        PointsEnum dificuldade;
-        QuestionAnswerResult resultado;
-        final Long avulsaId;
+        // Questões avulsas são próprias do autor e não entram no quiz.
+        if (id.matches("[0-9]+")) throw new EntityNotFoundException("Questão indisponível para o quiz");
         final UUID provaId;
         try {
-            avulsaId = id.matches("[0-9]+") ? Long.valueOf(id) : null;
-            provaId = avulsaId == null ? UUID.fromString(id) : null;
+            provaId = UUID.fromString(id);
         } catch (IllegalArgumentException e) {
             throw new QuestaoInvalidaException("Identificador de questão inválido");
         }
-        if (avulsaId != null) {
-            var q = questionMultipleChoiceRepository.findById(avulsaId)
-                    .orElseThrow(EntityNotFoundException::new);
-            gabarito = Character.toUpperCase(q.getCorrectAnswer());
-            dificuldade = q.getPointsEnum();
-            resultado = new QuestionAnswerResult(q, escolha == gabarito);
-        } else {
-            var q = questaoDeProva(provaId, LocalDateTime.now());
-            if (!q.possuiAlternativa(escolha)) {
-                throw new QuestaoInvalidaException("Selecione uma alternativa válida");
-            }
-            gabarito = Character.toUpperCase(q.gabarito());
-            dificuldade = q.dificuldade();
-            resultado = new QuestionAnswerResult(q.id(), escolha == gabarito);
+        var q = questaoDeProva(provaId, LocalDateTime.now());
+        if (!q.possuiAlternativa(escolha)) {
+            throw new QuestaoInvalidaException("Selecione uma alternativa válida");
         }
+        char gabarito = Character.toUpperCase(q.gabarito());
+        var resultado = new QuestionAnswerResult(q.id(), escolha == gabarito);
         var aluno = alunos.idDoAluno(conta);
         // Professores e administradores podem testar o quiz, mas só respostas de alunos pontuam e entram nas estatísticas.
         if (aluno != null) {
             if (resultado.getCorrect()) {
-                pontuacao.creditar(aluno, dificuldade.getKey());
+                pontuacao.creditar(aluno, q.dificuldade().getKey());
             }
             questionAnswerResultRepository.save(resultado);
-            if (provaId != null) {
-                eventos.publishEvent(new QuestaoQuizRespondidaEvent(aluno, provaId, escolha));
-            }
+            eventos.publishEvent(new QuestaoQuizRespondidaEvent(aluno, provaId, escolha));
         }
         return new QuestionAnswerDTO(gabarito, escolha, resultado.getCorrect(), editorial.comentarios(java.util.List.of(id)).get(id));
     }

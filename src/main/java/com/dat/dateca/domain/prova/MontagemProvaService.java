@@ -1,5 +1,8 @@
 package com.dat.dateca.domain.prova;
 
+import java.util.stream.Stream;
+import com.dat.dateca.questoes.contracts.SegmentosDoBanco;
+import com.dat.dateca.questoes.contracts.BancoReutilizavel;
 import com.dat.dateca.identidade.contracts.ContaAutenticada;
 import com.dat.dateca.identidade.contracts.Papel;
 import com.dat.dateca.questoes.contracts.PointsEnum;
@@ -28,6 +31,8 @@ public class MontagemProvaService {
     private final ProvaRepository provas;
     private final ProvaQuestaoRepository questoes;
     private final QuestoesAvulsas avulsas;
+    private final BancoReutilizavel banco;
+    private final SegmentosDoBanco segmentos;
     private final ApplicationEventPublisher eventos;
     private final Clock clock;
     private final Classificacoes classificacoes;
@@ -55,8 +60,7 @@ public class MontagemProvaService {
     }
 
     private Prova montar(Pedido pedido, ContaAutenticada usuario, VisibilidadeProva visibilidade) {
-        boolean admin = usuario.papel() == Papel.ADMIN;
-        if (!admin && usuario.papel() != Papel.PROFESSOR) throw new ProvaAccessDeniedException();
+        if (usuario.papel() != Papel.ADMIN && usuario.papel() != Papel.PROFESSOR) throw new ProvaAccessDeniedException();
         var fim = pedido.dataEncerramento();
         if (pedido.gabaritoAoFinal() && fim == null) throw new ProvaInvalidaException("Informe o encerramento do modo prova.");
         if (fim != null && (fim.isBefore(LocalDate.now(clock))
@@ -75,6 +79,8 @@ public class MontagemProvaService {
             }
         }
 
+        banco.autorizar(usuario, Stream.concat(idsProva.stream(), idsAvulsas.stream()).map(Object::toString).toList());
+        var liberados = segmentos.liberados();
         var deProvas = questoes.findAllById(idsProva).stream()
                 .collect(Collectors.toMap(ProvaQuestao::getId, Function.identity()));
         var soltas = avulsas.porId(idsAvulsas);
@@ -89,8 +95,8 @@ public class MontagemProvaService {
             ProvaQuestao copia;
             if (item.origem() == OrigemQuestao.PROVA) {
                 var q = deProvas.get(UUID.fromString(item.id()));
-                if (q == null || (!admin && !Long.valueOf(usuario.contaId()).equals(q.getProva().getUsuarioImportadorId()))) {
-                    throw new ProvaAccessDeniedException();
+                if (q.getProva().ocultaPeloSegmento(liberados)) {
+                    throw new ProvaInvalidaException("Questão " + (ordem + 1) + ": o segmento ainda está em rascunho. Ative-o antes de usar a questão.");
                 }
                 var dados = correcoes.paraCopia(q);
                 copia = new ProvaQuestao(prova, new ProvaQuestaoForm(dados.texto(), q.getAlternativeA(),
@@ -100,7 +106,6 @@ public class MontagemProvaService {
                 copia.getImagens().addAll(q.getImagens());
             } else {
                 var q = soltas.get(Long.valueOf(item.id()));
-                if (q == null) throw new ProvaInvalidaException("Questão avulsa indisponível.");
                 copia = new ProvaQuestao(prova, new ProvaQuestaoForm(q.enunciado(), q.alternativas().get(0),
                         q.alternativas().get(1), q.alternativas().get(2), q.alternativas().get(3),
                         q.alternativas().get(4), q.gabarito(), null), ordem);

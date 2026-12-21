@@ -43,8 +43,9 @@ class ProvaTentativaIntegracaoTest {
         var item = new MontagemProvaService.Item(OrigemQuestao.PROVA, original.getId().toString());
         var pedido = new MontagemProvaService.Pedido("Montada", "Geral", PointsEnum.EASY, 30,
                 null, null, false, true, List.of(item));
-        assertThatThrownBy(() -> montagem.publicar(pedido, Contas.de(professor))).isInstanceOf(ProvaAccessDeniedException.class);
+        assertThatThrownBy(() -> montagem.publicar(pedido, Contas.de(professor))).isInstanceOf(org.springframework.security.access.AccessDeniedException.class);
         fonte.registrarImportador(81L);
+        em.flush();
         UUID id = montagem.publicar(pedido, Contas.de(professor)).id();
         em.flush();
         em.clear();
@@ -214,12 +215,13 @@ class ProvaTentativaIntegracaoTest {
         Prova livre = prova(null, false);
         Prova cronometrada = prova(30, false);
         Prova modoProva = prova(null, true);
+        for (Prova p : List.of(livre, cronometrada, modoProva)) p.tornarOficial();
         LocalDate hoje = LocalDate.now(ClockConfig.FUSO);
         LocalTime hora = LocalTime.now(ClockConfig.FUSO);
 
-        assertThat(questoes.buscarParaQuiz(livre.getQuestoes().getFirst().getId(), hoje, hora)).isPresent();
-        assertThat(questoes.buscarParaQuiz(cronometrada.getQuestoes().getFirst().getId(), hoje, hora)).isEmpty();
-        assertThat(questoes.buscarParaQuiz(modoProva.getQuestoes().getFirst().getId(), hoje, hora)).isEmpty();
+        assertThat(questoes.buscarParaQuiz(livre.getQuestoes().getFirst().getId(), hoje, hora, List.of(1L))).isPresent();
+        assertThat(questoes.buscarParaQuiz(cronometrada.getQuestoes().getFirst().getId(), hoje, hora, List.of(1L))).isEmpty();
+        assertThat(questoes.buscarParaQuiz(modoProva.getQuestoes().getFirst().getId(), hoje, hora, List.of(1L))).isEmpty();
     }
 
     /** Recua o início e o prazo da tentativa: o tempo acabou há {@code atraso}. */
