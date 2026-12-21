@@ -1,5 +1,7 @@
 package com.dat.dateca.importacao.application;
 
+import com.dat.dateca.identidade.contracts.Papel;
+import com.dat.dateca.identidade.contracts.AcessoContas;
 import com.dat.dateca.avaliacoes.contracts.ExamPublicationRequest;
 import com.dat.dateca.avaliacoes.contracts.PublicacaoExames;
 import com.dat.dateca.avaliacoes.contracts.PublicacaoInvalida;
@@ -49,19 +51,22 @@ public class ImportJobApplicationService {
     private final ImportJobDispatcher importJobDispatcher;
     private final PublicacaoExames publicacao;
     private final SegmentosDoBanco segmentos;
+    private final AcessoContas contas;
 
     public ImportJobApplicationService(ImportJobs importJobRepository,
                                         FileStoragePort fileStoragePort,
                                         PdfTextExtractionPort pdfTextExtractionPort,
                                         ImportJobDispatcher importJobDispatcher,
                                         PublicacaoExames publicacao,
-                                        SegmentosDoBanco segmentos) {
+                                        SegmentosDoBanco segmentos,
+                                        AcessoContas contas) {
         this.importJobRepository = importJobRepository;
         this.fileStoragePort = fileStoragePort;
         this.pdfTextExtractionPort = pdfTextExtractionPort;
         this.importJobDispatcher = importJobDispatcher;
         this.publicacao = publicacao;
         this.segmentos = segmentos;
+        this.contas = contas;
     }
 
     @Transactional
@@ -238,7 +243,7 @@ public class ImportJobApplicationService {
         validateDraftForPublication(draft);
         if (draft.getSegmentoId() != null) segmentos.exigirDisponivel(draft.getSegmentoId());
 
-        ExamPublicationRequest request = buildPublicationRequest(job, draft, publishedByUserId, paraAlunos);
+        ExamPublicationRequest request = buildPublicationRequest(job, draft, publishedByUserId, paraAlunos, false);
         PublishedExamResult result = publicacao.publicar(request);
 
         job.markPublished(result.examId());
@@ -375,10 +380,27 @@ public class ImportJobApplicationService {
 
     ExamPublicationRequest revision(ImportJob job) {
         validateDraftForPublication(job.getExamDraft());
-        return buildPublicationRequest(job, job.getExamDraft(), job.getCreatedByUserId(), true);
+        return buildPublicationRequest(job, job.getExamDraft(), job.getCreatedByUserId(), true, false);
     }
 
-    private ExamPublicationRequest buildPublicationRequest(ImportJob job, ExamDraft draft, Long publishedByUserId, boolean paraAlunos) {
+    /** Prova própria de quem importou, sem oferecê-la aos alunos. */
+    ExamPublicationRequest devolucao(ImportJob job) {
+        validateDraftForPublication(job.getExamDraft());
+        return buildPublicationRequest(job, job.getExamDraft(), job.getCreatedByUserId(), true, true);
+    }
+
+    /** Primeiro problema que impede publicar o rascunho, ou nulo. */
+    String impedimento(ImportJob job) {
+        try {
+            validateDraftForPublication(job.getExamDraft());
+            return null;
+        } catch (PublicacaoInvalida e) {
+            return e.getMessage();
+        }
+    }
+
+    private ExamPublicationRequest buildPublicationRequest(ImportJob job, ExamDraft draft, Long publishedByUserId, boolean paraAlunos,
+                                                          boolean soDoAutor) {
         List<ExamPublicationRequest.QuestionPublicationData> questions = new ArrayList<>();
         for (QuestionDraft question : draft.getQuestions()) {
             List<ExamPublicationRequest.AlternativePublicationData> alternatives = question.getAlternatives().stream()
@@ -404,13 +426,33 @@ public class ImportJobApplicationService {
 
         return new ExamPublicationRequest(job.getId(), draft.getTitle(), draft.getInstitution(), draft.getYear(),
                 draft.getEdition(), draft.getSubjectArea(), publishedByUserId, paraAlunos, questions,
-                draft.getSegmentoId() == null ? SegmentosDoBanco.PADRAO : draft.getSegmentoId());
+                draft.getSegmentoId() == null ? SegmentosDoBanco.PADRAO : draft.getSegmentoId(), soDoAutor);
     }
 
-    public void verificarAutor(UUID jobId, Long userId) {
-        if (!importJobRepository.existsByIdAndCreatedByUserIdAndDeletedAtIsNull(jobId, userId)) {
+    /** Publicar e cancelar cabem ao dono. O rascunho de um professor segue {@link RascunhosDeProfessores}. */
+    @Transactional(readOnly = true)
+    public void verificarAutor(UUID jobId, long conta) {
+        if (acessivel(jobId, conta).getCreatedByUserId() != conta) {
+            throw new ImportJobStateConflictException("Este rascunho é de um professor. Decida o destino dele na Central de provas.");
+        }
+    }
+
+    /** A administração também abre e corrige os rascunhos de professores, mas não os de outro administrador. */
+    @Transactional(readOnly = true)
+    public void verificarAcesso(UUID jobId, long conta) {
+        acessivel(jobId, conta);
+    }
+
+    private ImportJob acessivel(UUID jobId, long conta) {
+        ImportJob job = getJobOrThrow(jobId);
+        if (job.getDeletedAt() != null || job.getCreatedByUserId() != conta && deAdministrador(job)) {
             throw new ImportJobNotFoundException("Importação não encontrada: " + jobId);
         }
+        return job;
+    }
+
+    boolean deAdministrador(ImportJob job) {
+        return contas.consultar(job.getCreatedByUserId()).filter(c -> c.papel() == Papel.ADMIN).isPresent();
     }
 
     private ImportJob getJobOrThrow(UUID jobId) {

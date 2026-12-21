@@ -8,9 +8,22 @@ Acesse **Questões → Analisar** no painel. A ficha pertence ao ID da questão 
 - O professor encontra o banco oficial e as próprias questões. `oficial` indica a questão que veio de uma importação da administração. `editavel` indica se a conta pode classificá-la. O banco oficial só é alterado pela administração, que também recebe os relatos dele. O parâmetro `acervo` aceita `OFICIAL` e `PROPRIA`.
 - `PUT /questao/editorial` recebe `ids` (1 a 100), `lote` e `ficha` com os campos `disciplina`, `especialidade`, `assunto`, `resolucao` e `referencia`. Os três primeiros são strings de até 100 caracteres. Uma especialidade exige disciplina. No modo lote, os três campos substituem a classificação anterior, inclusive com valores vazios. Resolução e referência permanecem intactas. Fora do lote, envie só um ID.
 - `POST /questao/editorial/semelhantes` recebe `texto` e opcionalmente `ignorar` (ID da prova ou da questão avulsa). Retorna até 20 enunciados com pelo menos 65% de similaridade pelo índice de Dice sobre pares de palavras. A pontuação 100 indica igualdade após normalizar Unicode, espaços e caixa. Confira alternativas, imagens e gabarito antes de tomar uma decisão.
-- `POST /questao/editorial/{id}/reutilizar/{job}` acrescenta uma cópia ao rascunho e devolve sua nova versão. Na edição administrativa de uma prova publicada, inclua `?provaId={uuid}`. Salve o rascunho antes da chamada. A cópia exige revisão.
+- `POST /questao/editorial/{id}/reutilizar/{job}` acrescenta uma cópia ao rascunho e devolve sua nova versão. A rota é exclusiva da administração. Na edição de uma prova publicada, inclua `?provaId={uuid}`. Salve o rascunho antes da chamada. A cópia exige revisão.
 
 A interface sinaliza taxas de acerto até 20% ou a partir de 95% com pelo menos dez respostas. O alerta não altera a nota ou o gabarito.
+
+## Rascunhos de professores
+
+A importação (`/importacao/**`) é exclusiva da administração. As rotas abaixo tratam os rascunhos que professores já tinham.
+
+- `GET /importacao/professores` lista os que aguardam decisão. `impedimento` traz o primeiro problema a corrigir antes de devolver. A lista também traz rascunhos antigos de alunos, que não podem ser devolvidos.
+- `PUT /importacao/professores/{id}` recebe `destino`, `autorizado` e `observacao` (até 300 caracteres). A decisão é definitiva e uma segunda tentativa recebe 409.
+  - `DEVOLVER` cria uma prova própria do professor. As questões entram no banco dele e nenhum aluno recebe a prova.
+  - `OFICIAL` exige `autorizado: true`. O rascunho passa para o administrador, que revisa, escolhe o segmento e publica na estação.
+  - `DESCARTAR` encerra o rascunho sem publicar.
+- `GET /importacao/meus-rascunhos` mostra ao professor a situação e a observação.
+
+A administração pode abrir e corrigir o rascunho de um professor, mas não publicá-lo diretamente. A tabela `import_jobs` guarda o autor original, quem decidiu e quando.
 
 ## Relatos
 

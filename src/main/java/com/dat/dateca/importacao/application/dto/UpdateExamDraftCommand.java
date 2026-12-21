@@ -15,8 +15,4 @@ public record UpdateExamDraftCommand(@NotBlank String title, String institution,
                                   List<UpdateQuestionDraftCommand> questions) {
         this(title, institution, year, edition, subjectArea, questions, null);
     }
-
-    public UpdateExamDraftCommand semSegmento() {
-        return new UpdateExamDraftCommand(title, institution, year, edition, subjectArea, questions);
-    }
 }

@@ -49,7 +49,8 @@ class ProvaImportadaService {
         if (disciplina == null || disciplina.isBlank()) disciplina = "Geral";
         if (anterior == null) {
             var form = new ProvaForm(request.title(), request.institution(), disciplina,
-                    PointsEnum.REGULAR, null, questoes, null, null, null, null, VisibilidadeProva.TODOS, null);
+                    PointsEnum.REGULAR, null, questoes, null, null, null, null,
+                    request.soDoAutor() ? VisibilidadeProva.TURMA : VisibilidadeProva.TODOS, null);
             var papel = contas.consultar(request.publishedByUserId()).orElseThrow().papel();
             prova = new Prova(form, criador(request.publishedByUserId(), papel), true);
             if (papel == Papel.ADMIN) prova.tornarOficial();

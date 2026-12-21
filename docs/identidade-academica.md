@@ -14,7 +14,7 @@
 - A edição de uma questão avulsa exige o usuário autor ou administrador. Questões sem autor vinculado ficam sob gestão administrativa. Só o autor e a administração consultam uma questão própria. O banco oficial é compartilhado.
 - Os diretórios globais e seus totais são administrativos. Professores consultam o próprio perfil, as provas autorizadas, matérias, questões e ranking resumido. A aplicação não oferece um diretório de turma antes de existirem matrículas de turma.
 - O ranking expõe nome, pontos e posição. Listas de matérias oferecem apenas a identificação e o nome do docente associado.
-- Os links do cliente para importação redirecionam professores e administradores ao painel. A URL de destino vem de painelUrl na configuração Angular. Conferir o domínio em cada ambiente antes de publicar. O redirecionamento não envia tokens e pode exigir novo login. O destino permitido é a lista de importações ou a revisão de um rascunho identificado por UUID.
+- Os links do cliente para importação redirecionam professores e administradores ao painel. A URL de destino vem de painelUrl na configuração Angular. Conferir o domínio em cada ambiente antes de publicar. O redirecionamento não envia tokens e pode exigir novo login. O destino permitido é a lista de importações ou a revisão de um rascunho identificado por UUID. O professor encontra ali um aviso com a situação dos rascunhos que deixou, porque só a administração importa provas.
 - Turmas, assinatura, inadimplência e cortesias não fazem parte desta alteração. Não usar o papel da conta para inferir pagamento.
 
 ## Validação

@@ -8,6 +8,10 @@ import com.dat.dateca.domain.question.QuestionMultipleChoice;
 import com.dat.dateca.domain.student.Student;
 import com.dat.dateca.domain.user.RoleEnum;
 import com.dat.dateca.domain.user.User;
+import com.dat.dateca.importacao.application.ImportJobApplicationService;
+import com.dat.dateca.importacao.application.dto.UpdateAlternativeDraftCommand;
+import com.dat.dateca.importacao.application.dto.UpdateExamDraftCommand;
+import com.dat.dateca.importacao.application.dto.UpdateQuestionDraftCommand;
 import com.dat.dateca.infra.security.TokenService;
 import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.jayway.jsonpath.JsonPath;
@@ -40,6 +44,7 @@ class BancoOficialIntegracaoTest {
     @Autowired WebApplicationContext contexto;
     @Autowired TokenService tokens;
     @Autowired JdbcTemplate db;
+    @Autowired ImportJobApplicationService importacao;
     @Autowired EntityManager em;
 
     private static long numero = 860000000L;
@@ -92,6 +97,15 @@ class BancoOficialIntegracaoTest {
                  "correctAlternativeLabel":"A","alternatives":[{"label":"A","text":"Sim"},{"label":"B","text":"Não"}]}]}""".formatted(marca));
         String prova = JsonPath.read(pedir(importador, 200, HttpMethod.POST, rota + "/publicar", "{\"paraAlunos\":true}"), "$.provaId");
         return publicada(prova);
+    }
+
+    /** Prova que o professor importou antes de a importação passar a ser da administração. */
+    private Publicada importadaPor(User professor) {
+        UUID job = importacao.createDraft("Prova", null, professor.getId()).importJobId();
+        importacao.updateDraft(job, new UpdateExamDraftCommand("Prova", null, null, null, null, List.of(
+                new UpdateQuestionDraftCommand(null, 1, marca, false, 'A', null, List.of(
+                        new UpdateAlternativeDraftCommand('A', "Sim"), new UpdateAlternativeDraftCommand('B', "Não"))))));
+        return publicada(importacao.publish(job, professor.getId(), true).provaId().toString());
     }
 
     private Publicada publicada(String prova) {
@@ -147,7 +161,7 @@ class BancoOficialIntegracaoTest {
     @Test
     void cadaProfessorEncontraOBancoOficialEAsPropriasQuestoes() throws Exception {
         var oficial = importar(admin);
-        var importada = importar(autor);
+        var importada = importadaPor(autor);
         String avulsa = avulsa(autor);
         var doAluno = digitar(aluno);
 
@@ -175,7 +189,7 @@ class BancoOficialIntegracaoTest {
     @Test
     void professorMontaProvaComOBancoOficialMasNaoOAltera() throws Exception {
         var oficial = importar(admin);
-        var importada = importar(autor);
+        var importada = importadaPor(autor);
         String avulsa = avulsa(autor);
 
         montar(colega, 201, "PROVA", oficial.questao());
@@ -206,7 +220,7 @@ class BancoOficialIntegracaoTest {
     @Test
     void quizESimuladoUsamSoOBancoOficial() throws Exception {
         var oficial = importar(admin);
-        var importada = importar(autor);
+        var importada = importadaPor(autor);
         var doAluno = digitar(aluno);
         responderQuiz(200, oficial.questao());
         for (String questao : List.of(importada.questao(), doAluno.questao(), avulsa(autor))) responderQuiz(404, questao);

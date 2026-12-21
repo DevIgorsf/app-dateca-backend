@@ -1,5 +1,6 @@
 package com.dat.dateca.importacao.application;
 
+import com.dat.dateca.importacao.domain.ImportStatus;
 import com.dat.dateca.importacao.domain.ImportJob;
 
 import java.util.List;
@@ -10,11 +11,16 @@ import java.util.UUID;
 public interface ImportJobs {
     Optional<ImportJob> findById(UUID id);
 
+    /** Bloqueia a importação até o fim da transação em curso. */
+    Optional<ImportJob> reservar(UUID id);
+
     <S extends ImportJob> S save(S job);
 
     <S extends ImportJob> S saveAndFlush(S job);
 
-    boolean existsByIdAndCreatedByUserIdAndDeletedAtIsNull(UUID id, Long createdByUserId);
-
     List<ImportJob> findByCreatedByUserIdAndDeletedAtIsNullOrderByCreatedAtDesc(Long createdByUserId);
+
+    List<ImportJob> findByStatusAndDeletedAtIsNullOrderByCreatedAt(ImportStatus status);
+
+    List<ImportJob> findByProfessorIdOrderByDecididoEmDesc(Long professorId);
 }

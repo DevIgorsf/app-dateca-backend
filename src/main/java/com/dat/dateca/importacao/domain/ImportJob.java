@@ -64,6 +64,23 @@ public class ImportJob {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
+    /** Autor original de um rascunho cujo destino a administração decidiu. */
+    @Column(name = "professor_id")
+    private Long professorId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(columnDefinition = "varchar(16)")
+    private DestinoRascunho destino;
+
+    @Column(name = "decidido_por")
+    private Long decididoPor;
+
+    @Column(name = "decidido_em")
+    private LocalDateTime decididoEm;
+
+    @Column(length = 300)
+    private String observacao;
+
     @OneToOne(mappedBy = "importJob", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private ExamDraft examDraft;
 
@@ -107,6 +124,17 @@ public class ImportJob {
         this.status = ImportStatus.CANCELADO;
         this.deletedAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
+    }
+
+    /** Registra a decisão. No destino oficial, o rascunho passa a ser de quem decidiu. */
+    public void decidir(DestinoRascunho destino, long administrador, String observacao) {
+        this.professorId = createdByUserId;
+        this.destino = destino;
+        this.decididoPor = administrador;
+        this.decididoEm = LocalDateTime.now();
+        this.observacao = observacao;
+        this.updatedAt = decididoEm;
+        if (destino == DestinoRascunho.OFICIAL) this.createdByUserId = administrador;
     }
 
     public boolean isReadyForReview() {

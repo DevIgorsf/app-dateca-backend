@@ -317,14 +317,27 @@ class PermissoesIntegracaoTest {
     }
 
     @Test
-    void importacaoExigeLogin() throws Exception {
+    void importacaoESoDaAdministracao() throws Exception {
         assertThat(status(get("/importacao/provas"), aluno)).isEqualTo(PROIBIDO);
         assertThat(status(post("/importacao/provas/" + UUID.randomUUID() + "/publicar"), aluno)).isEqualTo(PROIBIDO);
         assertThat(status(get("/exames"), aluno)).isEqualTo(PROIBIDO);
         assertThat(status(get("/exames/" + UUID.randomUUID()), professor)).isEqualTo(PROIBIDO);
         assertLiberado(status(get("/exames"), admin));
         assertThat(status(get("/importacao/provas/" + UUID.randomUUID() + "/rascunho"), null)).isEqualTo(PROIBIDO);
-        assertLiberado(status(get("/importacao/provas/" + UUID.randomUUID() + "/rascunho"), professor));
+        String job = UUID.randomUUID().toString();
+        for (String rota : List.of("", "/" + job, "/" + job + "/rascunho", "/" + job + "/original")) {
+            assertThat(status(get("/importacao/provas" + rota), professor)).as(rota).isEqualTo(PROIBIDO);
+        }
+        for (String rota : List.of("/importacao/provas", "/importacao/provas/rascunhos", "/importacao/provas/" + job + "/publicar",
+                "/questao/editorial/1/reutilizar/" + job)) {
+            assertThat(status(post(rota), professor)).as(rota).isEqualTo(PROIBIDO);
+        }
+        assertThat(status(get("/importacao/professores"), professor)).isEqualTo(PROIBIDO);
+        assertThat(status(put("/importacao/professores/" + job), professor)).isEqualTo(PROIBIDO);
+        assertThat(status(get("/importacao/meus-rascunhos"), professor)).isEqualTo(200);
+        assertThat(status(get("/importacao/meus-rascunhos"), aluno)).isEqualTo(PROIBIDO);
+        assertThat(status(get("/importacao/professores"), admin)).isEqualTo(200);
+        assertLiberado(status(get("/importacao/provas/" + job + "/rascunho"), admin));
     }
 
     @Autowired SessionService sessions;

@@ -1,5 +1,6 @@
 package com.dat.dateca.importacao.application;
 
+import com.dat.dateca.identidade.contracts.AcessoContas;
 import com.dat.dateca.importacao.application.dto.PublishResult;
 import com.dat.dateca.importacao.application.dto.UpdateExamDraftCommand;
 import com.dat.dateca.importacao.domain.AlternativeDraft;
@@ -56,12 +57,15 @@ class ImportJobApplicationServiceTest {
     @Mock
     private SegmentosDoBanco segmentos;
 
+    @Mock
+    private AcessoContas contas;
+
     private ImportJobApplicationService service;
 
     @BeforeEach
     void setUp() {
         service = new ImportJobApplicationService(
-                importJobRepository, fileStoragePort, pdfTextExtractionPort, importJobDispatcher, publicacao, segmentos);
+                importJobRepository, fileStoragePort, pdfTextExtractionPort, importJobDispatcher, publicacao, segmentos, contas);
     }
 
     @Test

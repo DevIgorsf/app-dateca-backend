@@ -8,7 +8,6 @@ import com.dat.dateca.importacao.application.dto.PublishResult;
 import com.dat.dateca.importacao.application.dto.UpdateExamDraftCommand;
 import com.dat.dateca.importacao.application.dto.UploadImportResult;
 import com.dat.dateca.identidade.contracts.ContaAutenticada;
-import com.dat.dateca.identidade.contracts.Papel;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -26,6 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.UUID;
 
+/** Importação de provas, exclusiva da administração. */
 @RestController
 @RequestMapping("/importacao/provas")
 public class ImportacaoController {
@@ -44,22 +44,21 @@ public class ImportacaoController {
 
     @GetMapping("/{jobId}")
     public ResponseEntity<ImportJobStatusView> status(ContaAutenticada conta, @PathVariable UUID jobId) {
-        importJobApplicationService.verificarAutor(jobId, conta.contaId());
+        importJobApplicationService.verificarAcesso(jobId, conta.contaId());
         return ResponseEntity.ok(importJobApplicationService.getStatus(jobId));
     }
 
     @GetMapping("/{jobId}/rascunho")
     public ResponseEntity<ExamDraftReviewView> draft(ContaAutenticada conta, @PathVariable UUID jobId) {
-        importJobApplicationService.verificarAutor(jobId, conta.contaId());
+        importJobApplicationService.verificarAcesso(jobId, conta.contaId());
         return ResponseEntity.ok(importJobApplicationService.getDraft(jobId));
     }
 
     @PutMapping("/{jobId}/rascunho")
     public ResponseEntity<ExamDraftReviewView> updateDraft(ContaAutenticada conta, @PathVariable UUID jobId,
                                                              @RequestBody @Valid UpdateExamDraftCommand command) {
-        importJobApplicationService.verificarAutor(jobId, conta.contaId());
-        return ResponseEntity.ok(importJobApplicationService.updateDraft(jobId,
-                conta.papel() == Papel.ADMIN ? command : command.semSegmento()));
+        importJobApplicationService.verificarAcesso(jobId, conta.contaId());
+        return ResponseEntity.ok(importJobApplicationService.updateDraft(jobId, command));
     }
 
     @PostMapping("/{jobId}/publicar")
@@ -86,7 +85,7 @@ public class ImportacaoController {
 
     @GetMapping(value = "/{jobId}/original", produces = MediaType.APPLICATION_PDF_VALUE)
     public byte[] original(ContaAutenticada conta, @PathVariable UUID jobId) {
-        importJobApplicationService.verificarAutor(jobId, conta.contaId());
+        importJobApplicationService.verificarAcesso(jobId, conta.contaId());
         return importJobApplicationService.original(jobId);
     }
 
@@ -94,7 +93,7 @@ public class ImportacaoController {
     public ExamDraftReviewView attach(ContaAutenticada conta, @PathVariable UUID jobId, @PathVariable UUID questionId,
                                       @RequestParam MultipartFile file,
                                       @RequestParam(required = false) Character alternativeLabel) throws java.io.IOException {
-        importJobApplicationService.verificarAutor(jobId, conta.contaId());
+        importJobApplicationService.verificarAcesso(jobId, conta.contaId());
         return importJobApplicationService.attachImage(jobId, questionId, file, alternativeLabel);
     }
 
@@ -107,7 +106,7 @@ public class ImportacaoController {
 
     @GetMapping("/{jobId}/rascunho/imagens/{imageId}")
     public ResponseEntity<byte[]> image(ContaAutenticada conta, @PathVariable UUID jobId, @PathVariable UUID imageId) {
-        importJobApplicationService.verificarAutor(jobId, conta.contaId());
+        importJobApplicationService.verificarAcesso(jobId, conta.contaId());
         ImageContent image = importJobApplicationService.getDraftImage(jobId, imageId);
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(image.contentType()))

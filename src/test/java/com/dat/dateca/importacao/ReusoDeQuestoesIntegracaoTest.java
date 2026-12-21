@@ -79,14 +79,14 @@ class ReusoDeQuestoesIntegracaoTest {
 
     @Test
     void copiaQuestaoDeProvaComTextoBaseImagemEClassificacaoSemAlterarAOriginal() throws Exception {
-        var professor = conta(RoleEnum.PROFESSOR);
+        var admin = conta(RoleEnum.ADMIN);
         var base = new SharedText(UUID.randomUUID(), "Caso clínico");
         String chave = guardar(new byte[]{1, 2, 3});
-        UUID prova = publicar(professor, base, chave);
+        UUID prova = publicar(admin, base, chave);
         var original = em.find(Prova.class, prova).getQuestoes().getFirst();
-        UUID destino = rascunho(professor);
+        UUID destino = rascunho(admin);
 
-        var resposta = reutilizar(professor, original.getId().toString(), destino, null);
+        var resposta = reutilizar(admin, original.getId().toString(), destino, null);
 
         assertThat(resposta.getStatus()).isEqualTo(200);
         em.flush();
@@ -106,9 +106,9 @@ class ReusoDeQuestoesIntegracaoTest {
         assertThat(em.find(Prova.class, prova).getQuestoes().getFirst().getStatement())
                 .isEqualTo("Caso clínico\n\nEnunciado");
 
-        editorial.salvar(Contas.de(professor), List.of(original.getId().toString()),
+        editorial.salvar(Contas.de(admin), List.of(original.getId().toString()),
                 new BancoEditorialService.Ficha("Medicina", "", "Arritmias", null, null), false);
-        reutilizar(professor, original.getId().toString(), destino, null);
+        reutilizar(admin, original.getId().toString(), destino, null);
         em.flush();
         em.clear();
         var questoes = em.find(ImportJob.class, destino).getExamDraft().getQuestions();
@@ -147,14 +147,13 @@ class ReusoDeQuestoesIntegracaoTest {
     @Test
     void recusaBancoAlheioRascunhoAlheioEVersaoSubstituida() throws Exception {
         var autor = conta(RoleEnum.PROFESSOR);
-        var outro = conta(RoleEnum.PROFESSOR);
         var admin = conta(RoleEnum.ADMIN);
         UUID prova = publicar(autor, null, null);
         String questao = em.find(Prova.class, prova).getQuestoes().getFirst().getId().toString();
         UUID original = em.find(Prova.class, prova).getQuestoes().getFirst().getOrigem().getExam().getSourceImportJobId();
 
-        assertThat(reutilizar(outro, questao, rascunho(outro), null).getStatus()).isEqualTo(403);
-        assertThat(reutilizar(autor, questao, rascunho(outro), null).getStatus()).isEqualTo(403);
+        assertThat(reutilizar(autor, questao, rascunho(autor), null).getStatus()).isEqualTo(403);
+        assertThat(reutilizar(admin, questao, rascunho(autor), null).getStatus()).isEqualTo(403);
         assertThat(reutilizar(autor, questao, original, prova).getStatus()).isEqualTo(403);
         assertThat(reutilizar(admin, questao, original, prova).getStatus()).isEqualTo(200);
 

@@ -1,5 +1,8 @@
 package com.dat.dateca.importacao.infrastructure.persistence;
 
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 import com.dat.dateca.importacao.application.ImportJobs;
 import com.dat.dateca.importacao.domain.ImportJob;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -15,12 +18,15 @@ public interface ImportJobRepository extends JpaRepository<ImportJob, UUID>, Imp
     Optional<ImportJob> findById(UUID id);
 
     @Override
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select j from ImportJob j where j.id = :id")
+    Optional<ImportJob> reservar(UUID id);
+
+    @Override
     <S extends ImportJob> S save(S job);
 
     @Override
     <S extends ImportJob> S saveAndFlush(S job);
-
-    boolean existsByIdAndCreatedByUserIdAndDeletedAtIsNull(UUID id, Long createdByUserId);
 
     List<ImportJob> findByCreatedByUserIdAndDeletedAtIsNullOrderByCreatedAtDesc(Long createdByUserId);
 }

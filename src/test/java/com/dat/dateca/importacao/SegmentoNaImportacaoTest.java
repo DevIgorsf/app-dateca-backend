@@ -159,12 +159,11 @@ class SegmentoNaImportacaoTest {
     }
 
     @Test
-    void professorNaoEscolheNemCorrigeOSegmento() throws Exception {
+    void professorNaoCorrigeOSegmento() throws Exception {
         var professor = conta(RoleEnum.PROFESSOR);
-        String rota = rascunho(professor);
-        pedir(professor, 200, HttpMethod.PUT, rota + "/rascunho", prova(direito));
-        String publicada = publicar(professor, rota);
-        assertThat(segmento(publicada)).isEqualTo(1);
+        String rota = rascunho(admin);
+        pedir(admin, 200, HttpMethod.PUT, rota + "/rascunho", prova(null));
+        String publicada = publicar(admin, rota);
         pedir(professor, 403, HttpMethod.PUT, "/prova/admin/" + publicada + "/segmento", "{\"segmentoId\":" + direito + "}");
     }
 }
