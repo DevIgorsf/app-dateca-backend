@@ -1,15 +1,13 @@
 package com.dat.dateca.importacao.application;
 
-import com.dat.dateca.domain.prova.Prova;
-import com.dat.dateca.domain.prova.ProvaConflitoException;
-import com.dat.dateca.domain.prova.ProvaRepository;
-import com.dat.dateca.exam.application.ExamPublicationService;
+import com.dat.dateca.avaliacoes.contracts.PublicacaoExames;
+import com.dat.dateca.avaliacoes.contracts.VersaoImportada;
 import com.dat.dateca.importacao.application.dto.ExamDraftReviewView;
 import com.dat.dateca.importacao.application.dto.ImageContent;
 import com.dat.dateca.importacao.application.dto.UpdateExamDraftCommand;
 import com.dat.dateca.importacao.domain.ImportJob;
-import com.dat.dateca.importacao.infrastructure.persistence.ImportJobRepository;
-import jakarta.persistence.EntityNotFoundException;
+import com.dat.dateca.importacao.domain.exceptions.ImportJobNotFoundException;
+import com.dat.dateca.importacao.domain.exceptions.ImportJobStateConflictException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,47 +20,43 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Transactional
 public class EdicaoProvaService {
-    private final ProvaRepository provas;
-    private final com.dat.dateca.exam.infrastructure.persistence.ExamRepository exames;
-    private final ImportJobRepository jobs;
+    private final ImportJobs jobs;
     private final ImportJobApplicationService importacao;
-    private final ExamPublicationService publicacao;
+    private final PublicacaoExames publicacao;
 
     public UUID disponibilizar(UUID examId) {
-        var exam = exames.findLockedById(examId)
-                .orElseThrow(() -> new EntityNotFoundException("Exame não encontrado."));
-        var atividades = provas.atividadesDoExame(examId);
-        if (!atividades.isEmpty()) return atividades.getFirst();
-        var job = jobs.findById(exam.getSourceImportJobId())
-                .filter(j -> j.isPublished() && examId.equals(j.getPublishedExamId()))
-                .orElseThrow(() -> new ProvaConflitoException("Importação original indisponível."));
-        return publicacao.criarAtividade(exam, importacao.revision(job));
+        var exame = publicacao.reservarExame(examId)
+                .orElseThrow(() -> new ImportJobNotFoundException("Exame não encontrado."));
+        if (exame.atividadeId() != null) return exame.atividadeId();
+        return publicacao.criarAtividade(examId, importacao.revision(original(exame.importacaoId(), examId)));
     }
 
     public record Edicao(ExamDraftReviewView draft, boolean pdf, int versao, ExamDraftReviewView publicada) {}
-    private record Origem(Prova prova, ImportJob job) {}
+    private record Origem(VersaoImportada prova, ImportJob job) {}
 
     private Origem origem(UUID id, boolean gravar) {
-        var prova = (gravar ? provas.findLockedById(id) : provas.findById(id))
-                .orElseThrow(() -> new EntityNotFoundException("Prova não encontrada"));
-        if (!prova.importadaComOrigem()) throw new ProvaConflitoException("Prova sem importação vinculada.");
-        if (prova.getProximaVersaoId() != null) {
-            throw new ProvaConflitoException("Esta versão já foi substituída. Abra a versão atual para editar.");
+        var prova = (gravar ? publicacao.reservarVersao(id) : publicacao.versao(id))
+                .orElseThrow(() -> new ImportJobNotFoundException("Prova não encontrada"));
+        if (!prova.importada()) throw new ImportJobStateConflictException("Prova sem importação vinculada.");
+        if (prova.substituida()) {
+            throw new ImportJobStateConflictException("Esta versão já foi substituída. Abra a versão atual para editar.");
         }
-        var exam = prova.getQuestoes().getFirst().getOrigem().getExam();
-        var job = jobs.findById(exam.getSourceImportJobId())
-                .filter(j -> j.isPublished() && exam.getId().equals(j.getPublishedExamId()))
-                .orElseThrow(() -> new ProvaConflitoException("Importação original indisponível."));
-        return new Origem(prova, job);
+        return new Origem(prova, original(prova.importacaoId(), prova.exameId()));
+    }
+
+    /** A importação só acompanha a última publicação feita a partir dela. */
+    private ImportJob original(UUID importacaoId, UUID exameId) {
+        return jobs.findById(importacaoId)
+                .filter(j -> j.isPublished() && exameId.equals(j.getPublishedExamId()))
+                .orElseThrow(() -> new ImportJobStateConflictException("Importação original indisponível."));
     }
 
     @Transactional(readOnly = true)
     public Edicao abrir(UUID id) {
         var origem = origem(id, false);
         var job = origem.job();
-        var exam = origem.prova().getQuestoes().getFirst().getOrigem().getExam();
-        return new Edicao(ExamDraftReviewView.from(job), job.getFileSizeBytes() > 0, origem.prova().getVersao(),
-                ExamDraftReviewView.comparacao(exam, job));
+        return new Edicao(ExamDraftReviewView.from(job), job.getFileSizeBytes() > 0, origem.prova().versao(),
+                ExamDraftReviewView.comparacao(publicacao.exame(origem.prova().exameId()), job));
     }
 
     @Transactional(readOnly = true)
@@ -84,7 +78,7 @@ public class EdicaoProvaService {
         var draft = importacao.updateDraft(origem.job(), comando);
         if (aplicar) {
             var request = importacao.revision(origem.job());
-            var nova = publicacao.publicarVersao(request, origem.prova());
+            var nova = publicacao.publicarVersao(request, origem.prova().provaId());
             origem.job().markPublished(nova.examId());
             return draft.publicada(nova.provaId());
         }

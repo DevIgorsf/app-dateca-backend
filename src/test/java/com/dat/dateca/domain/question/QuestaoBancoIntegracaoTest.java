@@ -1,5 +1,7 @@
 package com.dat.dateca.domain.question;
 
+import com.dat.dateca.questoes.contracts.OrigemQuestao;
+import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.dat.dateca.domain.course.Course;
 import com.dat.dateca.domain.course.CourseForm;
 import com.dat.dateca.domain.desempenho.DesempenhoQuestao;
@@ -85,7 +87,7 @@ class QuestaoBancoIntegracaoTest {
         assertThat(segunda.totalElements()).isEqualTo(2);
         assertThat(segunda.content()).extracting(QuestaoBancoDTO::id).containsExactly(poucas.getId().toString());
         var linhaFacil = linha(lista, facil.getId().toString());
-        assertThat(linhaFacil.origem()).isEqualTo(QuestaoBancoDTO.Origem.AVULSA);
+        assertThat(linhaFacil.origem()).isEqualTo(OrigemQuestao.AVULSA);
         assertThat(linhaFacil.materia()).isEqualTo("Redes");
         assertThat(linhaFacil.dificuldadeDeclarada()).isEqualTo("Difícil");
         assertThat(linhaFacil.dificuldadeCalibrada()).isEqualTo("Fácil");
@@ -98,7 +100,7 @@ class QuestaoBancoIntegracaoTest {
         assertThat(linhaPoucas.dificuldadeEfetiva()).isEqualTo("Médio");
 
         var linhaProva = linha(lista, questao.getId().toString());
-        assertThat(linhaProva.origem()).isEqualTo(QuestaoBancoDTO.Origem.PROVA);
+        assertThat(linhaProva.origem()).isEqualTo(OrigemQuestao.PROVA);
         assertThat(linhaProva.provaId()).isEqualTo(prova.getId());
         assertThat(linhaProva.numero()).isEqualTo(1);
         assertThat(linhaProva.materia()).isEqualTo("Banco de dados");

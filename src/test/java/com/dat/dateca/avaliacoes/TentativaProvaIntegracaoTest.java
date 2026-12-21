@@ -6,7 +6,7 @@ import com.dat.dateca.domain.prova.ProvaService;
 import com.dat.dateca.domain.prova.VisibilidadeProva;
 import com.dat.dateca.domain.professor.Professor;
 import com.dat.dateca.domain.professor.ProfessorCreate;
-import com.dat.dateca.domain.question.PointsEnum;
+import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.dat.dateca.domain.student.Student;
 import com.dat.dateca.domain.user.RoleEnum;
 import com.dat.dateca.domain.user.User;

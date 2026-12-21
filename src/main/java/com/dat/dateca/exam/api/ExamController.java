@@ -19,17 +19,8 @@ public class ExamController {
 
     private final ExamQueryService examQueryService;
 
-    private final com.dat.dateca.importacao.application.EdicaoProvaService edicao;
-
-    public ExamController(ExamQueryService examQueryService,
-                          com.dat.dateca.importacao.application.EdicaoProvaService edicao) {
-        this.edicao = edicao;
+    public ExamController(ExamQueryService examQueryService) {
         this.examQueryService = examQueryService;
-    }
-
-    @org.springframework.web.bind.annotation.PostMapping("/{id}/atividade")
-    public java.util.Map<String, UUID> disponibilizar(@PathVariable UUID id) {
-        return java.util.Map.of("provaId", edicao.disponibilizar(id));
     }
 
     @GetMapping("/{id}")

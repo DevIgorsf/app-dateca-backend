@@ -10,6 +10,7 @@ import com.dat.dateca.domain.prova.ProvaQuestaoRepository;
 import com.dat.dateca.domain.prova.ProvaRascunhoForm;
 import com.dat.dateca.domain.prova.ProvaRespostaForm;
 import com.dat.dateca.domain.student.Student;
+import com.dat.dateca.questoes.contracts.Classificacoes;
 import com.dat.dateca.shared.storage.FileStoragePort;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -53,18 +54,18 @@ public class SimuladoService {
     private final FileStoragePort storage;
     private final ApplicationEventPublisher eventos;
     private final Clock clock;
-    private final com.dat.dateca.domain.question.TaxonomiaService taxonomia;
+    private final Classificacoes classificacoes;
 
     @Transactional(readOnly = true)
     public SimuladoOpcoesDTO opcoes(Student current, String disciplina) {
         List<ProvaQuestao> pool = pool(exigirAluno(current));
-        var dados=taxonomia.atuais(pool.stream().map(ProvaQuestao::getId).toList());
+        var dados=classificacoes.atuais(pool.stream().map(ProvaQuestao::getId).toList());
         List<ProvaQuestao> daDisciplina = pool.stream()
-                .filter(q -> disciplina==null || disciplina.equals(dados.get(q.getId()).getDisciplina())).toList();
+                .filter(q -> disciplina==null || disciplina.equals(dados.get(q.getId()).disciplina())).toList();
         return new SimuladoOpcoesDTO(
                 Simulados.agruparPorOrigem(daDisciplina).size(),
-                contarPor(pool, q -> dados.get(q.getId()).getDisciplina()),
-                contarPor(daDisciplina, q -> dados.get(q.getId()).getTopico()));
+                contarPor(pool, q -> dados.get(q.getId()).disciplina()),
+                contarPor(daDisciplina, q -> dados.get(q.getId()).topico()));
     }
 
     @Transactional
@@ -74,11 +75,11 @@ public class SimuladoService {
         String topico = vazioComoNulo(form.topico());
 
         var liberadas=pool(aluno);
-        var dados=taxonomia.atuais(liberadas.stream().map(ProvaQuestao::getId).toList());
+        var dados=classificacoes.atuais(liberadas.stream().map(ProvaQuestao::getId).toList());
         List<ProvaQuestao> pool = liberadas.stream().filter(q -> {
             var ficha=dados.get(q.getId());
-            return (disciplina==null || disciplina.equals(ficha.getDisciplina()))
-                    && (topico==null || topico.equals(ficha.getTopico()));
+            return (disciplina==null || disciplina.equals(ficha.disciplina()))
+                    && (topico==null || topico.equals(ficha.topico()));
         }).toList();
         List<UUID> sorteadas = Simulados.sortear(pool, form.quantidade(), ThreadLocalRandom.current());
         if (sorteadas.isEmpty()) {
@@ -207,7 +208,7 @@ public class SimuladoService {
 
     private SimuladoDTO paraDTO(Simulado simulado) {
         Map<UUID, ProvaQuestao> questoes = questoesPorId(simulado);
-        var dados=taxonomia.atuais(questoes.keySet());
+        var dados=classificacoes.atuais(questoes.keySet());
         boolean finalizado = simulado.isFinalizado();
         List<SimuladoDTO.Questao> itens = new ArrayList<>();
         for (var item : simulado.getQuestoes()) {
@@ -218,7 +219,7 @@ public class SimuladoService {
             itens.add(new SimuladoDTO.Questao(
                     ProvaQuestaoAlunoDTO.de(questao, storage),
                     questao.getProva().getTitulo(),
-                    dados.get(questao.getId()).getTopico(),
+                    dados.get(questao.getId()).topico(),
                     item.getRespostaEscolhida(),
                     finalizado ? questao.getCorrectAnswer() : null,
                     finalizado ? item.getAcertou() : null,

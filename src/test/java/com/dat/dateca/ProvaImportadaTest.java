@@ -15,7 +15,7 @@ import com.dat.dateca.importacao.application.dto.UpdateAlternativeDraftCommand;
 import com.dat.dateca.importacao.application.dto.UpdateExamDraftCommand;
 import com.dat.dateca.importacao.application.dto.UpdateQuestionDraftCommand;
 import com.dat.dateca.importacao.domain.*;
-import com.dat.dateca.importacao.domain.exceptions.PublishValidationException;
+import com.dat.dateca.avaliacoes.contracts.PublicacaoInvalida;
 import com.dat.dateca.importacao.infrastructure.persistence.ImportJobRepository;
 import com.dat.dateca.shared.storage.FileStoragePort;
 import jakarta.persistence.EntityManager;
@@ -57,7 +57,7 @@ class ProvaImportadaTest {
         assertThat(importacao.getDraft(id).questions().getFirst().needsReview()).isTrue();
         assertThat(importacao.drafts(42L)).anyMatch(s -> s.id().equals(id) && !s.pdf());
         assertThat(importacao.drafts(43L)).noneMatch(s -> s.id().equals(id));
-        assertThatThrownBy(() -> importacao.publish(id, 42L)).isInstanceOf(PublishValidationException.class);
+        assertThatThrownBy(() -> importacao.publish(id, 42L)).isInstanceOf(PublicacaoInvalida.class);
     }
 
     @Test
@@ -196,7 +196,8 @@ class ProvaImportadaTest {
             var novo = alunos.save(new Student(new StudentCadastro(987654330L, "Novo", "123", "novo@example.org")));
             assertThat(provas.listarPublicas(novo)).extracting(ProvaResumoDTO::id).contains(terceira).doesNotContain(atual, id);
             assertThatThrownBy(() -> tentativas.abrir(id, novo.getId())).isInstanceOf(ProvaConflitoException.class);
-            assertThatThrownBy(() -> edicao.salvar(id, comando, true)).isInstanceOf(ProvaConflitoException.class);
+            assertThatThrownBy(() -> edicao.salvar(id, comando, true))
+                    .isInstanceOf(com.dat.dateca.importacao.domain.exceptions.ImportJobStateConflictException.class);
         } finally {
             storage.delete(imagem);
         }
@@ -281,6 +282,6 @@ class ProvaImportadaTest {
     void semGabaritoNaoCriaAtividade() {
         var job = preparar(1L, null, null);
         assertThatThrownBy(() -> importacao.publish(job.getId(), 1L, true))
-                .isInstanceOf(PublishValidationException.class);
+                .isInstanceOf(PublicacaoInvalida.class);
     }
 }

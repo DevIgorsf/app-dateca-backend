@@ -1,5 +1,10 @@
 package com.dat.dateca.domain.prova;
 
+import com.dat.dateca.identidade.contracts.Papel;
+import com.dat.dateca.identidade.contracts.ContaAutenticada;
+import com.dat.dateca.avaliacoes.application.RevisaoAplicacao;
+import com.dat.dateca.questoes.contracts.OrigemQuestao;
+import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.dat.dateca.domain.course.*;
 import com.dat.dateca.domain.question.*;
 import com.dat.dateca.domain.student.Student;
@@ -30,8 +35,8 @@ class TurmaIntegracaoTest {
     @Autowired ProvaQuestaoRepository questoes;
 
     @Autowired BancoEditorialService editorial;
-    @Autowired RevisaoAplicacaoService revisoes;
-    @Autowired CorrecaoBanco banco;
+    @Autowired RevisaoAplicacao revisoes;
+    @Autowired CorrecoesPublicadas banco;
 
     @Test
     void simulaAnulacaoERecalculaUmaVezSemReenviarTentativas() {
@@ -54,20 +59,20 @@ class TurmaIntegracaoTest {
         em.flush();
         editorial.relatar(primeiro.conta(),q.getId().toString(),new BancoEditorialService.Relato("Gabarito","Rever questão"));
         var relato=editorial.fila(dono,"ABERTA").getFirst().id();
-        var proposta=new RevisaoAplicacaoService.Proposta(RevisaoAplicacaoService.Tipo.ANULAR,null,null,"Interno","Ponto para todos");
-        var impacto=revisoes.simular(dono,relato,proposta);
+        var proposta=new RevisaoAplicacao.Proposta(RevisaoAplicacao.Tipo.ANULAR,null,null,"Interno","Ponto para todos");
+        var impacto=revisoes.simular(conta(dono),relato,proposta);
         assertThat(impacto.entregas()).isEqualTo(20);
         assertThat(impacto.aumentos()).isEqualTo(15);
         assertThat(tentativas.resultado(id,lista.getLast().aluno().getId()).pontuacao()).isZero();
-        revisoes.publicar(dono,relato,impacto);
-        revisoes.publicar(dono,relato,impacto);
+        revisoes.publicar(conta(dono),relato,impacto);
+        revisoes.publicar(conta(dono),relato,impacto);
         em.flush();
         em.clear();
         var resultado=tentativas.resultado(id,lista.getLast().aluno().getId());
         assertThat(resultado.pontuacao()).isEqualTo(5);
         assertThat(resultado.gabarito().getFirst().respostaEscolhida()).isNull();
         assertThat(resultado.gabarito().getFirst().correta()).isTrue();
-        assertThat(revisoes.minhas(lista.getLast().conta())).singleElement().satisfies(h -> {
+        assertThat(revisoes.minhas(conta(lista.getLast().conta()))).singleElement().satisfies(h -> {
             assertThat(h.antes()).isZero();
             assertThat(h.depois()).isEqualTo(5);
             assertThat(h.comunicado()).isEqualTo("Ponto para todos");
@@ -98,30 +103,30 @@ class TurmaIntegracaoTest {
         var relato=new BancoEditorialService.Relato("Gabarito","Revisar");
         editorial.relatar(a.conta(),q.getId().toString(),relato);
         long numero=editorial.fila(dono,"ABERTA").getFirst().id();
-        var futura=new RevisaoAplicacaoService.Proposta(RevisaoAplicacaoService.Tipo.FUTURA,'B',null,"Interno","Outra edição");
-        assertThatThrownBy(()->revisoes.simular(outro,numero,futura)).isInstanceOf(ProvaAccessDeniedException.class);
-        var previa=revisoes.simular(dono,numero,futura);
-        revisoes.publicar(dono,numero,previa);
+        var futura=new RevisaoAplicacao.Proposta(RevisaoAplicacao.Tipo.FUTURA,'B',null,"Interno","Outra edição");
+        assertThatThrownBy(()->revisoes.simular(conta(outro),numero,futura)).isInstanceOf(ProvaAccessDeniedException.class);
+        var previa=revisoes.simular(conta(dono),numero,futura);
+        revisoes.publicar(conta(dono),numero,previa);
         assertThat(q.getCorrectAnswer()).isEqualTo('A');
         assertThat(banco.paraCopia(q).correta()).isEqualTo('B');
         editorial.relatar(a.conta(),q.getId().toString(),relato);
-        var correcao=new RevisaoAplicacaoService.Proposta(RevisaoAplicacaoService.Tipo.GABARITO,'B',null,"Interno","Revista");
-        var antiga=revisoes.simular(dono,numero,correcao);
+        var correcao=new RevisaoAplicacao.Proposta(RevisaoAplicacao.Tipo.GABARITO,'B',null,"Interno","Revista");
+        var antiga=revisoes.simular(conta(dono),numero,correcao);
         tentativas.responder(id,new ProvaResponderForm(List.of(new ProvaRespostaForm(q.getId(),'B'))),b.aluno().getId());
         em.flush();
-        assertThatThrownBy(()->revisoes.publicar(dono,numero,antiga)).isInstanceOf(ProvaConflitoException.class);
-        var nova=revisoes.simular(dono,numero,correcao);
+        assertThatThrownBy(()->revisoes.publicar(conta(dono),numero,antiga)).isInstanceOf(ProvaConflitoException.class);
+        var nova=revisoes.simular(conta(dono),numero,correcao);
         assertThat(nova.aumentos()).isOne();
         assertThat(nova.reducoes()).isOne();
-        revisoes.publicar(dono,numero,nova);
+        revisoes.publicar(conta(dono),numero,nova);
         em.flush();
-        assertThat(revisoes.historico(dono)).hasSize(2);
-        assertThat(revisoes.historico(outro)).isEmpty();
-        assertThat(revisoes.minhas(a.conta())).hasSize(2).allMatch(h->h.tipo()==null && h.depois()==null);
+        assertThat(revisoes.historico(conta(dono))).hasSize(2);
+        assertThat(revisoes.historico(conta(outro))).isEmpty();
+        assertThat(revisoes.minhas(conta(a.conta()))).hasSize(2).allMatch(h->h.tipo()==null && h.depois()==null);
         assertThat(tentativas.resultado(id,a.aluno().getId()).gabaritoDisponivel()).isFalse();
         db.update("update prova set data_encerramento=? where id=uuid_to_bin(?)",LocalDate.now(clock).minusDays(1),id.toString());
         em.clear();
-        assertThat(revisoes.minhas(b.conta()).getFirst().depois()).isEqualTo(5);
+        assertThat(revisoes.minhas(conta(b.conta())).getFirst().depois()).isEqualTo(5);
         assertThat(tentativas.resultado(id,a.aluno().getId()).pontuacao()).isZero();
         assertThat(provas.ranking(id,b.aluno()).getFirst().acertos()).isOne();
     }
@@ -170,14 +175,14 @@ class TurmaIntegracaoTest {
         em.clear();
         editorial.relatar(aluno.conta(), q.getId().toString(), new BancoEditorialService.Relato("Gabarito","Conferir"));
         var relato = editorial.fila(autor, "ABERTA").getFirst().id();
-        var decisao = new RevisaoAplicacaoService.Proposta(RevisaoAplicacaoService.Tipo.GABARITO, 'B', null, "Análise", "Corrigido");
-        revisoes.publicar(autor, relato, revisoes.simular(autor, relato, decisao));
+        var decisao = new RevisaoAplicacao.Proposta(RevisaoAplicacao.Tipo.GABARITO, 'B', null, "Análise", "Corrigido");
+        revisoes.publicar(conta(autor), relato, revisoes.simular(conta(autor), relato, decisao));
         em.flush();
         em.clear();
         assertThat(tentativas.resultado(id, aluno.aluno().getId()).acertos()).isOne();
         assertThat(desempenho.evolucaoDoAluno(aluno.aluno(), 4).topicos().getFirst().topico()).isEqualTo("Protocolos");
         assertThat(desempenho.evolucaoDaTurma(autor, 4, id, null, true).totais().acertos()).isOne();
-        assertThat(revisoes.minhas(fora.conta())).isEmpty();
+        assertThat(revisoes.minhas(conta(fora.conta()))).isEmpty();
     }
 
     private User docente() {
@@ -204,7 +209,7 @@ class TurmaIntegracaoTest {
         var q = new QuestionMultipleChoice("Pergunta",PointsEnum.EASY,curso,null,'A',"Sim","Não",null,null,null);
         em.persist(q);
         em.flush();
-        var item = new MontagemProvaService.Item(QuestaoBancoDTO.Origem.AVULSA,q.getId().toString());
+        var item = new MontagemProvaService.Item(OrigemQuestao.AVULSA,q.getId().toString());
         return new TurmaService.Publicacao(new MontagemProvaService.Pedido("Avaliação","Redes",PointsEnum.EASY,
                 null,null,LocalDate.now(clock),false,false,List.of(item)),ids);
     }
@@ -286,5 +291,9 @@ class TurmaIntegracaoTest {
         assertThat(resumo.adesao()).isEqualTo(89.3);
         assertThat(questoes.poolParaSimulado(primeiro.getId(),List.of(),LocalDate.now(clock)))
                 .noneMatch(q -> q.getProva().getId().equals(prova));
+    }
+
+    private static ContaAutenticada conta(User user) {
+        return new ContaAutenticada(user.getId(), Papel.valueOf(user.getRoles().name()));
     }
 }

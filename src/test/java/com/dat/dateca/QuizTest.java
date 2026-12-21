@@ -1,5 +1,6 @@
 package com.dat.dateca;
 
+import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.dat.dateca.domain.course.*;
 import com.dat.dateca.domain.prova.*;
 import com.dat.dateca.domain.question.*;
@@ -38,7 +39,7 @@ class QuizTest {
         assertThat(q.statement()).isEqualTo("Pergunta");
         assertThat(q.alternativeC()).isNull();
         assertThatThrownBy(() -> quiz.answerQuestion(id.toString(), "D", "12345"))
-                .isInstanceOf(ProvaInvalidaException.class);
+                .isInstanceOf(QuestaoInvalidaException.class);
         assertThat(quiz.answerQuestion(id.toString(), "B", "12345").result()).isFalse();
         assertThat(quiz.answerQuestion(id.toString(), "A", "12345").result()).isTrue();
         em.flush();

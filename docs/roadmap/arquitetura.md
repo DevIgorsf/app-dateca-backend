@@ -2,7 +2,7 @@
 
 [Mapa geral](README.md) · [Arquitetura oficial](../arquitetura/README.md)
 
-**Situação em 20/12/2026.** AR0 a AR4 concluídas. AR5 é a próxima fase. Com AR2 e AR3 concluídas, o inventário comercial B0 pode começar. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.
+**Situação em 20/12/2026.** AR0 a AR5 concluídas. AR6 é a próxima fase. Com AR2 e AR3 concluídas, o inventário comercial B0 pode começar. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.
 
 | Fase | Entrega | Evidência de conclusão |
 |---|---|---|
@@ -11,8 +11,8 @@
 | AR2 · Concluída | Formalizar módulos e contratos | Publicar mapa de dependências reais e contratos do primeiro corte. Identificar ciclos e definir sua retirada. |
 | AR3 · Concluída | Identidade e suporte | Extrair bloqueio, desbloqueio, revogação, convite e recuperação. Testar concorrência, auditoria, sessão anterior e autorização pela API. |
 | AR4 · Concluída | Avaliações e tentativas | Separar casos de uso. Testar limites de prazo, envio concorrente, nota e gabarito adiado. |
-| AR5 · Próxima | Importação e banco editorial | Isolar persistência e publicação por contratos. Preservar PDF, imagens, autoria e histórico de versões. |
-| AR6 | Turmas, aprendizado e gamificação | Exercitar isolamento de duas turmas e verificar que uma submissão não duplica pontos nem revisão. |
+| AR5 · Concluída | Importação e banco editorial | Isolar persistência e publicação por contratos. Preservar PDF, imagens, autoria e histórico de versões. |
+| AR6 · Próxima | Turmas, aprendizado e gamificação | Exercitar isolamento de duas turmas e verificar que uma submissão não duplica pontos nem revisão. |
 | AR7 | Painel Angular | Extrair clientes e estado de Contas e Importação. Testar ADMIN e PROFESSOR em rotas e ações protegidas. |
 | AR8 | Angular do aluno | Separar Turmas, execução e retomada da prova. Testar falha de rede e continuidade da tentativa. |
 | AR9 | Compartilhamento | Comparar autenticação, contratos e telemetria. Validar a extração em ambos os aplicativos ou registrar por que mantê-los separados. |
@@ -42,5 +42,9 @@ O fluxo de [Contas e suporte](../suporte.md) foi dividido entre Identidade, Acad
 ## AR4 · Avaliações e tentativas
 
 A tentativa de prova foi separada em casos de uso de Avaliações, com API, aplicação, domínio e adaptadores próprios. A API manteve rotas, corpos e mensagens. As arestas Avaliações → Aprendizado e Plataforma → Avaliações saíram, e o inventário passou de 816 para 797 exceções. Testes de domínio cobrem o último instante do prazo, o envio único e a correção com alternativas embaralhadas. Testes com commit real verificam envio concorrente, nota e gabarito ocultos até o encerramento e respostas 403 e 404. As exceções restantes da AR4 foram reprogramadas: contratos de Questões na AR5, Acadêmico na AR6 e JPA no domínio legado na AR10. Detalhes em [segundo corte](../arquitetura/modulos.md#segundo-corte--ar4).
+
+## AR5 · Importação e banco editorial
+
+Importação, Questões e Avaliações passaram a se comunicar por contratos, sem mudar rotas, corpos ou códigos de resposta. Sete arestas saíram, Importação ficou fora de ciclos e o inventário passou de 797 para 664 exceções. Testes de integração verificam que PDF, imagens, autoria e histórico de versões são preservados na publicação, na edição e no reuso de questões. A reaplicação da revisão passou para Avaliações e continua corrigindo notas, desempenho e caderno na mesma transação. As consultas SQL do banco editorial a tabelas de outros módulos permanecem e serão avaliadas na AR10. Detalhes em [terceiro corte](../arquitetura/modulos.md#terceiro-corte--ar5).
 
 As regras Angular serão introduzidas nos cortes AR7 e AR8. Para a validação final, cobrir os [cenários compartilhados](compartilhado.md) e a [ficha de suporte](../suporte.md).

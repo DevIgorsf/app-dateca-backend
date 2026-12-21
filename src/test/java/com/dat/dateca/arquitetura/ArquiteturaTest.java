@@ -145,7 +145,7 @@ class ArquiteturaTest {
             regras.add("APP_PERSISTENCIA");
         if (api(origem) && (banco(para) || pacote(para, "persistence") || repositorioConcreto(destino)))
             regras.add("API_BANCO");
-        if (pacote(de, "contracts") && !para.startsWith("java.") && !pacote(para, "contracts"))
+        if (pacote(de, "contracts") && !destino.isPrimitive() && !para.startsWith("java.") && !pacote(para, "contracts"))
             regras.add("CONTRATOS");
         String origemContexto = contexto(de);
         String destinoContexto = contexto(para);

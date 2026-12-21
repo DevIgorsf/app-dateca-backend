@@ -1,5 +1,10 @@
 package com.dat.dateca.importacao.application;
 
+import com.dat.dateca.avaliacoes.contracts.ExamPublicationRequest;
+import com.dat.dateca.avaliacoes.contracts.PublicacaoExames;
+import com.dat.dateca.avaliacoes.contracts.PublicacaoInvalida;
+import com.dat.dateca.avaliacoes.contracts.PublishedExamResult;
+import com.dat.dateca.avaliacoes.contracts.TextoBase;
 import com.dat.dateca.importacao.application.dto.ExamDraftReviewView;
 import com.dat.dateca.importacao.application.dto.ImageContent;
 import com.dat.dateca.importacao.application.dto.ImportJobStatusView;
@@ -16,14 +21,9 @@ import com.dat.dateca.importacao.domain.QuestionImageDraft;
 import com.dat.dateca.importacao.domain.exceptions.CorruptedPdfException;
 import com.dat.dateca.importacao.domain.exceptions.ImportJobNotFoundException;
 import com.dat.dateca.importacao.domain.exceptions.ImportJobStateConflictException;
-import com.dat.dateca.importacao.domain.exceptions.PublishValidationException;
 import com.dat.dateca.importacao.domain.exceptions.UnsupportedFileTypeException;
-import com.dat.dateca.importacao.domain.ports.ExamPublicationPort;
-import com.dat.dateca.importacao.domain.ports.ExamPublicationRequest;
 import com.dat.dateca.importacao.domain.ports.ImportJobDispatcher;
 import com.dat.dateca.importacao.domain.ports.PdfTextExtractionPort;
-import com.dat.dateca.importacao.domain.ports.PublishedExamResult;
-import com.dat.dateca.importacao.infrastructure.persistence.ImportJobRepository;
 import com.dat.dateca.shared.storage.FileStoragePort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,22 +42,22 @@ public class ImportJobApplicationService {
     private static final long MAX_FILE_SIZE_BYTES = 20L * 1024 * 1024;
     private static final int MAX_PAGES = 60;
 
-    private final ImportJobRepository importJobRepository;
+    private final ImportJobs importJobRepository;
     private final FileStoragePort fileStoragePort;
     private final PdfTextExtractionPort pdfTextExtractionPort;
     private final ImportJobDispatcher importJobDispatcher;
-    private final ExamPublicationPort examPublicationPort;
+    private final PublicacaoExames publicacao;
 
-    public ImportJobApplicationService(ImportJobRepository importJobRepository,
+    public ImportJobApplicationService(ImportJobs importJobRepository,
                                         FileStoragePort fileStoragePort,
                                         PdfTextExtractionPort pdfTextExtractionPort,
                                         ImportJobDispatcher importJobDispatcher,
-                                        ExamPublicationPort examPublicationPort) {
+                                        PublicacaoExames publicacao) {
         this.importJobRepository = importJobRepository;
         this.fileStoragePort = fileStoragePort;
         this.pdfTextExtractionPort = pdfTextExtractionPort;
         this.importJobDispatcher = importJobDispatcher;
-        this.examPublicationPort = examPublicationPort;
+        this.publicacao = publicacao;
     }
 
     @Transactional
@@ -97,7 +97,7 @@ public class ImportJobApplicationService {
     @Transactional
     public ExamDraftReviewView createDraft(String title, MultipartFile file, Long author) {
         if (title.isBlank() || title.length() > 255) {
-            throw new PublishValidationException("Informe um título com até 255 caracteres");
+            throw new PublicacaoInvalida("Informe um título com até 255 caracteres");
         }
         ImportJob job = file == null ? new ImportJob("Manual", 0, "", author) : storePdf(file, author);
         job.attachDraft(new ExamDraft(title.strip(), null, null, null, null, null));
@@ -228,7 +228,7 @@ public class ImportJobApplicationService {
         validateDraftForPublication(draft);
 
         ExamPublicationRequest request = buildPublicationRequest(job, draft, publishedByUserId, paraAlunos);
-        PublishedExamResult result = examPublicationPort.publish(request);
+        PublishedExamResult result = publicacao.publicar(request);
 
         job.markPublished(result.examId());
         importJobRepository.save(job);
@@ -343,21 +343,21 @@ public class ImportJobApplicationService {
 
     private void validateDraftForPublication(ExamDraft draft) {
         if (draft.getQuestions().isEmpty()) {
-            throw new PublishValidationException("A prova precisa ter ao menos uma questão para ser publicada");
+            throw new PublicacaoInvalida("A prova precisa ter ao menos uma questão para ser publicada");
         }
         for (QuestionDraft question : draft.getQuestions()) {
             if (question.getStatement() == null || question.getStatement().isBlank()) {
-                throw new PublishValidationException("A questão " + question.getNumber() + " está com o enunciado vazio");
+                throw new PublicacaoInvalida("A questão " + question.getNumber() + " está com o enunciado vazio");
             }
             if (question.isNeedsReview() || question.getAlternatives().stream()
                     .anyMatch(a -> a.getAlternativeText().isBlank() && question.getImages().stream()
                             .noneMatch(img -> a.getLabel().equals(img.getAlternativeLabel())))
                     || question.getImages().stream().anyMatch(img -> img.getAlternativeLabel() != null &&
                             question.getAlternatives().stream().noneMatch(a -> a.getLabel().equals(img.getAlternativeLabel())))) {
-                throw new PublishValidationException("Revise a questão " + question.getNumber());
+                throw new PublicacaoInvalida("Revise a questão " + question.getNumber());
             }
             if (question.getAlternatives().size() < 2) {
-                throw new PublishValidationException("A questão " + question.getNumber() + " precisa de ao menos 2 alternativas");
+                throw new PublicacaoInvalida("A questão " + question.getNumber() + " precisa de ao menos 2 alternativas");
             }
         }
     }
@@ -382,12 +382,13 @@ public class ImportJobApplicationService {
             var base = question.getSharedText();
             String enunciado = base == null ? question.getStatement() : base.text() + "\n\n" + question.getStatement();
             if (enunciado.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 65535) {
-                throw new PublishValidationException("Reduza o enunciado ou o texto-base da questão " + question.getNumber());
+                throw new PublicacaoInvalida("Reduza o enunciado ou o texto-base da questão " + question.getNumber());
             }
             questions.add(new ExamPublicationRequest.QuestionPublicationData(
                     question.getNumber(), enunciado, question.isAnnulled() ? null : question.getCorrectAlternativeLabel(),
                     question.isAnnulled(),
-                    question.getSourcePageNumber(), question.getOrdem(), alternatives, images, question.getTopic(), base, question.getId()));
+                    question.getSourcePageNumber(), question.getOrdem(), alternatives, images, question.getTopic(),
+                    base == null ? null : new TextoBase(base.groupId(), base.text()), question.getId()));
         }
 
         return new ExamPublicationRequest(job.getId(), draft.getTitle(), draft.getInstitution(), draft.getYear(),

@@ -1,6 +1,4 @@
-package com.dat.dateca.domain.question;
-
-import com.fasterxml.jackson.annotation.JsonCreator;
+package com.dat.dateca.questoes.contracts;
 
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -38,7 +36,6 @@ public enum PointsEnum {
         return pointsEnumMap.get(string);
     }
 
-    @JsonCreator
     public static PointsEnum fromString(String value) {
         for (PointsEnum pointsEnum : PointsEnum.values()) {
             if (pointsEnum.getDescription().equalsIgnoreCase(value)) {

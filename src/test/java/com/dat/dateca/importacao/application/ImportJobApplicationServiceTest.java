@@ -7,12 +7,12 @@ import com.dat.dateca.importacao.domain.ExamDraft;
 import com.dat.dateca.importacao.domain.ImportJob;
 import com.dat.dateca.importacao.domain.QuestionDraft;
 import com.dat.dateca.importacao.domain.exceptions.ImportJobStateConflictException;
-import com.dat.dateca.importacao.domain.exceptions.PublishValidationException;
+import com.dat.dateca.avaliacoes.contracts.PublicacaoInvalida;
 import com.dat.dateca.importacao.domain.exceptions.UnsupportedFileTypeException;
-import com.dat.dateca.importacao.domain.ports.ExamPublicationPort;
+import com.dat.dateca.avaliacoes.contracts.PublicacaoExames;
 import com.dat.dateca.importacao.domain.ports.ImportJobDispatcher;
 import com.dat.dateca.importacao.domain.ports.PdfTextExtractionPort;
-import com.dat.dateca.importacao.domain.ports.PublishedExamResult;
+import com.dat.dateca.avaliacoes.contracts.PublishedExamResult;
 import com.dat.dateca.importacao.infrastructure.persistence.ImportJobRepository;
 import com.dat.dateca.shared.storage.FileStoragePort;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,14 +50,14 @@ class ImportJobApplicationServiceTest {
     private ImportJobDispatcher importJobDispatcher;
 
     @Mock
-    private ExamPublicationPort examPublicationPort;
+    private PublicacaoExames publicacao;
 
     private ImportJobApplicationService service;
 
     @BeforeEach
     void setUp() {
         service = new ImportJobApplicationService(
-                importJobRepository, fileStoragePort, pdfTextExtractionPort, importJobDispatcher, examPublicationPort);
+                importJobRepository, fileStoragePort, pdfTextExtractionPort, importJobDispatcher, publicacao);
     }
 
     @Test
@@ -121,7 +121,7 @@ class ImportJobApplicationServiceTest {
         assertThatThrownBy(() -> service.publish(jobId, 1L))
                 .isInstanceOf(ImportJobStateConflictException.class);
 
-        verify(examPublicationPort, never()).publish(any());
+        verify(publicacao, never()).publicar(any());
     }
 
     @Test
@@ -132,7 +132,7 @@ class ImportJobApplicationServiceTest {
         when(importJobRepository.findById(jobId)).thenReturn(Optional.of(job));
 
         assertThatThrownBy(() -> service.publish(jobId, 1L))
-                .isInstanceOf(PublishValidationException.class);
+                .isInstanceOf(PublicacaoInvalida.class);
     }
 
     @Test
@@ -147,7 +147,7 @@ class ImportJobApplicationServiceTest {
         when(importJobRepository.findById(jobId)).thenReturn(Optional.of(job));
 
         assertThatThrownBy(() -> service.publish(jobId, 1L))
-                .isInstanceOf(PublishValidationException.class);
+                .isInstanceOf(PublicacaoInvalida.class);
     }
 
     @Test
@@ -163,7 +163,7 @@ class ImportJobApplicationServiceTest {
         when(importJobRepository.findById(jobId)).thenReturn(Optional.of(job));
 
         UUID examId = UUID.randomUUID();
-        when(examPublicationPort.publish(any())).thenReturn(new PublishedExamResult(examId));
+        when(publicacao.publicar(any())).thenReturn(new PublishedExamResult(examId));
 
         PublishResult result = service.publish(jobId, 9L);
 

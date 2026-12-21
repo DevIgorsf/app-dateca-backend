@@ -251,7 +251,7 @@ class PermissoesIntegracaoTest {
         var curso = new Course(new CourseForm(null, "C" + numero, "Curso", 1, List.of()));
         em.persist(curso);
         var questao = new com.dat.dateca.domain.question.QuestionMultipleChoice("Questão privada",
-                com.dat.dateca.domain.question.PointsEnum.EASY, curso, autor, 'A', "A", "B", "C", "D", "E");
+                com.dat.dateca.questoes.contracts.PointsEnum.EASY, curso, autor, 'A', "A", "B", "C", "D", "E");
         em.persist(questao);
         em.flush();
         String url = "/questao/" + questao.getId();

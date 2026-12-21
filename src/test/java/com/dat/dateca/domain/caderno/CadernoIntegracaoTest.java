@@ -12,7 +12,7 @@ import com.dat.dateca.domain.prova.ProvaResponderForm;
 import com.dat.dateca.domain.prova.ProvaRespostaForm;
 import com.dat.dateca.domain.prova.ProvaService;
 import com.dat.dateca.domain.prova.VisibilidadeProva;
-import com.dat.dateca.domain.question.PointsEnum;
+import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.dat.dateca.domain.student.Student;
 import com.dat.dateca.domain.student.StudentCadastro;
 import com.dat.dateca.domain.student.StudentRepository;

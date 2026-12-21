@@ -1,6 +1,6 @@
 package com.dat.dateca.domain.prova;
 
-import com.dat.dateca.domain.question.PointsEnum;
+import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.dat.dateca.shared.tempo.Fuso;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -250,5 +250,11 @@ public class Prova {
     /** Pontos de cada acerto, definidos pela dificuldade da prova. */
     public int pesoPorAcerto() {
         return getDificuldade().getKey();
+    }
+
+    /** Dia em que o gabarito poderá ser visto; nulo se já estiver liberado ou não tiver data de liberação. */
+    public java.time.LocalDate gabaritoVisivelAPartir(Clock clock) {
+        return isGabaritoDisponivel(clock) || getGabaritoLiberadoEm() == null
+                ? null : getGabaritoLiberadoEm().toLocalDate();
     }
 }

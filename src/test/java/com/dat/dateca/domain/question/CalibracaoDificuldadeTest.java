@@ -1,5 +1,6 @@
 package com.dat.dateca.domain.question;
 
+import com.dat.dateca.questoes.contracts.PointsEnum;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

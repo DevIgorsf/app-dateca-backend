@@ -15,7 +15,6 @@ import com.dat.dateca.importacao.domain.ports.PdfTextExtractionPort;
 import com.dat.dateca.importacao.domain.ports.QuestionExtractionBatch;
 import com.dat.dateca.importacao.domain.ports.QuestionExtractionResult;
 import com.dat.dateca.importacao.domain.ports.VisionExtractionPort;
-import com.dat.dateca.importacao.infrastructure.persistence.ImportJobRepository;
 import com.dat.dateca.shared.storage.FileStoragePort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,12 +51,12 @@ public class PdfImportProcessor {
      */
     private static final int SCANNED_ANSWER_KEY_TAIL_WINDOW = 2;
 
-    private final ImportJobRepository importJobRepository;
+    private final ImportJobs importJobRepository;
     private final PdfTextExtractionPort pdfTextExtractionPort;
     private final VisionExtractionPort visionExtractionPort;
     private final FileStoragePort fileStoragePort;
 
-    public PdfImportProcessor(ImportJobRepository importJobRepository,
+    public PdfImportProcessor(ImportJobs importJobRepository,
                                PdfTextExtractionPort pdfTextExtractionPort,
                                VisionExtractionPort visionExtractionPort,
                                FileStoragePort fileStoragePort) {

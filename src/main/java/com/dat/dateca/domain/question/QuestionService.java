@@ -1,5 +1,6 @@
 package com.dat.dateca.domain.question;
 
+import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.dat.dateca.domain.Pagina;
 
 
@@ -7,10 +8,9 @@ import com.dat.dateca.domain.course.Course;
 import com.dat.dateca.domain.course.CourseRepository;
 import com.dat.dateca.domain.professor.Professor;
 import com.dat.dateca.domain.professor.ProfessorRepository;
-import com.dat.dateca.domain.prova.ProvaInvalidaException;
-import com.dat.dateca.domain.prova.ProvaQuestao;
-import com.dat.dateca.domain.prova.ProvaQuestaoRepository;
 import com.dat.dateca.domain.student.StudentRepository;
+import com.dat.dateca.questoes.contracts.QuestaoDeProva;
+import com.dat.dateca.questoes.contracts.QuestoesDeProva;
 import com.dat.dateca.shared.storage.FileStoragePort;
 import jakarta.persistence.EntityNotFoundException;
 import java.io.IOException;
@@ -49,7 +49,7 @@ public class QuestionService {
     private QuestionAnswerResultRepository questionAnswerResultRepository;
 
     @Autowired
-    private ProvaQuestaoRepository provaQuestoes;
+    private QuestoesDeProva questoesDeProva;
 
     @Autowired
     private FileStoragePort storage;
@@ -114,7 +114,7 @@ public class QuestionService {
     public QuestionMultipleChoiceRandDTO getQuestionAleatoria() {
         var avulsas = questionMultipleChoiceRepository.findIdsOfMultipleChoiceQuestions();
         var agora = LocalDateTime.now();
-        var deProvas = provaQuestoes.idsParaQuiz(agora.toLocalDate(), agora.toLocalTime());
+        var deProvas = questoesDeProva.abertasAoQuiz(agora);
         int total = avulsas.size() + deProvas.size();
         if (total == 0) {
             throw new EntityNotFoundException("Nenhuma questão disponível para o quiz");
@@ -125,18 +125,22 @@ public class QuestionService {
                     .orElseThrow(EntityNotFoundException::new);
             return new QuestionMultipleChoiceRandDTO(question);
         }
-        return new QuestionMultipleChoiceRandDTO(questaoDeProva(deProvas.get(index - avulsas.size()), agora), storage);
+        var questao = questaoDeProva(deProvas.get(index - avulsas.size()), agora);
+        return new QuestionMultipleChoiceRandDTO(questao, questoesDeProva.imagens(questao.id()).stream()
+                .map(i -> i.chave() == null ? new ImageQuestionDTO(null, null, i.conteudo(), "image/jpeg", null)
+                        : new ImageQuestionDTO(null, null, storage.load(i.chave()), i.contentType(), i.alternativa()))
+                .toList());
     }
 
-    private ProvaQuestao questaoDeProva(UUID id, LocalDateTime agora) {
-        return provaQuestoes.buscarParaQuiz(id, agora.toLocalDate(), agora.toLocalTime())
+    private QuestaoDeProva questaoDeProva(UUID id, LocalDateTime agora) {
+        return questoesDeProva.abertaAoQuiz(id, agora)
                 .orElseThrow(() -> new EntityNotFoundException("Questão indisponível para o quiz"));
     }
 
     @Transactional
     public QuestionAnswerDTO answerQuestion(String id, String answer, String registrationNumber) {
         if (answer == null || !answer.matches("[A-Ea-e]")) {
-            throw new ProvaInvalidaException("Selecione uma alternativa válida");
+            throw new QuestaoInvalidaException("Selecione uma alternativa válida");
         }
         char escolha = Character.toUpperCase(answer.charAt(0));
         char gabarito;
@@ -148,7 +152,7 @@ public class QuestionService {
             avulsaId = id.matches("[0-9]+") ? Long.valueOf(id) : null;
             provaId = avulsaId == null ? UUID.fromString(id) : null;
         } catch (IllegalArgumentException e) {
-            throw new ProvaInvalidaException("Identificador de questão inválido");
+            throw new QuestaoInvalidaException("Identificador de questão inválido");
         }
         if (avulsaId != null) {
             var q = questionMultipleChoiceRepository.findById(avulsaId)
@@ -159,11 +163,11 @@ public class QuestionService {
         } else {
             var q = questaoDeProva(provaId, LocalDateTime.now());
             if (!q.possuiAlternativa(escolha)) {
-                throw new ProvaInvalidaException("Selecione uma alternativa válida");
+                throw new QuestaoInvalidaException("Selecione uma alternativa válida");
             }
-            gabarito = Character.toUpperCase(q.getCorrectAnswer());
-            dificuldade = q.getProva().getDificuldade();
-            resultado = new QuestionAnswerResult(q.getId(), escolha == gabarito);
+            gabarito = Character.toUpperCase(q.gabarito());
+            dificuldade = q.dificuldade();
+            resultado = new QuestionAnswerResult(q.id(), escolha == gabarito);
         }
         var aluno = studentRepository.findByUserLogin(registrationNumber);
         // Professores e administradores podem testar o quiz, mas só respostas de alunos pontuam e entram nas estatísticas.

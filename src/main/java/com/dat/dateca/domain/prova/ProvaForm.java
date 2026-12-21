@@ -1,6 +1,6 @@
 package com.dat.dateca.domain.prova;
 
-import com.dat.dateca.domain.question.PointsEnum;
+import com.dat.dateca.questoes.contracts.PointsEnum;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;

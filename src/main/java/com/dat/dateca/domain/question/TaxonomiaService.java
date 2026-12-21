@@ -1,6 +1,5 @@
 package com.dat.dateca.domain.question;
 
-import com.dat.dateca.domain.prova.*;
 import com.dat.dateca.domain.user.*;
 import jakarta.persistence.EntityManager;
 import jakarta.validation.constraints.*;
@@ -27,7 +26,7 @@ public class TaxonomiaService {
     public record Catalogo(long versao, Collection<Termo> termos) {}
 
     private void admin(User usuario) {
-        if (usuario.getRoles()!=RoleEnum.ADMIN) throw new ProvaAccessDeniedException();
+        if (usuario.getRoles()!=RoleEnum.ADMIN) throw new QuestaoAcessoNegadoException();
     }
 
     public long avancar() {
@@ -78,20 +77,20 @@ public class TaxonomiaService {
         var nivel=nivel(id);
         var antigo=db.queryForList("select termo_id from tax_nome where nivel=? and nome=?",Long.class,nivel,nome);
         if (antigo.isEmpty()) db.update("insert into tax_nome values (?,?,?)",nivel,nome,id);
-        else if (antigo.getFirst()!=id) throw new ProvaConflitoException("Nome já associado a outro termo. Confira a mesclagem.");
+        else if (antigo.getFirst()!=id) throw new QuestaoConflitoException("Nome já associado a outro termo. Confira a mesclagem.");
         if (principal) db.update("update tax_termo set nome=? where id=?",nome,id);
     }
 
     private String nivel(long id) {
         return db.queryForList("select nivel from tax_termo where id=? and destino is null",String.class,id)
-                .stream().findFirst().orElseThrow(()->new ProvaInvalidaException("Termo indisponível."));
+                .stream().findFirst().orElseThrow(()->new QuestaoInvalidaException("Termo indisponível."));
     }
 
     public Mescla simular(User usuario,long origem,long destino) {
         admin(usuario);
         String nivel=nivel(origem);
         if (origem==destino || !nivel.equals(nivel(destino)))
-            throw new ProvaInvalidaException("Selecione dois termos distintos do mesmo nível.");
+            throw new QuestaoInvalidaException("Selecione dois termos distintos do mesmo nível.");
         String campo=Nivel.valueOf(nivel).name().toLowerCase(Locale.ROOT)+"_id";
         int fichas=db.queryForObject("select count(*) from tax_ficha where "+campo+"=?",Integer.class,origem);
         int respostas=db.queryForObject("select count(*) from desempenho_questao d join tax_questao q on q.id=d.prova_questao_id where q."+campo+"=?",Integer.class,origem);
@@ -102,7 +101,7 @@ public class TaxonomiaService {
         admin(usuario);
         db.queryForObject("select versao from tax_versao where id=1 for update",Long.class);
         if (!simular(usuario,previa.origem(),previa.destino()).equals(previa))
-            throw new ProvaConflitoException("O catálogo ou o impacto mudou. Confira a prévia novamente.");
+            throw new QuestaoConflitoException("O catálogo ou o impacto mudou. Confira a prévia novamente.");
         db.update("update tax_nome set termo_id=? where termo_id=?",previa.destino(),previa.origem());
         db.update("update tax_termo set destino=? where id=? or destino=?",previa.destino(),previa.origem(),previa.origem());
         avancar();

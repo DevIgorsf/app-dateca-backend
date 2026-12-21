@@ -1,4 +1,4 @@
-package com.dat.dateca.importacao.domain.ports;
+package com.dat.dateca.avaliacoes.contracts;
 
 import java.util.UUID;
 

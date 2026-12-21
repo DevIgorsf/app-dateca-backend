@@ -3,7 +3,8 @@ package com.dat.dateca.importacao.application.dto;
 import com.dat.dateca.importacao.domain.ExamDraft;
 import com.dat.dateca.importacao.domain.ImportJob;
 
-import com.dat.dateca.exam.domain.Exam;
+import com.dat.dateca.avaliacoes.contracts.ExamePublicado;
+import com.dat.dateca.shared.SharedText;
 import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
@@ -16,27 +17,28 @@ public record ExamDraftReviewView(UUID importJobId, String title, String institu
     }
 
     /** Usa os IDs do editor para comparar a publicação sem expor chaves do armazenamento. */
-    public static ExamDraftReviewView comparacao(Exam exam, ImportJob job) {
+    public static ExamDraftReviewView comparacao(ExamePublicado exam, ImportJob job) {
         var figuras = new HashMap<String, UUID>();
         job.getExamDraft().getQuestions().forEach(q ->
                 q.getImages().forEach(img -> figuras.put(img.getStorageKey(), img.getId())));
-        var questions = exam.getQuestions().stream().map(q -> {
-            var base = q.getSharedText();
-            String texto = q.getStatement();
+        var questions = exam.questions().stream().map(q -> {
+            var base = q.sharedText();
+            String texto = q.statement();
             if (base != null && texto.startsWith(base.text() + "\n\n")) {
                 texto = texto.substring(base.text().length() + 2);
             }
-            return new QuestionDraftView(q.getSourceDraftQuestionId() != null ? q.getSourceDraftQuestionId() : q.getId(),
-                    q.getNumber(), texto, q.getCorrectAlternativeLabel() == null,
-                    q.getCorrectAlternativeLabel(), q.getSourcePageNumber(), false,
-                    q.getAlternatives().stream().map(a ->
-                            new AlternativeDraftView(a.getId(), a.getLabel(), a.getAlternativeText())).toList(),
-                    q.getImages().stream().map(img -> new QuestionImageView(
-                            figuras.getOrDefault(img.getStorageKey(), img.getId()), img.getContentType(),
-                            img.getAlternativeLabel())).toList(), q.getTopic(), base);
+            return new QuestionDraftView(q.draftQuestionId() != null ? q.draftQuestionId() : q.id(),
+                    q.number(), texto, q.correctAlternativeLabel() == null,
+                    q.correctAlternativeLabel(), q.sourcePageNumber(), false,
+                    q.alternatives().stream().map(a ->
+                            new AlternativeDraftView(a.id(), a.label(), a.text())).toList(),
+                    q.images().stream().map(img -> new QuestionImageView(
+                            figuras.getOrDefault(img.storageKey(), img.id()), img.contentType(),
+                            img.alternativeLabel())).toList(), q.topic(),
+                    base == null ? null : new SharedText(base.groupId(), base.text()));
         }).toList();
-        return new ExamDraftReviewView(job.getId(), exam.getTitle(), exam.getInstitution(), exam.getYear(),
-                exam.getEdition(), exam.getSubjectArea(), questions, null);
+        return new ExamDraftReviewView(job.getId(), exam.title(), exam.institution(), exam.year(),
+                exam.edition(), exam.subjectArea(), questions, null);
     }
 
     public static ExamDraftReviewView from(ImportJob job) {

@@ -25,9 +25,6 @@ public class QuestionController {
     private QuestionService questionService;
 
     @Autowired
-    private ImageQuestionRepository imageQuestionRepository;
-
-    @Autowired
     private QuestaoBancoService questaoBancoService;
 
     @PostMapping

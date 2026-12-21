@@ -1,5 +1,6 @@
 package com.dat.dateca.avaliacoes.api;
 
+import com.dat.dateca.avaliacoes.contracts.PublicacaoInvalida;
 import com.dat.dateca.domain.prova.ProvaAccessDeniedException;
 import com.dat.dateca.domain.prova.ProvaConflitoException;
 import com.dat.dateca.domain.prova.ProvaInvalidaException;
@@ -41,7 +42,7 @@ class ErrosAvaliacoes {
         return erro(HttpStatus.CONFLICT, e, request);
     }
 
-    @ExceptionHandler({ProvaInvalidaException.class, SimuladoInvalidoException.class})
+    @ExceptionHandler({ProvaInvalidaException.class, SimuladoInvalidoException.class, PublicacaoInvalida.class})
     ResponseEntity<StandardError> invalido(RuntimeException e, HttpServletRequest request) {
         return erro(HttpStatus.BAD_REQUEST, e, request);
     }

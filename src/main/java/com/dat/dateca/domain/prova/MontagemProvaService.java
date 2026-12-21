@@ -1,10 +1,11 @@
 package com.dat.dateca.domain.prova;
 
-import com.dat.dateca.domain.question.PointsEnum;
-import com.dat.dateca.domain.question.QuestaoBancoDTO.Origem;
-import com.dat.dateca.domain.question.QuestionMultipleChoiceRepository;
+import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.dat.dateca.domain.user.RoleEnum;
 import com.dat.dateca.domain.user.User;
+import com.dat.dateca.questoes.contracts.Classificacoes;
+import com.dat.dateca.questoes.contracts.OrigemQuestao;
+import com.dat.dateca.questoes.contracts.QuestoesAvulsas;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.RequiredArgsConstructor;
@@ -26,13 +27,13 @@ import java.util.stream.Collectors;
 public class MontagemProvaService {
     private final ProvaRepository provas;
     private final ProvaQuestaoRepository questoes;
-    private final QuestionMultipleChoiceRepository avulsas;
+    private final QuestoesAvulsas avulsas;
     private final ApplicationEventPublisher eventos;
     private final Clock clock;
-    private final com.dat.dateca.domain.question.TaxonomiaService taxonomia;
-    private final com.dat.dateca.domain.question.CorrecaoBanco correcoes;
+    private final Classificacoes classificacoes;
+    private final CorrecoesPublicadas correcoes;
 
-    public record Item(@NotNull Origem origem, @NotBlank String id) {}
+    public record Item(@NotNull OrigemQuestao origem, @NotBlank String id) {}
     public record Pedido(@NotBlank @Size(max = 255) String titulo,
                          @NotBlank @Size(max = 255) String disciplina, @NotNull PointsEnum dificuldade,
                          @Min(1) @Max(Prova.DURACAO_MAXIMA_MINUTOS) Integer duracaoMinutos,
@@ -66,7 +67,7 @@ public class MontagemProvaService {
         var idsAvulsas = new HashSet<Long>();
         for (Item item : pedido.questoes()) {
             try {
-                boolean nova = item.origem() == Origem.PROVA ? idsProva.add(UUID.fromString(item.id()))
+                boolean nova = item.origem() == OrigemQuestao.PROVA ? idsProva.add(UUID.fromString(item.id()))
                         : idsAvulsas.add(Long.valueOf(item.id()));
                 if (!nova) throw new ProvaInvalidaException("Questão repetida.");
             } catch (IllegalArgumentException e) {
@@ -76,8 +77,7 @@ public class MontagemProvaService {
 
         var deProvas = questoes.findAllById(idsProva).stream()
                 .collect(Collectors.toMap(ProvaQuestao::getId, Function.identity()));
-        var soltas = avulsas.findAllById(idsAvulsas).stream()
-                .collect(Collectors.toMap(q -> q.getId(), Function.identity()));
+        var soltas = avulsas.porId(idsAvulsas);
         var form = new ProvaForm(pedido.titulo().trim(), null, pedido.disciplina().trim(), pedido.dificuldade(),
                 null, List.of(), pedido.dataAbertura(), null, fim, null, visibilidade, null,
                 pedido.duracaoMinutos(), pedido.gabaritoAoFinal());
@@ -87,7 +87,7 @@ public class MontagemProvaService {
         for (Item item : pedido.questoes()) {
             int ordem = prova.getQuestoes().size();
             ProvaQuestao copia;
-            if (item.origem() == Origem.PROVA) {
+            if (item.origem() == OrigemQuestao.PROVA) {
                 var q = deProvas.get(UUID.fromString(item.id()));
                 if (q == null || (!admin && !usuario.getId().equals(q.getProva().getUsuarioImportadorId()))) {
                     throw new ProvaAccessDeniedException();
@@ -101,10 +101,10 @@ public class MontagemProvaService {
             } else {
                 var q = soltas.get(Long.valueOf(item.id()));
                 if (q == null) throw new ProvaInvalidaException("Questão avulsa indisponível.");
-                copia = new ProvaQuestao(prova, new ProvaQuestaoForm(q.getStatement(), q.getAlternativeA(),
-                        q.getAlternativeB(), q.getAlternativeC(), q.getAlternativeD(), q.getAlternativeE(),
-                        q.getCorrectAnswer(), null), ordem);
-                if (q.getImages() != null) q.getImages().forEach(i -> copia.getImagens().add(i.getImagem()));
+                copia = new ProvaQuestao(prova, new ProvaQuestaoForm(q.enunciado(), q.alternativas().get(0),
+                        q.alternativas().get(1), q.alternativas().get(2), q.alternativas().get(3),
+                        q.alternativas().get(4), q.gabarito(), null), ordem);
+                copia.getImagens().addAll(q.imagens());
             }
             int alternativas = 0;
             for (char letra = 'A'; letra <= 'E'; letra++) if (copia.possuiAlternativa(letra)) alternativas++;
@@ -116,7 +116,7 @@ public class MontagemProvaService {
         }
         provas.saveAndFlush(prova);
         for (int n=0;n<pedido.questoes().size();n++) {
-            taxonomia.copiar(pedido.questoes().get(n).id(),prova.getQuestoes().get(n).getId());
+            classificacoes.copiar(pedido.questoes().get(n).id(),prova.getQuestoes().get(n).getId());
         }
         return prova;
     }

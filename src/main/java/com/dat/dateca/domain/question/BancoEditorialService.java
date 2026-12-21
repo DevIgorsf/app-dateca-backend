@@ -1,13 +1,11 @@
 package com.dat.dateca.domain.question;
 
-import com.dat.dateca.domain.prova.*;
 import com.dat.dateca.domain.student.StudentRepository;
 import com.dat.dateca.domain.user.RoleEnum;
 import com.dat.dateca.domain.user.User;
-import com.dat.dateca.importacao.application.dto.ExamDraftReviewView;
-import com.dat.dateca.importacao.domain.*;
-import com.dat.dateca.importacao.infrastructure.persistence.ImportJobRepository;
-import com.dat.dateca.shared.storage.FileStoragePort;
+import com.dat.dateca.identidade.contracts.ContaAutenticada;
+import com.dat.dateca.identidade.contracts.Papel;
+import com.dat.dateca.questoes.contracts.QuestoesDeProva;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.constraints.*;
 import lombok.RequiredArgsConstructor;
@@ -24,14 +22,9 @@ import java.util.*;
 @Transactional
 public class BancoEditorialService {
     private final NamedParameterJdbcTemplate jdbc;
-    private final ProvaQuestaoRepository provas;
+    private final QuestoesDeProva deProvas;
     private final QuestionMultipleChoiceRepository avulsas;
     private final StudentRepository alunos;
-    private final ProvaSubmissaoRepository submissoes;
-    private final ImportJobRepository jobs;
-    private final ProvaRepository atividades;
-    private final FileStoragePort arquivos;
-    private final CorrecaoBanco correcoes;
     private final TaxonomiaService taxonomia;
 
     public record Ficha(@NotNull @Size(max=100) String disciplina, @NotNull @Size(max=100) String especialidade,
@@ -45,14 +38,26 @@ public class BancoEditorialService {
                            Integer entregas, Integer aumentos, Integer reducoes, LocalDateTime publicadaEm, Long aprovador) {}
     public record Candidato(String id, String titulo, String provaId, int numero, String enunciado, int percentual) {}
 
-    private Map<String, Object> escopo(User user) {
-        if (user.getRoles() != RoleEnum.ADMIN && user.getRoles() != RoleEnum.PROFESSOR)
+    private static Map<String, Object> escopo(User user) {
+        return escopo(new ContaAutenticada(user.getId(), Papel.valueOf(user.getRoles().name())));
+    }
+
+    private static Map<String, Object> escopo(ContaAutenticada conta) {
+        if (conta.papel() != Papel.ADMIN && conta.papel() != Papel.PROFESSOR)
             throw new AccessDeniedException("Acesso restrito ao painel");
-        return new HashMap<>(Map.of("admin", user.getRoles() == RoleEnum.ADMIN, "usuario", user.getId()));
+        return new HashMap<>(Map.of("admin", conta.papel() == Papel.ADMIN, "usuario", conta.contaId()));
     }
 
     private void autorizar(User user, Collection<String> ids) {
-        var params = escopo(user);
+        autorizar(escopo(user), ids);
+    }
+
+    /** Recusa o pedido se alguma questão estiver fora do banco visível à conta. */
+    public void autorizar(ContaAutenticada conta, Collection<String> ids) {
+        autorizar(escopo(conta), ids);
+    }
+
+    private void autorizar(Map<String, Object> params, Collection<String> ids) {
         params.put("ids", ids);
         var total = jdbc.queryForObject(QuestaoBancoService.BASE + "select count(*) from banco where id in (:ids)", params, Long.class);
         if (total == null || total != ids.size()) throw new AccessDeniedException("Questão fora do seu banco.");
@@ -60,9 +65,9 @@ public class BancoEditorialService {
 
     public void salvar(User user, List<String> ids, Ficha f, boolean lote) {
         autorizar(user, ids);
-        if (!lote && ids.size() != 1) throw new ProvaInvalidaException("Edite uma resolução de cada vez.");
+        if (!lote && ids.size() != 1) throw new QuestaoInvalidaException("Edite uma resolução de cada vez.");
         if (!f.especialidade().isBlank() && f.disciplina().isBlank())
-            throw new ProvaInvalidaException("Informe a disciplina da especialidade.");
+            throw new QuestaoInvalidaException("Informe a disciplina da especialidade.");
         taxonomia.avancar();
         String disciplina=taxonomia.registrar(TaxonomiaService.Nivel.DISCIPLINA,f.disciplina());
         String especialidade=taxonomia.registrar(TaxonomiaService.Nivel.ESPECIALIDADE,f.especialidade());
@@ -104,7 +109,7 @@ public class BancoEditorialService {
     public void relatar(User user, String id, Relato relato) {
         if (user.getRoles() != RoleEnum.STUDENT) throw new AccessDeniedException("Apenas alunos.");
         if (!List.of("Gabarito","Enunciado","Alternativas","Imagem","Outro").contains(relato.motivo()))
-            throw new ProvaInvalidaException("Motivo inválido.");
+            throw new QuestaoInvalidaException("Motivo inválido.");
         var aluno = alunos.findByUserLogin(user.getLogin());
         if (aluno == null) throw new AccessDeniedException("Aluno não encontrado.");
         if (id.matches("[1-9][0-9]{0,17}")) {
@@ -112,11 +117,9 @@ public class BancoEditorialService {
         } else {
             UUID chave = uuid(id);
             var agora = LocalDateTime.now();
-            if (provas.buscarParaQuiz(chave, agora.toLocalDate(), agora.toLocalTime()).isEmpty()) {
-                var q = provas.findById(chave).orElseThrow(EntityNotFoundException::new);
-                if (!submissoes.existsByProva_IdAndStudentId(q.getProva().getId(), aluno.getId()))
-                    throw new AccessDeniedException("Prova indisponível.");
-            }
+            if (deProvas.abertaAoQuiz(chave, agora).isEmpty()
+                    && !deProvas.respondidaPor(chave, aluno.getId()).orElseThrow(EntityNotFoundException::new))
+                throw new AccessDeniedException("Prova indisponível.");
         }
         jdbc.update("""
             insert into questao_revisao(questao,usuario_id,motivo,descricao) values (:id,:user,:tipo,:texto)
@@ -149,10 +152,10 @@ public class BancoEditorialService {
     public void decidir(User user, long id, Decisao d) {
         if (user.getRoles() != RoleEnum.ADMIN) throw new AccessDeniedException("Somente administradores podem concluir a revisão.");
         if (!List.of("EM_ANALISE","RESOLVIDA","DESCARTADA","ABERTA").contains(d.estado()))
-            throw new ProvaInvalidaException("Estado inválido.");
+            throw new QuestaoInvalidaException("Estado inválido.");
         if (jdbc.queryForObject("select count(*) from questao_revisao where id=:id and length(questao)=36",
                 Map.of("id",id),Integer.class)>0)
-            throw new ProvaInvalidaException("Simule a decisão antes de publicar.");
+            throw new QuestaoInvalidaException("Simule a decisão antes de publicar.");
         if (jdbc.update("update questao_revisao set estado=:e, parecer=:p where id=:id",
                 Map.of("e",d.estado(),"p",d.parecer().strip(),"id",id)) == 0) throw new EntityNotFoundException();
     }
@@ -177,77 +180,6 @@ public class BancoEditorialService {
             var id = UUID.fromString(valor);
             if (id.toString().equals(valor)) return id;
         } catch (IllegalArgumentException ignored) { }
-        throw new ProvaInvalidaException("Identificador inválido.");
-    }
-
-    public ExamDraftReviewView copiar(User user, String id, UUID jobId, UUID provaId) {
-        autorizar(user, List.of(id));
-        if (provaId != null) {
-            if (user.getRoles() != RoleEnum.ADMIN) throw new AccessDeniedException("Edição restrita.");
-            var prova = atividades.findLockedById(provaId).orElseThrow(EntityNotFoundException::new);
-            if (!prova.importadaComOrigem() || prova.getProximaVersaoId() != null ||
-                    !jobId.equals(prova.getQuestoes().getFirst().getOrigem().getExam().getSourceImportJobId()))
-                throw new ProvaConflitoException("Abra a versão atual da prova.");
-        }
-        var job = jobs.findById(jobId).orElseThrow(EntityNotFoundException::new);
-        if (provaId == null && (!job.isReadyForReview() || !user.getId().equals(job.getCreatedByUserId())))
-            throw new AccessDeniedException("Rascunho indisponível.");
-        var draft = job.getExamDraft();
-        var lista = draft.getQuestions();
-        int numero = lista.stream().map(QuestionDraft::getNumber).filter(Objects::nonNull).max(Integer::compare).orElse(0) + 1;
-        QuestionDraft nova;
-        if (id.matches("[0-9]+")) {
-            var q = avulsas.findById(Long.valueOf(id)).orElseThrow(EntityNotFoundException::new);
-            nova = criar(numero, lista.size(), q.getStatement(), q.getCorrectAnswer(), q.getAlternativeA(),
-                    q.getAlternativeB(), q.getAlternativeC(), q.getAlternativeD(), q.getAlternativeE());
-            for (var img : q.getImages()) anexar(nova, img.getImagem());
-        } else {
-            var q = provas.findById(uuid(id)).orElseThrow(EntityNotFoundException::new);
-            var dados = correcoes.paraCopia(q);
-            if (q.getOrigem() != null) {
-                var original = q.getOrigem();
-                String texto = dados.texto();
-                var base = original.getSharedText();
-                if (base != null && texto.startsWith(base.text() + "\n\n")) {
-                    texto = texto.substring(base.text().length() + 2);
-                }
-                nova = new QuestionDraft(numero, texto, false, dados.correta(), null, true, lista.size());
-                if (base != null) nova.setSharedText(new com.dat.dateca.shared.SharedText(UUID.randomUUID(), base.text()));
-                for (var opcao : original.getAlternatives()) {
-                    nova.addAlternative(new AlternativeDraft(opcao.getLabel(), opcao.getAlternativeText(),
-                            nova.getAlternatives().size()));
-                }
-                nova.setTopic(original.getTopic());
-                for (var img : q.getOrigem().getImages()) {
-                    var copia = new QuestionImageDraft(img.getStorageKey(),img.getContentType(),img.getOrdem());
-                    copia.setAlternativeLabel(img.getAlternativeLabel());
-                    nova.addImage(copia);
-                }
-            } else {
-                nova = criar(numero, lista.size(), dados.texto(), dados.correta(), q.getAlternativeA(),
-                        q.getAlternativeB(), q.getAlternativeC(), q.getAlternativeD(), q.getAlternativeE());
-                for (var img : q.getImagens()) anexar(nova,img);
-            }
-        }
-        var temas = jdbc.queryForList("select assunto from tax_ficha where questao=:id and assunto<>''",
-                Map.of("id",id),String.class);
-        if (!temas.isEmpty()) nova.setTopic(temas.getFirst());
-        draft.addQuestion(nova);
-        return ExamDraftReviewView.from(jobs.saveAndFlush(job));
-    }
-
-    private QuestionDraft criar(int numero, int ordem, String texto, Character correta, String... opcoes) {
-        var q = new QuestionDraft(numero,texto,false,correta,null,true,ordem);
-        for (int i=0; i<opcoes.length; i++) {
-            if (opcoes[i] != null && !opcoes[i].isBlank()) q.addAlternative(new AlternativeDraft((char)('A'+i),opcoes[i],i));
-        }
-        return q;
-    }
-
-    private void anexar(QuestionDraft q, byte[] imagem) {
-        boolean png = imagem.length >= 4 && imagem[0] == (byte) 0x89 && imagem[1] == 'P'
-                && imagem[2] == 'N' && imagem[3] == 'G';
-        String chave = arquivos.store(imagem, png ? "banco.png" : "banco.jpg");
-        q.addImage(new QuestionImageDraft(chave, png ? "image/png" : "image/jpeg", q.getImages().size()));
+        throw new QuestaoInvalidaException("Identificador inválido.");
     }
 }

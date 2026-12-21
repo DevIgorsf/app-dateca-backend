@@ -1,5 +1,6 @@
 package com.dat.dateca.domain.desempenho;
 
+import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.dat.dateca.domain.prova.Prova;
 import com.dat.dateca.domain.prova.ProvaForm;
 import com.dat.dateca.domain.prova.ProvaQuestaoForm;
@@ -75,7 +76,7 @@ class DesempenhoRegistroIntegracaoTest {
         var previa=taxonomia.simular(admin,origem,destino);
         assertThat(previa.respostas()).isOne();
         taxonomia.nome(admin,destino,"Hipertensão arterial",true);
-        assertThatThrownBy(()->taxonomia.mesclar(admin,previa)).isInstanceOf(com.dat.dateca.domain.prova.ProvaConflitoException.class);
+        assertThatThrownBy(()->taxonomia.mesclar(admin,previa)).isInstanceOf(com.dat.dateca.domain.question.QuestaoConflitoException.class);
         taxonomia.mesclar(admin,taxonomia.simular(admin,origem,destino));
         em.clear();
         assertThat(banco.listar(admin,0,10,"padrao,desc","HAS","Medicina","","PROVA").content())
@@ -86,7 +87,7 @@ class DesempenhoRegistroIntegracaoTest {
         assertThat(consulta.evolucaoDoAluno(aluno,4,true).topicos().getFirst().topico()).isEqualTo("Hipertensão arterial");
         assertThat(consulta.evolucaoDaTurma(admin,4,prova.getId(),"Medicina",true).totais().respondidas()).isOne();
         assertThatThrownBy(()->taxonomia.catalogo(new User(2L,"docente","teste",RoleEnum.PROFESSOR)))
-                .isInstanceOf(com.dat.dateca.domain.prova.ProvaAccessDeniedException.class);
+                .isInstanceOf(com.dat.dateca.domain.question.QuestaoAcessoNegadoException.class);
     }
 
     @Test

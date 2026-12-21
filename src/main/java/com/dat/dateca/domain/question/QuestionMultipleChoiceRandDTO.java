@@ -1,7 +1,6 @@
 package com.dat.dateca.domain.question;
 
-import com.dat.dateca.domain.prova.ProvaQuestao;
-import com.dat.dateca.shared.storage.FileStoragePort;
+import com.dat.dateca.questoes.contracts.QuestaoDeProva;
 import java.io.Serializable;
 
 import java.util.List;
@@ -34,22 +33,8 @@ public record QuestionMultipleChoiceRandDTO(
         );
     }
 
-    public QuestionMultipleChoiceRandDTO(ProvaQuestao q, FileStoragePort storage) {
-        this(q.getId(), q.getStatement(), q.getAlternativeA(), q.getAlternativeB(), q.getAlternativeC(),
-                q.getAlternativeD(), q.getAlternativeE(), q.getOrigem() == null ? q.getImagens().stream()
-                        .map(bytes -> new ImageQuestionDTO(null, null, bytes, "image/jpeg", null)).toList() :
-                q.getOrigem().getImages().stream()
-                        .map(i -> new ImageQuestionDTO(null, null, storage.load(i.getStorageKey()), i.getContentType(), i.getAlternativeLabel()))
-                        .toList(),
-                q.getProva().getTitulo(),
-                numeroNaProva(q));
-    }
-
-    // Questões importadas mantêm a numeração do caderno original, mesmo com anuladas omitidas.
-    private static Integer numeroNaProva(ProvaQuestao q) {
-        if (q.getOrigem() != null && q.getOrigem().getNumber() != null) {
-            return q.getOrigem().getNumber();
-        }
-        return q.getOrdem() + 1;
+    public QuestionMultipleChoiceRandDTO(QuestaoDeProva q, List<ImageQuestionDTO> imagens) {
+        this(q.id(), q.enunciado(), q.alternativa('A'), q.alternativa('B'), q.alternativa('C'), q.alternativa('D'),
+                q.alternativa('E'), imagens, q.provaTitulo(), q.numero());
     }
 }

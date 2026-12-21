@@ -1,6 +1,7 @@
 package com.dat.dateca.domain.prova;
 
-import com.dat.dateca.domain.question.PointsEnum;
+import com.dat.dateca.questoes.contracts.OrigemQuestao;
+import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.dat.dateca.infra.config.ClockConfig;
 import com.dat.dateca.domain.student.Student;
 import com.dat.dateca.domain.student.StudentCadastro;
@@ -38,7 +39,7 @@ class ProvaTentativaIntegracaoTest {
         var fonte = prova(null, false);
         fonte.registrarImportador(82L);
         var original = fonte.getQuestoes().getFirst();
-        var item = new MontagemProvaService.Item(com.dat.dateca.domain.question.QuestaoBancoDTO.Origem.PROVA, original.getId().toString());
+        var item = new MontagemProvaService.Item(OrigemQuestao.PROVA, original.getId().toString());
         var pedido = new MontagemProvaService.Pedido("Montada", "Geral", PointsEnum.EASY, 30,
                 null, null, false, true, List.of(item));
         assertThatThrownBy(() -> montagem.publicar(pedido, professor)).isInstanceOf(ProvaAccessDeniedException.class);

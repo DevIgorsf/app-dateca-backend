@@ -4,7 +4,7 @@ import com.dat.dateca.domain.prova.*;
 import com.dat.dateca.domain.user.User;
 import com.dat.dateca.domain.user.RoleEnum;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import com.dat.dateca.domain.question.PointsEnum;
+import com.dat.dateca.questoes.contracts.PointsEnum;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

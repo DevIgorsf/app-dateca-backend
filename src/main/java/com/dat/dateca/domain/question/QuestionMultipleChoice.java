@@ -1,5 +1,6 @@
 package com.dat.dateca.domain.question;
 
+import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.dat.dateca.domain.course.Course;
 import com.dat.dateca.domain.professor.Professor;
 import jakarta.persistence.*;

@@ -1,5 +1,6 @@
 package com.dat.dateca.domain.question;
 
+import com.dat.dateca.questoes.contracts.PointsEnum;
 import jakarta.annotation.Nullable;
 
 import java.util.List;

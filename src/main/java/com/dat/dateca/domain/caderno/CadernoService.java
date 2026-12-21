@@ -65,11 +65,11 @@ public class CadernoService {
     }
 
     /** Retira apenas o erro da entrega corrigida, preservando erros de outras fontes. */
-    public void corrigirEntrega(DesempenhoQuestao linha, Prova prova, boolean correta) {
+    public void corrigirEntrega(DesempenhoQuestao linha, LocalDate visivelAPartir, boolean correta) {
         if (linha.isAcertou() == correta) return;
         linha.corrigir(correta);
         if (!correta) {
-            registrarErro(linha, visivelAPartir(prova));
+            registrarErro(linha, visivelAPartir);
             return;
         }
         var chave = CadernoItem.chave(linha.getProvaQuestaoId(), linha.getOrigemId());
@@ -213,10 +213,7 @@ public class CadernoService {
 
     /** No modo prova, o erro só aparece no dia em que o gabarito é liberado. */
     private LocalDate visivelAPartir(Prova prova) {
-        if (prova.isGabaritoDisponivel(clock) || prova.getGabaritoLiberadoEm() == null) {
-            return null;
-        }
-        return prova.getGabaritoLiberadoEm().toLocalDate();
+        return prova.gabaritoVisivelAPartir(clock);
     }
 
     private LocalDate hoje() {

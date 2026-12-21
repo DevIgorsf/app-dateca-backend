@@ -2,7 +2,6 @@ package com.dat.dateca.domain.course;
 
 import com.dat.dateca.domain.professor.Professor;
 import com.dat.dateca.domain.professor.ProfessorDTO;
-import com.dat.dateca.domain.question.Question;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -25,8 +24,6 @@ public class Course {
     @org.hibernate.annotations.BatchSize(size = 100)
     @ManyToMany
     List<Professor> professorList;
-    @OneToMany(mappedBy="course")
-    List<Question> questionList;
 
     public Course(CourseForm courseForm) {
         this.code = courseForm.code();

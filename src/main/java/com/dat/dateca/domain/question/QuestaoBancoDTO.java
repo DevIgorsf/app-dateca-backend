@@ -1,5 +1,7 @@
 package com.dat.dateca.domain.question;
 
+import com.dat.dateca.questoes.contracts.OrigemQuestao;
+import com.dat.dateca.questoes.contracts.PointsEnum;
 import java.util.UUID;
 
 /**
@@ -8,7 +10,7 @@ import java.util.UUID;
  */
 public record QuestaoBancoDTO(
         String id,
-        Origem origem,
+        OrigemQuestao origem,
         int numero,
         UUID provaId,
         String tituloProva,
@@ -22,9 +24,8 @@ public record QuestaoBancoDTO(
         long acertos,
         Double taxaAcerto, BancoEditorialService.Ficha ficha, long pendencias, boolean editavel
 ) {
-    public enum Origem { AVULSA, PROVA }
 
-    public QuestaoBancoDTO(String id, Origem origem, int numero, UUID provaId, String tituloProva, String enunciado,
+    public QuestaoBancoDTO(String id, OrigemQuestao origem, int numero, UUID provaId, String tituloProva, String enunciado,
                            String materia, PointsEnum declarada, CalibracaoDificuldade calibracao,
                            BancoEditorialService.Ficha ficha, long pendencias, boolean editavel) {
         this(id, origem, numero, provaId, tituloProva, enunciado, materia,

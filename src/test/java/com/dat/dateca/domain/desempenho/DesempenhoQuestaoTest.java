@@ -7,7 +7,7 @@ import com.dat.dateca.domain.prova.ProvaQuestaoForm;
 import com.dat.dateca.domain.prova.ProvaResposta;
 import com.dat.dateca.domain.prova.ProvaSubmissao;
 import com.dat.dateca.domain.prova.VisibilidadeProva;
-import com.dat.dateca.domain.question.PointsEnum;
+import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.dat.dateca.exam.domain.ExamQuestion;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;

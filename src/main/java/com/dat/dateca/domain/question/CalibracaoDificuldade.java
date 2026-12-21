@@ -1,5 +1,7 @@
 package com.dat.dateca.domain.question;
 
+import com.dat.dateca.questoes.contracts.PointsEnum;
+
 /**
  * Dificuldade medida pelo histórico real de acertos de uma questão.
  *

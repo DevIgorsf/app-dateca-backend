@@ -1,5 +1,7 @@
 package com.dat.dateca.domain.question;
 
+import com.dat.dateca.questoes.contracts.OrigemQuestao;
+import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.dat.dateca.domain.Pagina;
 import com.dat.dateca.domain.user.User;
 import lombok.RequiredArgsConstructor;
@@ -111,7 +113,7 @@ public class QuestaoBancoService {
                 params, (rs, i) -> {
                     String prova = rs.getString("prova");
                     String declarada = rs.getString("declarada");
-                    return new QuestaoBancoDTO(rs.getString("id"), QuestaoBancoDTO.Origem.valueOf(rs.getString("origem")),
+                    return new QuestaoBancoDTO(rs.getString("id"), OrigemQuestao.valueOf(rs.getString("origem")),
                             rs.getInt("numero"), prova == null ? null : UUID.fromString(prova), rs.getString("titulo"),
                             rs.getString("enunciado"), rs.getString("materia"),
                             declarada == null ? null : PointsEnum.valueOf(declarada),
