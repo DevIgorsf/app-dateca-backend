@@ -2,22 +2,23 @@
 
 [Mapa geral](README.md) · [Operação administrativa](administracao.md)
 
-**Decisão confirmada.** Alunos e professores poderão contratar planos pagos independentes. Este documento especifica a implementação futura. Os nomes comerciais, limites, prazos, preços e provedor ainda devem ser aprovados.
+**Decisão confirmada.** Alunos, professores e instituições terão planos independentes, contratados por segmento do banco de questões. O [MVP](mvp.md) define os usuários, as regras do banco e a ordem das entregas. Este documento especifica o modelo de acesso e a cobrança futura. Os nomes comerciais, limites, prazos, preços e provedor ainda devem ser aprovados.
 
 ## 1. Catálogo proposto
 
-Começar com duas ofertas por público e um ciclo mensal. Uma cortesia é uma concessão temporária de benefícios, não uma venda. ADMIN é uma função operacional fora do catálogo. Manter uma política de transição para os usuários atuais antes de restringir qualquer recurso que já utilizam.
+Os benefícios de cada oferta estão em revisão, inclusive os do plano gratuito, e devem ser editáveis no painel. Começar com um ciclo mensal. Uma cortesia é uma concessão temporária de benefícios, não uma venda. ADMIN é uma função operacional fora do catálogo. Manter uma política de transição para os usuários atuais antes de restringir qualquer recurso que já utilizam.
 
-| Benefício | Aluno gratuito | Aluno Plus | Professor gratuito | Professor Pro |
-|---|---|---|---|---|
-| Provas atribuídas e resultados próprios | Incluídos | Incluídos | Aplicação básica | Aplicação ampliada |
-| Estudo livre | Quiz, caderno e simulados com franquia | Mais simulados e filtros avançados quando disponíveis | — | — |
-| Evolução | Histórico e visão básica | Comparações e plano de estudo quando disponíveis | Provas próprias | Comparação entre turmas quando disponível |
-| Banco e autoria | Criação pessoal conforme política existente | Criação pessoal ampliada | Cadastro e publicação com franquia | Maior volume, classificação em lote e exportações avançadas |
-| Importação | — | — | Manual e cota de processamento | Cotas ampliadas e lotes |
-| Acesso à conta, suporte e dados anteriores | Sim | Sim | Sim | Sim |
+| Recurso | Aluno | Professor | Instituição |
+|---|---|---|---|
+| Banco oficial | Do segmento contratado, conforme o plano | Do segmento contratado, conforme o plano | Dos segmentos do contrato, para as vagas ocupadas |
+| Estudo | Simulado, quiz, caderno e evolução | — | Relatórios das turmas, sem o estudo pessoal do aluno |
+| Provas | Entre colegas e desafios | Montagem para turmas e relatórios | As aplicadas nas turmas dela |
+| Questões próprias | Nas próprias provas | Nas próprias provas | — |
+| Importação | Não | Não | Não |
+| Pessoas | — | Turmas próprias | Vagas de professor e de aluno, geridas pelos gestores |
+| Acesso à conta, suporte e dados anteriores | Sim | Sim | Sim |
 
-Não anunciar um recurso em desenvolvimento como benefício disponível. O acesso de um professor não transfere benefícios comerciais aos alunos e vice-versa. Uma conta paga não adquire permissão de ADMIN.
+Não anunciar um recurso em desenvolvimento como benefício disponível. O plano de um professor não transfere benefícios comerciais aos alunos e vice-versa. O plano institucional beneficia só quem ocupa uma vaga aceita. Quem também tem plano próprio usa o melhor dos dois. Uma conta paga não adquire permissão de ADMIN.
 
 **Como definir preços e limites.** Medir uso por perfil, custo de processamento e armazenamento, suporte, taxa de pagamento e conversão. Separar custo por prova publicada de custo por página processada. Simular limites sobre a distribuição real de uso e levantar quantos usuários atuais seriam afetados. Validar disposição a pagar em um piloto com oferta explícita. Definir valor em centavos e moeda, periodicidade, condições de renovação, cancelamento e política de mudança de preço. Não cobrar automaticamente a base legada.
 
@@ -59,7 +60,7 @@ Armazenar instantes em UTC e definir fuso e datas de competência no contrato. U
 
 | Registro | Dados e restrições principais |
 |---|---|
-| Conta comercial | ID interno, vínculo com usuarios.id e público. Unicidade por titular e público. Usar ID estável, nunca matrícula ou e-mail como chave financeira. |
+| Conta comercial | ID interno, público e titular, que é uma pessoa (usuarios.id) ou uma instituição. Unicidade por titular e público. Usar ID estável, nunca matrícula ou e-mail como chave financeira. |
 | Plano e versão | Público, código, versão, preço, moeda, intervalo, vigência e disponibilidade para novas vendas. Versão contratada imutável. |
 | Benefício do plano | Código de recurso, habilitação, limite, unidade e janela. Distinguir sem limite, bloqueado e quantidade zero. |
 | Cliente do provedor | Conta, provedor, ambiente e referência externa única. Nunca misturar produção e homologação. |

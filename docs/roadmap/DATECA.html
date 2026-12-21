@@ -1,8 +1,8 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DATECA · Roadmap de produto e operação</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#172e47;font:17px/1.65 system-ui,sans-serif}nav{background:#0c223b;padding:16px 5%;display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;position:sticky;top:0;z-index:1}nav b{letter-spacing:4px;color:#67e0ca;margin-right:auto}nav a{color:white;text-decoration:none;font-size:14px}nav a:hover,nav a:focus{text-decoration:underline}main{max-width:1100px;padding:0 18px;margin:auto}section{scroll-margin-top:104px;padding:5%;background:white;margin:26px 0;border-radius:14px;border:1px solid #dbe5ee}h1,h2,h3{line-height:1.25;text-wrap:balance}h1{font-size:clamp(26px,4vw,42px);letter-spacing:-1px;margin:12px 0 25px}h2{font-size:25px;margin:42px 0 12px;border-top:1px solid #d9e5ee;padding-top:24px}small{font-weight:750;letter-spacing:2px;color:#007363}a{color:#145bb2}li{margin:9px 0}div{overflow:auto}table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.5}th,td{text-align:left;padding:12px;vertical-align:top;border-bottom:1px solid #dae5ee;min-width:140px}th{background:#15395a;color:white}tr:nth-child(even){background:#f3f7fb}td:first-child{font-weight:600}p,li,td{overflow-wrap:anywhere}ul{padding-left:22px} @media(max-width:820px){nav{position:static}nav b{width:100%}body{font-size:16px}section{scroll-margin-top:0}}@media print{nav{display:none}body{background:white;font-size:10pt}section{break-before:page;padding:0;border:0}section:first-child{break-before:auto}div{overflow:visible}th,td{min-width:0;color:black;font-size:8pt;padding:5px}tr{break-inside:avoid}h2,h3{break-after:avoid}h1{font-size:21pt}h2{font-size:15pt}}
-</style><nav aria-label="Seções"><b>DATECA</b><a href="#README">Visão geral</a><a href="#professores">Professores</a><a href="#alunos">Alunos</a><a href="#compartilhado">Compartilhado</a><a href="#administracao">Administração</a><a href="#cobranca">Cobrança</a><a href="#arquitetura">Arquitetura</a></nav><main><section id="README"><small>00 / VISÃO GERAL</small><h1>DATECA | Roadmap de produto e operação</h1>
-<p><strong>Decisão de produto.</strong> Aluno e professor terão ofertas independentes, gratuitas e pagas. Um aluno poderá responder a uma avaliação atribuída sem contratar um plano, mesmo que seu professor seja assinante. Essa última regra é uma recomendação para preservar a atividade acadêmica.</p>
+</style><nav aria-label="Seções"><b>DATECA</b><a href="#README">Visão geral</a><a href="#mvp">MVP</a><a href="#professores">Professores</a><a href="#alunos">Alunos</a><a href="#compartilhado">Compartilhado</a><a href="#administracao">Administração</a><a href="#cobranca">Cobrança</a><a href="#arquitetura">Arquitetura</a></nav><main><section id="README"><small>00 / VISÃO GERAL</small><h1>DATECA | Roadmap de produto e operação</h1>
+<p><strong>Direção atual.</strong> O <a href="#mvp">MVP</a> concentra a plataforma em um banco de questões para residência médica, mantido pela administração. As etapas M1 a M5 têm prioridade sobre a sequência abaixo. Aluno, professor e instituição terão ofertas independentes. Um aluno poderá responder a uma avaliação atribuída sem contratar um plano, mesmo que seu professor seja assinante. Essa última regra é uma recomendação para preservar a atividade acadêmica.</p>
 <p><strong>Prioridade recomendada.</strong> Primeiro permitir que o professor publique para a turma certa e que o aluno encontre a atividade. Em paralelo, identificar o titular de cada conta e calcular os acessos sem restringir ninguém. Cobrar somente depois de validar suspensão, reativação e suporte em ambiente de teste.</p>
 <p><strong>Arquitetura.</strong> A <a href="#arquitetura">AR0</a> registra o desenho atual e a direção de evolução. A AR1 protege as dependências Java. A AR2 mapeia módulos, ciclos e contratos. A AR3 separou identidade e suporte, liberando o início de B0. A AR4 separou a tentativa de prova. A AR5 separou importação e banco editorial. A AR6 separou turmas, aprendizado, gamificação e avisos. A AR7 separou Contas e Importação no painel. A AR8 separou Turmas e a prova no aplicativo do aluno. A AR9 manteve os dois aplicativos separados, com testes de contrato comuns. A AR10 levou os testes de navegador e uma jornada completa ao CI e concluiu a revisão das exceções.</p>
 <h2>Onde decidir e executar</h2>
@@ -128,6 +128,237 @@
 <li>app-dateca-backend em ce9b9a6. Segurança, usuário, montador, desempenho, monitoramento e banco editorial.</li>
 </ul>
 <p>Os itens futuros são propostas. IA para importação e edição simultânea por equipe permanecem fora desta sequência.</p>
+</section><section id="mvp"><small>MVP</small><h1>MVP | Banco de questões para residência médica</h1>
+<p><a href="#README">Mapa geral</a> · <a href="#cobranca">Planos e cobrança</a> · <a href="../inventario-comercial.md">Inventário comercial</a></p>
+<p><strong>Situação em 21/12/2026.</strong> Decisões, ordem das etapas e recorte do MVP aprovados. A M1 está em andamento.</p>
+<p><strong>Produto.</strong> Um banco de questões mantido pela administração, vendido por segmento. O primeiro segmento é Medicina, com foco inicial em processos seletivos de residência médica. Quem contrata um segmento encontra apenas o conteúdo dele.</p>
+<h2>Decisões</h2>
+<div><table>
+<thead>
+<tr>
+<th>Tema</th>
+<th>Decisão</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Usuários</td>
+<td>Administrador, instituição, professor e aluno, cada um com recursos próprios</td>
+</tr>
+<tr>
+<td>Banco oficial</td>
+<td>Somente a administração importa e mantém</td>
+</tr>
+<tr>
+<td>Questão própria</td>
+<td>Aluno e professor criam para as próprias provas. Ela não entra no banco nem aparece para reutilização por outra pessoa</td>
+</tr>
+<tr>
+<td>Segmento</td>
+<td>O acesso ao banco é contratado por segmento. Usuários de segmentos diferentes não veem o conteúdo um do outro</td>
+</tr>
+<tr>
+<td>Gestão de segmentos</td>
+<td>A administração cria, edita, ordena e desativa segmentos pelo painel, sem nova versão do sistema</td>
+</tr>
+<tr>
+<td>Provas de alunos</td>
+<td>O aluno cria provas para estudar com colegas e desafios para outras pessoas da plataforma</td>
+</tr>
+<tr>
+<td>Instituição</td>
+<td>Contrata vagas de professor e de aluno. Um ou mais gestores convidam, removem e acompanham</td>
+</tr>
+<tr>
+<td>Professor avulso</td>
+<td>Pode ter turmas. O plano dele não dá benefícios pagos aos alunos</td>
+</tr>
+<tr>
+<td>Provas do professor</td>
+<td>Continuam do autor. A instituição mantém acesso às já aplicadas nas turmas dela</td>
+</tr>
+<tr>
+<td>Contrato institucional</td>
+<td>Cadastrado pela administração no painel. O pagamento pelo site vem depois</td>
+</tr>
+<tr>
+<td>Gratuito</td>
+<td>Aluno e professor terão versão gratuita. O conteúdo dela ainda será definido</td>
+</tr>
+</tbody>
+</table></div>
+<p>A participação gratuita em provas recebidas e desafios vale por enquanto e será revista junto com o plano gratuito.</p>
+<h2>Regras do banco</h2>
+<div><table>
+<thead>
+<tr>
+<th></th>
+<th>Banco oficial</th>
+<th>Questão própria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Origem</td>
+<td>Importação da administração</td>
+<td>Digitada por aluno ou professor</td>
+</tr>
+<tr>
+<td>Quem encontra na busca</td>
+<td>Quem tem o segmento</td>
+<td>Só o autor</td>
+</tr>
+<tr>
+<td>Onde pode ser usada</td>
+<td>Simulado, quiz, prova e desafio</td>
+<td>Provas do próprio autor</td>
+</tr>
+<tr>
+<td>Quem vê o conteúdo</td>
+<td>Quem tem o segmento ou recebeu a prova</td>
+<td>O autor e quem recebeu a prova</td>
+</tr>
+<tr>
+<td>Identificação</td>
+<td>Banca, ano e edição</td>
+<td>Autor e aviso de não revisada</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>O servidor define a origem e o segmento e confere os dois em toda busca. A tela não decide o acesso.</li>
+<li>Quem erra uma questão própria de outra pessoa pode revisá-la no caderno, mas não reutilizá-la.</li>
+<li>O desafio público usa somente o banco oficial. Todos recebem as mesmas questões e o mesmo tempo, com uma tentativa. O gabarito sai no encerramento.</li>
+<li>Provas e desafios de alunos têm ranking próprio e não somam pontos no ranking geral.</li>
+<li>Em medicina, a conduta correta muda com o tempo. Uma questão pode ser marcada como desatualizada, com explicação, e deixa de ser sorteada sem sair do histórico.</li>
+</ul>
+<h2>O que existe e o que muda</h2>
+<div><table>
+<thead>
+<tr>
+<th>Hoje</th>
+<th>Mudança</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A prova importada guarda instituição, ano e edição. O banco classifica por disciplina, especialidade e assunto</td>
+<td>Reaproveitar nos filtros e acrescentar o segmento</td>
+</tr>
+<tr>
+<td>O simulado sorteia questões de provas encerradas ou já respondidas pelo aluno</td>
+<td>Sortear do banco oficial do segmento</td>
+</tr>
+<tr>
+<td>O quiz usa questões de provas públicas, inclusive as digitadas por alunos</td>
+<td>Usar somente o banco oficial</td>
+</tr>
+<tr>
+<td>Questões avulsas de um professor aparecem para os outros</td>
+<td>Ficar visíveis só para o autor</td>
+</tr>
+<tr>
+<td>Professores podem importar arquivos</td>
+<td>Restringir à administração, com aviso e destino para os rascunhos existentes</td>
+</tr>
+<tr>
+<td>O aluno cria provas para amigos ou para todos digitando as questões</td>
+<td>Permitir escolher do banco e limitar o público geral a desafios com questões oficiais</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Dados existentes.</strong> Todo o conteúdo atual fica no segmento Medicina. Questões de provas importadas pela administração viram oficiais. As demais ficam próprias do autor. As importadas por professores entram em uma lista para decisão, sem interromper quem já as usa.</p>
+<h2>Segmentos</h2>
+<ul>
+<li>Só a administração cria segmentos, em uma tela própria do painel. Cada um tem nome único, descrição, ordem e situação: rascunho, ativo ou inativo. "Medicina" é o primeiro.</li>
+<li>Um segmento em rascunho recebe provas e classificação sem aparecer para os usuários. Ao ser ativado, fica disponível para contratação.</li>
+<li>Desativar um segmento impede novas contratações, mas não interrompe quem já tem acesso. Só um segmento sem questões e sem contratos pode ser excluído.</li>
+<li>Renomear não altera acessos nem histórico. Criação, edição e mudança de situação ficam registradas com autor e data.</li>
+<li>A administração informa o segmento ao importar a prova e pode corrigi-lo depois, com a quantidade de questões afetadas à vista.</li>
+<li>Todas as questões, contratos e buscas registram o segmento desde o MVP.</li>
+<li>Cada prova importada pertence a um segmento. Uma pessoa pode ter mais de um, por contratação própria ou pela instituição.</li>
+<li>Busca, simulado, quiz, desafio, ranking e sugestões consideram o segmento ativo. A tela só mostra o seletor para quem tem mais de um.</li>
+<li>Uma prova recebida de um colega ou professor abre mesmo sem o segmento, mas não libera a busca no banco.</li>
+<li>Ao perder o segmento, a pessoa mantém resultados e histórico.</li>
+</ul>
+<h2>Etapas do MVP</h2>
+<p>O recorte aprovado começa pelo aluno que se prepara para a residência, porque ele decide e paga sozinho. As turmas e a montagem de provas do professor continuam funcionando durante o MVP.</p>
+<div><table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Entrega</th>
+<th>Condição para avançar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1 · Banco oficial</td>
+<td>Tela de segmentos para a administração. Origem e segmento em cada questão. Importação só da administração. Quiz e busca restritos ao banco oficial</td>
+<td>Uma questão digitada não aparece no quiz, na busca nem no simulado de outra pessoa, nem por URL direta. A administração cria um segundo segmento em rascunho e nenhum usuário o vê</td>
+</tr>
+<tr>
+<td>M2 · Simulado de residência</td>
+<td>Simulado com o banco inteiro. Filtros por especialidade, assunto, banca, ano, não respondidas e erradas</td>
+<td>Um aluno novo monta um simulado sem ter respondido nada antes. Provas em aplicação não vazam</td>
+</tr>
+<tr>
+<td>M3 · Colegas e desafios</td>
+<td>Prova entre colegas com questões do banco ou próprias. Desafio público, denúncia e retirada pelo painel</td>
+<td>Dois alunos fazem a mesma prova em condições iguais. O ranking geral não muda</td>
+</tr>
+<tr>
+<td>M4 · Planos sem pagamento</td>
+<td>Planos por público e segmento, limites editáveis no painel, liberação manual com prazo e consumo visível</td>
+<td>A administração muda um limite sem nova versão do sistema e explica por que uma conta tem acesso</td>
+</tr>
+<tr>
+<td>M5 · Piloto</td>
+<td>Grupo pequeno de candidatos à residência, com acesso liberado manualmente</td>
+<td>Uso, erros relatados, cobertura do banco e disposição a pagar medidos</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Depois do MVP</h2>
+<div><table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Entrega</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M6 · Instituição</td>
+<td>Cadastro, gestores, convites aceitos, vagas separadas, turmas e relatórios. Convite pendente reserva a vaga e a saída a libera</td>
+</tr>
+<tr>
+<td>M7 · Pagamento</td>
+<td>Etapas B3 a B6 de <a href="#cobranca">Planos e cobrança</a>, com titular pessoa ou instituição</td>
+</tr>
+<tr>
+<td>M8 · Novo segmento</td>
+<td>Ativação do segundo segmento, contratação adicional e troca de segmento na tela</td>
+</tr>
+</tbody>
+</table></div>
+<p>M4 cumpre B1 e B2 com o novo catálogo. P1 e os demais itens do professor entram junto com a M6, quando o painel docente passa a servir às instituições.</p>
+<h2>Cobertura do banco</h2>
+<p>O valor do MVP depende do conteúdo. Antes do piloto, definir e acompanhar no painel:</p>
+<ul>
+<li>as cinco grandes áreas: clínica médica, cirurgia, pediatria, ginecologia e obstetrícia, medicina preventiva e social;</li>
+<li>as bancas e os anos prioritários;</li>
+<li>o mínimo de questões por área para não repetir questões em simulados seguidos;</li>
+<li>quantas questões têm gabarito conferido, classificação e comentário.</li>
+</ul>
+<h2>Decisões pendentes</h2>
+<ol>
+<li>Definir o que o plano gratuito oferece e os limites iniciais. Podem ser ajustados no painel durante o piloto.</li>
+<li>Escolher as bancas e os anos da primeira carga.</li>
+<li>Confirmar com apoio jurídico o uso comercial das questões das bancas e das imagens clínicas. Registrar a origem de cada prova.</li>
+<li>Decidir se quem perde o segmento continua revisando no caderno as questões oficiais que errou.</li>
+<li>Decidir o destino da importação dos professores que já a utilizam. A transição do <a href="../inventario-comercial.md">B0</a> preserva os recursos atuais e precisa dessa exceção.</li>
+</ol>
 </section><section id="professores"><small>01 / PROFESSORES</small><h1>Professores | Da autoria à intervenção pedagógica</h1>
 <p><a href="#README">Mapa geral</a> · <a href="#compartilhado">Fluxos compartilhados</a> · <a href="#cobranca">Cobrança</a></p>
 <p><strong>Objetivo.</strong> O professor deve conseguir preparar uma avaliação, decidir quem a recebe e identificar o que ensinar de novo, sem depender de uma intervenção administrativa a cada publicação.</p>
@@ -446,65 +677,64 @@
 </ul>
 </section><section id="cobranca"><small>05 / COBRANÇA</small><h1>Planos, cobrança e recuperação de acesso</h1>
 <p><a href="#README">Mapa geral</a> · <a href="#administracao">Operação administrativa</a></p>
-<p><strong>Decisão confirmada.</strong> Alunos e professores poderão contratar planos pagos independentes. Este documento especifica a implementação futura. Os nomes comerciais, limites, prazos, preços e provedor ainda devem ser aprovados.</p>
+<p><strong>Decisão confirmada.</strong> Alunos, professores e instituições terão planos independentes, contratados por segmento do banco de questões. O <a href="#mvp">MVP</a> define os usuários, as regras do banco e a ordem das entregas. Este documento especifica o modelo de acesso e a cobrança futura. Os nomes comerciais, limites, prazos, preços e provedor ainda devem ser aprovados.</p>
 <h2>1. Catálogo proposto</h2>
-<p>Começar com duas ofertas por público e um ciclo mensal. Uma cortesia é uma concessão temporária de benefícios, não uma venda. ADMIN é uma função operacional fora do catálogo. Manter uma política de transição para os usuários atuais antes de restringir qualquer recurso que já utilizam.</p>
+<p>Os benefícios de cada oferta estão em revisão, inclusive os do plano gratuito, e devem ser editáveis no painel. Começar com um ciclo mensal. Uma cortesia é uma concessão temporária de benefícios, não uma venda. ADMIN é uma função operacional fora do catálogo. Manter uma política de transição para os usuários atuais antes de restringir qualquer recurso que já utilizam.</p>
 <div><table>
 <thead>
 <tr>
-<th>Benefício</th>
-<th>Aluno gratuito</th>
-<th>Aluno Plus</th>
-<th>Professor gratuito</th>
-<th>Professor Pro</th>
+<th>Recurso</th>
+<th>Aluno</th>
+<th>Professor</th>
+<th>Instituição</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Provas atribuídas e resultados próprios</td>
-<td>Incluídos</td>
-<td>Incluídos</td>
-<td>Aplicação básica</td>
-<td>Aplicação ampliada</td>
+<td>Banco oficial</td>
+<td>Do segmento contratado, conforme o plano</td>
+<td>Do segmento contratado, conforme o plano</td>
+<td>Dos segmentos do contrato, para as vagas ocupadas</td>
 </tr>
 <tr>
-<td>Estudo livre</td>
-<td>Quiz, caderno e simulados com franquia</td>
-<td>Mais simulados e filtros avançados quando disponíveis</td>
+<td>Estudo</td>
+<td>Simulado, quiz, caderno e evolução</td>
 <td>—</td>
+<td>Relatórios das turmas, sem o estudo pessoal do aluno</td>
+</tr>
+<tr>
+<td>Provas</td>
+<td>Entre colegas e desafios</td>
+<td>Montagem para turmas e relatórios</td>
+<td>As aplicadas nas turmas dela</td>
+</tr>
+<tr>
+<td>Questões próprias</td>
+<td>Nas próprias provas</td>
+<td>Nas próprias provas</td>
 <td>—</td>
-</tr>
-<tr>
-<td>Evolução</td>
-<td>Histórico e visão básica</td>
-<td>Comparações e plano de estudo quando disponíveis</td>
-<td>Provas próprias</td>
-<td>Comparação entre turmas quando disponível</td>
-</tr>
-<tr>
-<td>Banco e autoria</td>
-<td>Criação pessoal conforme política existente</td>
-<td>Criação pessoal ampliada</td>
-<td>Cadastro e publicação com franquia</td>
-<td>Maior volume, classificação em lote e exportações avançadas</td>
 </tr>
 <tr>
 <td>Importação</td>
+<td>Não</td>
+<td>Não</td>
+<td>Não</td>
+</tr>
+<tr>
+<td>Pessoas</td>
 <td>—</td>
-<td>—</td>
-<td>Manual e cota de processamento</td>
-<td>Cotas ampliadas e lotes</td>
+<td>Turmas próprias</td>
+<td>Vagas de professor e de aluno, geridas pelos gestores</td>
 </tr>
 <tr>
 <td>Acesso à conta, suporte e dados anteriores</td>
 <td>Sim</td>
 <td>Sim</td>
 <td>Sim</td>
-<td>Sim</td>
 </tr>
 </tbody>
 </table></div>
-<p>Não anunciar um recurso em desenvolvimento como benefício disponível. O acesso de um professor não transfere benefícios comerciais aos alunos e vice-versa. Uma conta paga não adquire permissão de ADMIN.</p>
+<p>Não anunciar um recurso em desenvolvimento como benefício disponível. O plano de um professor não transfere benefícios comerciais aos alunos e vice-versa. O plano institucional beneficia só quem ocupa uma vaga aceita. Quem também tem plano próprio usa o melhor dos dois. Uma conta paga não adquire permissão de ADMIN.</p>
 <p><strong>Como definir preços e limites.</strong> Medir uso por perfil, custo de processamento e armazenamento, suporte, taxa de pagamento e conversão. Separar custo por prova publicada de custo por página processada. Simular limites sobre a distribuição real de uso e levantar quantos usuários atuais seriam afetados. Validar disposição a pagar em um piloto com oferta explícita. Definir valor em centavos e moeda, periodicidade, condições de renovação, cancelamento e política de mudança de preço. Não cobrar automaticamente a base legada.</p>
 <h2>2. Modelo de acesso</h2>
 <p>Avaliar quatro dimensões separadamente em cada operação protegida.</p>
@@ -588,7 +818,7 @@
 <tbody>
 <tr>
 <td>Conta comercial</td>
-<td>ID interno, vínculo com usuarios.id e público. Unicidade por titular e público. Usar ID estável, nunca matrícula ou e-mail como chave financeira.</td>
+<td>ID interno, público e titular, que é uma pessoa (usuarios.id) ou uma instituição. Unicidade por titular e público. Usar ID estável, nunca matrícula ou e-mail como chave financeira.</td>
 </tr>
 <tr>
 <td>Plano e versão</td>

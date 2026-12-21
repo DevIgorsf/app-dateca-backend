@@ -1,6 +1,6 @@
 # DATECA | Roadmap de produto e operação
 
-**Decisão de produto.** Aluno e professor terão ofertas independentes, gratuitas e pagas. Um aluno poderá responder a uma avaliação atribuída sem contratar um plano, mesmo que seu professor seja assinante. Essa última regra é uma recomendação para preservar a atividade acadêmica.
+**Direção atual.** O [MVP](mvp.md) concentra a plataforma em um banco de questões para residência médica, mantido pela administração. As etapas M1 a M5 têm prioridade sobre a sequência abaixo. Aluno, professor e instituição terão ofertas independentes. Um aluno poderá responder a uma avaliação atribuída sem contratar um plano, mesmo que seu professor seja assinante. Essa última regra é uma recomendação para preservar a atividade acadêmica.
 
 **Prioridade recomendada.** Primeiro permitir que o professor publique para a turma certa e que o aluno encontre a atividade. Em paralelo, identificar o titular de cada conta e calcular os acessos sem restringir ninguém. Cobrar somente depois de validar suspensão, reativação e suporte em ambiente de teste.
 

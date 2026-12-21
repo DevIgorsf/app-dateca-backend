@@ -1,0 +1,106 @@
+# MVP | Banco de questões para residência médica
+
+[Mapa geral](README.md) · [Planos e cobrança](cobranca.md) · [Inventário comercial](../inventario-comercial.md)
+
+**Situação em 21/12/2026.** Decisões, ordem das etapas e recorte do MVP aprovados. A M1 está em andamento.
+
+**Produto.** Um banco de questões mantido pela administração, vendido por segmento. O primeiro segmento é Medicina, com foco inicial em processos seletivos de residência médica. Quem contrata um segmento encontra apenas o conteúdo dele.
+
+## Decisões
+
+| Tema | Decisão |
+|---|---|
+| Usuários | Administrador, instituição, professor e aluno, cada um com recursos próprios |
+| Banco oficial | Somente a administração importa e mantém |
+| Questão própria | Aluno e professor criam para as próprias provas. Ela não entra no banco nem aparece para reutilização por outra pessoa |
+| Segmento | O acesso ao banco é contratado por segmento. Usuários de segmentos diferentes não veem o conteúdo um do outro |
+| Gestão de segmentos | A administração cria, edita, ordena e desativa segmentos pelo painel, sem nova versão do sistema |
+| Provas de alunos | O aluno cria provas para estudar com colegas e desafios para outras pessoas da plataforma |
+| Instituição | Contrata vagas de professor e de aluno. Um ou mais gestores convidam, removem e acompanham |
+| Professor avulso | Pode ter turmas. O plano dele não dá benefícios pagos aos alunos |
+| Provas do professor | Continuam do autor. A instituição mantém acesso às já aplicadas nas turmas dela |
+| Contrato institucional | Cadastrado pela administração no painel. O pagamento pelo site vem depois |
+| Gratuito | Aluno e professor terão versão gratuita. O conteúdo dela ainda será definido |
+
+A participação gratuita em provas recebidas e desafios vale por enquanto e será revista junto com o plano gratuito.
+
+## Regras do banco
+
+| | Banco oficial | Questão própria |
+|---|---|---|
+| Origem | Importação da administração | Digitada por aluno ou professor |
+| Quem encontra na busca | Quem tem o segmento | Só o autor |
+| Onde pode ser usada | Simulado, quiz, prova e desafio | Provas do próprio autor |
+| Quem vê o conteúdo | Quem tem o segmento ou recebeu a prova | O autor e quem recebeu a prova |
+| Identificação | Banca, ano e edição | Autor e aviso de não revisada |
+
+- O servidor define a origem e o segmento e confere os dois em toda busca. A tela não decide o acesso.
+- Quem erra uma questão própria de outra pessoa pode revisá-la no caderno, mas não reutilizá-la.
+- O desafio público usa somente o banco oficial. Todos recebem as mesmas questões e o mesmo tempo, com uma tentativa. O gabarito sai no encerramento.
+- Provas e desafios de alunos têm ranking próprio e não somam pontos no ranking geral.
+- Em medicina, a conduta correta muda com o tempo. Uma questão pode ser marcada como desatualizada, com explicação, e deixa de ser sorteada sem sair do histórico.
+
+## O que existe e o que muda
+
+| Hoje | Mudança |
+|---|---|
+| A prova importada guarda instituição, ano e edição. O banco classifica por disciplina, especialidade e assunto | Reaproveitar nos filtros e acrescentar o segmento |
+| O simulado sorteia questões de provas encerradas ou já respondidas pelo aluno | Sortear do banco oficial do segmento |
+| O quiz usa questões de provas públicas, inclusive as digitadas por alunos | Usar somente o banco oficial |
+| Questões avulsas de um professor aparecem para os outros | Ficar visíveis só para o autor |
+| Professores podem importar arquivos | Restringir à administração, com aviso e destino para os rascunhos existentes |
+| O aluno cria provas para amigos ou para todos digitando as questões | Permitir escolher do banco e limitar o público geral a desafios com questões oficiais |
+
+**Dados existentes.** Todo o conteúdo atual fica no segmento Medicina. Questões de provas importadas pela administração viram oficiais. As demais ficam próprias do autor. As importadas por professores entram em uma lista para decisão, sem interromper quem já as usa.
+
+## Segmentos
+
+- Só a administração cria segmentos, em uma tela própria do painel. Cada um tem nome único, descrição, ordem e situação: rascunho, ativo ou inativo. "Medicina" é o primeiro.
+- Um segmento em rascunho recebe provas e classificação sem aparecer para os usuários. Ao ser ativado, fica disponível para contratação.
+- Desativar um segmento impede novas contratações, mas não interrompe quem já tem acesso. Só um segmento sem questões e sem contratos pode ser excluído.
+- Renomear não altera acessos nem histórico. Criação, edição e mudança de situação ficam registradas com autor e data.
+- A administração informa o segmento ao importar a prova e pode corrigi-lo depois, com a quantidade de questões afetadas à vista.
+- Todas as questões, contratos e buscas registram o segmento desde o MVP.
+- Cada prova importada pertence a um segmento. Uma pessoa pode ter mais de um, por contratação própria ou pela instituição.
+- Busca, simulado, quiz, desafio, ranking e sugestões consideram o segmento ativo. A tela só mostra o seletor para quem tem mais de um.
+- Uma prova recebida de um colega ou professor abre mesmo sem o segmento, mas não libera a busca no banco.
+- Ao perder o segmento, a pessoa mantém resultados e histórico.
+
+## Etapas do MVP
+
+O recorte aprovado começa pelo aluno que se prepara para a residência, porque ele decide e paga sozinho. As turmas e a montagem de provas do professor continuam funcionando durante o MVP.
+
+| Etapa | Entrega | Condição para avançar |
+|---|---|---|
+| M1 · Banco oficial | Tela de segmentos para a administração. Origem e segmento em cada questão. Importação só da administração. Quiz e busca restritos ao banco oficial | Uma questão digitada não aparece no quiz, na busca nem no simulado de outra pessoa, nem por URL direta. A administração cria um segundo segmento em rascunho e nenhum usuário o vê |
+| M2 · Simulado de residência | Simulado com o banco inteiro. Filtros por especialidade, assunto, banca, ano, não respondidas e erradas | Um aluno novo monta um simulado sem ter respondido nada antes. Provas em aplicação não vazam |
+| M3 · Colegas e desafios | Prova entre colegas com questões do banco ou próprias. Desafio público, denúncia e retirada pelo painel | Dois alunos fazem a mesma prova em condições iguais. O ranking geral não muda |
+| M4 · Planos sem pagamento | Planos por público e segmento, limites editáveis no painel, liberação manual com prazo e consumo visível | A administração muda um limite sem nova versão do sistema e explica por que uma conta tem acesso |
+| M5 · Piloto | Grupo pequeno de candidatos à residência, com acesso liberado manualmente | Uso, erros relatados, cobertura do banco e disposição a pagar medidos |
+
+## Depois do MVP
+
+| Etapa | Entrega |
+|---|---|
+| M6 · Instituição | Cadastro, gestores, convites aceitos, vagas separadas, turmas e relatórios. Convite pendente reserva a vaga e a saída a libera |
+| M7 · Pagamento | Etapas B3 a B6 de [Planos e cobrança](cobranca.md), com titular pessoa ou instituição |
+| M8 · Novo segmento | Ativação do segundo segmento, contratação adicional e troca de segmento na tela |
+
+M4 cumpre B1 e B2 com o novo catálogo. P1 e os demais itens do professor entram junto com a M6, quando o painel docente passa a servir às instituições.
+
+## Cobertura do banco
+
+O valor do MVP depende do conteúdo. Antes do piloto, definir e acompanhar no painel:
+
+- as cinco grandes áreas: clínica médica, cirurgia, pediatria, ginecologia e obstetrícia, medicina preventiva e social;
+- as bancas e os anos prioritários;
+- o mínimo de questões por área para não repetir questões em simulados seguidos;
+- quantas questões têm gabarito conferido, classificação e comentário.
+
+## Decisões pendentes
+
+1. Definir o que o plano gratuito oferece e os limites iniciais. Podem ser ajustados no painel durante o piloto.
+2. Escolher as bancas e os anos da primeira carga.
+3. Confirmar com apoio jurídico o uso comercial das questões das bancas e das imagens clínicas. Registrar a origem de cada prova.
+4. Decidir se quem perde o segmento continua revisando no caderno as questões oficiais que errou.
+5. Decidir o destino da importação dos professores que já a utilizam. A transição do [B0](../inventario-comercial.md) preserva os recursos atuais e precisa dessa exceção.
