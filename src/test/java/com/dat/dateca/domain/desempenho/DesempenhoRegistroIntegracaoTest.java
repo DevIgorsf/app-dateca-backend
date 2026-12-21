@@ -85,7 +85,7 @@ class DesempenhoRegistroIntegracaoTest {
         em.clear();
         assertThat(banco.listar(Contas.de(admin),0,10,"padrao,desc","HAS","Medicina","","PROVA", "").content())
                 .anyMatch(q->q.id().equals(id) && q.ficha().assunto().equals("Hipertensão arterial"));
-        assertThat(simulados.opcoes(aluno.getId(),"Medicina").topicos()).anyMatch(t->t.nome().equals("Hipertensão arterial"));
+        assertThat(simulados.opcoes(aluno.getId(),new com.dat.dateca.domain.simulado.FiltroSimulado("Medicina",null,null,null,null,null)).assuntos()).anyMatch(t->t.nome().equals("Hipertensão arterial"));
         assertThat(caderno.listar(aluno.getId(),"Hipertensão arterial").ativos()).isOne();
         assertThat(consulta.evolucaoDoAluno(aluno.getId(),4).topicos().getFirst().topico()).isEqualTo("HAS");
         assertThat(consulta.evolucaoDoAluno(aluno.getId(),4,true).topicos().getFirst().topico()).isEqualTo("Hipertensão arterial");

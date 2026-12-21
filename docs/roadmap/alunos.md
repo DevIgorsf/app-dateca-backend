@@ -9,7 +9,7 @@
 | Jornada | Já existe | Próxima decisão |
 |---|---|---|
 | Descoberta | Dashboard, quiz, minhas provas, catálogo disponível, criação manual, amizades e ranking | Separar tarefas atribuídas, estudo livre e autoria pessoal. A avaliação obrigatória vem antes da competição. |
-| Prática | Simulado por disciplina, tópico, quantidade e tempo. O código limita a 50 questões e 300 minutos. | Aproveitar o simulador para sugerir sessões a partir de lacunas reais. Não confundir teto técnico com limite comercial. |
+| Prática | Simulado com o banco oficial inteiro, filtrado por área, especialidade, assunto, banca, ano, não respondidas e erradas. O código limita a 100 questões e 300 minutos. | Aproveitar o simulador para sugerir sessões a partir de lacunas reais. Não confundir teto técnico com limite comercial. |
 | Avaliação | Tentativa, respostas salvas, temporizador, envio automático e correção adiada | Mostrar quando o servidor confirmou a última resposta e como retomar após desconexão. |
 | Retenção | Caderno com quatro caixas, revisões em 1, 3, 7 e 15 dias, sequência, metas, conquistas e notificações | Concentrar atividades vencidas e futuras em uma fila diária. Evitar recomendar questões cujo gabarito não foi liberado. |
 | Correção | Comentários, referências, envio de relatos e histórico de correções com nota anterior e nova | Exibir também os relatos ainda sem decisão. |

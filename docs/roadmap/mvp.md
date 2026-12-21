@@ -2,7 +2,7 @@
 
 [Mapa geral](README.md) · [Planos e cobrança](cobranca.md) · [Inventário comercial](../inventario-comercial.md)
 
-**Situação em 21/12/2026.** Decisões, ordem das etapas e recorte do MVP aprovados. A M1 está em andamento.
+**Situação em 21/12/2026.** Decisões, ordem das etapas e recorte do MVP aprovados. A M1 está concluída e a M2 está implementada.
 
 **Produto.** Um banco de questões mantido pela administração, vendido por segmento. O primeiro segmento é Medicina, com foco inicial em processos seletivos de residência médica. Quem contrata um segmento encontra apenas o conteúdo dele.
 
@@ -45,7 +45,7 @@ A participação gratuita em provas recebidas e desafios vale por enquanto e ser
 | Hoje | Mudança |
 |---|---|
 | A prova importada guarda instituição, ano e edição. O banco classifica por disciplina, especialidade e assunto | Reaproveitar nos filtros e acrescentar o segmento |
-| O simulado sorteia questões oficiais de provas encerradas ou já respondidas pelo aluno | Sortear do banco oficial inteiro do segmento |
+| O simulado sorteia do banco oficial inteiro, com filtros | Restringir ao segmento contratado na M4 |
 | O aluno cria provas para amigos ou para todos digitando as questões | Permitir escolher do banco e limitar o público geral a desafios com questões oficiais |
 
 **Dados existentes.** Todo o conteúdo atual fica no segmento Medicina. Questões de provas importadas pela administração viram oficiais. As demais ficam próprias do autor. As importadas por professores entram em uma lista para decisão, sem interromper quem já as usa.
@@ -81,6 +81,14 @@ O recorte aprovado começa pelo aluno que se prepara para a residência, porque 
 - [x] Escolha do segmento ao importar. A nova versão de uma prova herda o segmento. A correção é feita na página da prova, leva as versões anteriores e fica no histórico.
 - [x] Banco oficial separado das questões próprias na busca, no quiz, no simulado e na montagem. Um segmento em rascunho esconde o conteúdo oficial de professores e alunos. Quem já começou uma prova consegue terminá-la.
 - [x] Importação exclusiva da administração. As provas que professores já importaram continuam deles. Os rascunhos ficam em uma lista na Central de provas, para devolver, levar ao banco oficial com autorização do professor ou descartar.
+
+## Andamento da M2
+
+- [x] Simulado com o banco oficial inteiro, sem exigir respostas anteriores. Até 100 questões e 300 minutos.
+- [x] Filtros por área, especialidade, assunto, banca, ano, não respondidas e erradas, com a quantidade de cada opção.
+- [x] Questões de provas em aplicação ficam fora do simulado e do quiz até a entrega ou o encerramento.
+- [x] A nova versão de uma prova mantém a classificação das questões e o histórico do aluno.
+- [ ] Informar banca e ano e classificar as provas já importadas. Sem isso, os filtros ficam vazios.
 
 ## Depois do MVP
 

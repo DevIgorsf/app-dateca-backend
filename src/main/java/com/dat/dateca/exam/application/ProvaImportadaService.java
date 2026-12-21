@@ -1,5 +1,7 @@
 package com.dat.dateca.exam.application;
 
+import java.util.Map;
+import com.dat.dateca.questoes.contracts.Classificacoes;
 import com.dat.dateca.academico.contracts.AlunosDaConta;
 import com.dat.dateca.avaliacoes.contracts.ExamPublicationRequest;
 import com.dat.dateca.avaliacoes.contracts.PublicacaoInvalida;
@@ -31,6 +33,7 @@ class ProvaImportadaService {
     private final AcessoContas contas;
     private final AlunosDaConta alunos;
     private final ApplicationEventPublisher eventos;
+    private final Classificacoes classificacoes;
 
     UUID gravar(Exam exam, ExamPublicationRequest request, Prova anterior) {
         Prova prova;
@@ -70,9 +73,26 @@ class ProvaImportadaService {
             prova.getQuestoes().get(i).vincularOrigem(origens.get(i));
         }
         UUID id = acervo.gravar(prova).getId();
-        if (anterior != null) prova.suceder(anterior);
+        if (anterior != null) {
+            prova.suceder(anterior);
+            herdarClassificacao(anterior, prova);
+        }
         eventos.publishEvent(new ProvaPublicadaEvent(id));
         return id;
+    }
+
+    /** A nova versão mantém disciplina, especialidade e assunto das questões que continuam nela. */
+    private void herdarClassificacao(Prova anterior, Prova nova) {
+        Map<UUID, UUID> porRascunho = new HashMap<>();
+        for (var q : anterior.getQuestoes()) {
+            if (q.getOrigem() != null) porRascunho.put(q.getOrigem().getSourceDraftQuestionId(), q.getId());
+        }
+        for (var q : nova.getQuestoes()) {
+            UUID rascunho = q.getOrigem().getSourceDraftQuestionId();
+            if (rascunho != null && porRascunho.containsKey(rascunho)) {
+                classificacoes.copiar(porRascunho.get(rascunho).toString(), q.getId());
+            }
+        }
     }
 
     private UUID criador(Long userId, Papel papel) {

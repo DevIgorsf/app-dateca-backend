@@ -1,5 +1,7 @@
 package com.dat.dateca.controller;
 
+import org.springframework.web.bind.annotation.ModelAttribute;
+import com.dat.dateca.domain.simulado.FiltroSimulado;
 import com.dat.dateca.domain.prova.ProvaRascunhoForm;
 import com.dat.dateca.domain.simulado.SimuladoDTO;
 import com.dat.dateca.domain.simulado.SimuladoForm;
@@ -19,7 +21,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -40,8 +41,8 @@ public class SimuladoController {
     }
 
     @GetMapping("/opcoes")
-    public SimuladoOpcoesDTO opcoes(ContaAutenticada conta, @RequestParam(required = false) String disciplina) {
-        return simuladoService.opcoes(alunos.idDoAluno(conta), disciplina);
+    public SimuladoOpcoesDTO opcoes(ContaAutenticada conta, @ModelAttribute FiltroSimulado filtro) {
+        return simuladoService.opcoes(alunos.idDoAluno(conta), filtro);
     }
 
     @PostMapping

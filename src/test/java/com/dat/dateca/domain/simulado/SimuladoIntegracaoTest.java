@@ -52,42 +52,84 @@ class SimuladoIntegracaoTest {
     private final String disciplina = "Simulado " + UUID.randomUUID().toString().substring(0, 8);
     private final LocalDate hoje = LocalDate.now(ClockConfig.FUSO);
 
-    @Test
-    void soEntramQuestoesComGabaritoJaLiberadoParaOAluno() {
-        Student aluno = aluno(990000801L);
-        Prova encerrada = prova("Encerrada", hoje.minusDays(2), false);
-        Prova respondida = prova("Respondida", hoje.plusDays(2), false);
-        Prova modoProvaRespondida = prova("Modo prova", hoje.plusDays(2), true);
-        prova("Ativa", hoje.plusDays(2), false);
-        responder(respondida, aluno);
-        responder(modoProvaRespondida, aluno);
+    private SimuladoForm form(int quantidade, Integer minutos) {
+        return new SimuladoForm(disciplina, null, null, null, null, null, quantidade, minutos);
+    }
 
-        SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 50, null), aluno.getId());
+    @Test
+    void alunoNovoTreinaComOBancoInteiroMenosProvasEmAplicacao() {
+        Student aluno = aluno(990000801L);
+        prova("Encerrada", hoje.minusDays(2), false);
+        prova("Ativa", hoje.plusDays(2), false);
+        prova("Modo prova encerrado", hoje.minusDays(1), true);
+        Prova modoProva = prova("Modo prova", hoje.plusDays(2), true);
+        Prova agendada = prova("Agendada", hoje.plusDays(9), false);
+        Prova comTempo = prova("Com tempo", hoje.plusDays(2), false);
+        em.createQuery("update Prova p set p.dataAbertura = :dia where p.id = :id")
+                .setParameter("dia", hoje.plusDays(1)).setParameter("id", agendada.getId()).executeUpdate();
+        em.createQuery("update Prova p set p.duracaoMinutos = 30 where p.id = :id")
+                .setParameter("id", comTempo.getId()).executeUpdate();
+        em.flush();
+        em.clear();
+
+        SimuladoDTO simulado = simuladoService.criar(form(50, null), aluno.getId());
 
         assertThat(simulado.questoes()).extracting(SimuladoDTO.Questao::origem)
-                .containsExactlyInAnyOrder("Encerrada", "Respondida");
+                .containsExactlyInAnyOrder("Encerrada", "Ativa", "Modo prova encerrado");
+        assertThat(simulado.filtros()).containsExactly(disciplina);
         assertThat(simulado.questoes()).allSatisfy(q -> {
             assertThat(q.correctAnswer()).isNull();
             assertThat(q.correta()).isNull();
         });
-        assertThat(simuladoService.opcoes(aluno.getId(), disciplina).questoesDisponiveis()).isEqualTo(2);
-        assertThat(encerrada.isPublicada()).isTrue();
+
+        tentativas.iniciar(comTempo.getId(), aluno.getId());
+        responder(provas.findById(comTempo.getId()).orElseThrow(), aluno);
+        responder(provas.findById(modoProva.getId()).orElseThrow(), aluno);
+        em.flush();
+        assertThat(simuladoService.criar(form(50, null), aluno.getId()).questoes())
+                .extracting(SimuladoDTO.Questao::origem).contains("Com tempo").doesNotContain("Modo prova", "Agendada");
     }
 
     @Test
-    void semQuestoesLiberadasNaoCriaSimulado() {
+    void semQuestoesComOsFiltrosNaoCriaSimulado() {
         Student aluno = aluno(990000802L);
-        prova("Ativa", hoje.plusDays(2), false);
-
-        assertThatThrownBy(() -> simuladoService.criar(new SimuladoForm(disciplina, null, 10, null), aluno.getId()))
+        assertThatThrownBy(() -> simuladoService.criar(form(10, null), aluno.getId()))
                 .isInstanceOf(SimuladoConflitoException.class);
+    }
+
+    @Test
+    void separaNaoRespondidasDasErradasPelaUltimaResposta() {
+        Student aluno = aluno(990000809L);
+        prova("Uma", null, false);
+        prova("Outra", null, false);
+        assertThat(quantas(aluno, FiltroSimulado.Situacao.NAO_RESPONDIDAS)).isEqualTo(2);
+
+        SimuladoDTO simulado = simuladoService.criar(form(1, null), aluno.getId());
+        UUID questao = simulado.questoes().getFirst().questao().id();
+        finalizar(simulado.id(), questao, 'B', aluno);
+        assertThat(quantas(aluno, FiltroSimulado.Situacao.NAO_RESPONDIDAS)).isEqualTo(1);
+        assertThat(quantas(aluno, FiltroSimulado.Situacao.ERRADAS)).isEqualTo(1);
+
+        finalizar(simuladoService.refazer(simulado.id(), aluno.getId()).id(), questao, 'A', aluno);
+        assertThat(quantas(aluno, FiltroSimulado.Situacao.ERRADAS)).isZero();
+        assertThat(quantas(aluno, null)).isEqualTo(2);
+    }
+
+    private long quantas(Student aluno, FiltroSimulado.Situacao situacao) {
+        em.flush();
+        return simuladoService.opcoes(aluno.getId(), new FiltroSimulado(disciplina, null, null, null, null, situacao))
+                .questoesDisponiveis();
+    }
+
+    private void finalizar(UUID simulado, UUID questao, char letra, Student aluno) {
+        simuladoService.finalizar(simulado, new ProvaRascunhoForm(List.of(new ProvaRespostaForm(questao, letra))), aluno.getId());
     }
 
     @Test
     void dentroDoTempoValemAsRespostasEnviadasEDesempenhoEGravado() {
         Student aluno = aluno(990000803L);
         prova("Encerrada", hoje.minusDays(1), false);
-        SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 10, 20), aluno.getId());
+        SimuladoDTO simulado = simuladoService.criar(form(10, 20), aluno.getId());
         UUID questao = simulado.questoes().getFirst().questao().id();
         long submissoesAntes = submissoes.count();
 
@@ -108,7 +150,7 @@ class SimuladoIntegracaoTest {
     void depoisDoTempoValeSoORascunho() {
         Student aluno = aluno(990000804L);
         prova("Encerrada", hoje.minusDays(1), false);
-        SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 10, 20), aluno.getId());
+        SimuladoDTO simulado = simuladoService.criar(form(10, 20), aluno.getId());
         UUID questao = simulado.questoes().getFirst().questao().id();
         simuladoService.salvarRascunho(simulado.id(),
                 new ProvaRascunhoForm(List.of(new ProvaRespostaForm(questao, 'B'))), aluno.getId());
@@ -129,7 +171,7 @@ class SimuladoIntegracaoTest {
     void dentroDaToleranciaAindaAceitaAsRespostas() {
         Student aluno = aluno(990000805L);
         prova("Encerrada", hoje.minusDays(1), false);
-        SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 10, 20), aluno.getId());
+        SimuladoDTO simulado = simuladoService.criar(form(10, 20), aluno.getId());
         UUID questao = simulado.questoes().getFirst().questao().id();
 
         acabarOTempo(simulado.id(), PrazoResposta.TOLERANCIA.minusSeconds(5));
@@ -144,7 +186,7 @@ class SimuladoIntegracaoTest {
     void simuladoVencidoEEnviadoUmaVezSoEAoAbrir() {
         Student aluno = aluno(990000806L);
         prova("Encerrada", hoje.minusDays(1), false);
-        SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 10, 20), aluno.getId());
+        SimuladoDTO simulado = simuladoService.criar(form(10, 20), aluno.getId());
         acabarOTempo(simulado.id(), Duration.ofMinutes(2));
 
         assertThat(simulados.idsVencidos(Instant.now().minus(PrazoResposta.TOLERANCIA))).contains(simulado.id());
@@ -161,7 +203,7 @@ class SimuladoIntegracaoTest {
         Student ana = aluno(990000807L);
         Student bia = aluno(990000808L);
         prova("Encerrada", hoje.minusDays(1), false);
-        SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 10, null), ana.getId());
+        SimuladoDTO simulado = simuladoService.criar(form(10, null), ana.getId());
 
         assertThatThrownBy(() -> simuladoService.buscar(simulado.id(), bia.getId()))
                 .isInstanceOf(EntityNotFoundException.class);

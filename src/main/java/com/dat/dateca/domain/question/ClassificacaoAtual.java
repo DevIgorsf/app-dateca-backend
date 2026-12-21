@@ -18,6 +18,8 @@ public class ClassificacaoAtual {
     private long versao;
     private String topico;
     private String disciplina;
+    private String especialidade;
+    private String assunto;
     private Long disciplinaId;
     private Long especialidadeId;
     private Long assuntoId;

@@ -1,5 +1,7 @@
 package com.dat.dateca.domain.simulado;
 
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import com.dat.dateca.domain.prova.PrazoResposta;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -42,7 +44,20 @@ public class Simulado {
 
     private String disciplina;
 
+    /** Filtro dos simulados criados antes da separação entre especialidade e assunto. */
     private String topico;
+
+    private String especialidade;
+
+    private String assunto;
+
+    private String banca;
+
+    private Integer ano;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20, columnDefinition = "VARCHAR(20)")
+    private FiltroSimulado.Situacao situacao;
 
     @Column(name = "duracao_minutos")
     private Integer duracaoMinutos;
@@ -75,19 +90,38 @@ public class Simulado {
     @OrderBy("ordem ASC")
     private List<SimuladoQuestao> questoes = new ArrayList<>();
 
-    public Simulado(UUID studentId, String disciplina, String topico, Integer duracaoMinutos,
-                    List<UUID> provaQuestaoIds, UUID refeitoDe, Instant agora) {
+    public Simulado(UUID studentId, FiltroSimulado filtro, Integer duracaoMinutos, List<UUID> provaQuestaoIds,
+                    Instant agora) {
         this.studentId = studentId;
-        this.disciplina = disciplina;
-        this.topico = topico;
+        this.disciplina = filtro.disciplina();
+        this.especialidade = filtro.especialidade();
+        this.assunto = filtro.assunto();
+        this.banca = filtro.banca();
+        this.ano = filtro.ano();
+        this.situacao = filtro.situacao();
         this.duracaoMinutos = duracaoMinutos;
         this.criadoEm = agora;
         this.prazo = PrazoResposta.calcular(agora, duracaoMinutos, null).limite();
-        this.refeitoDe = refeitoDe;
         int ordem = 0;
         for (UUID provaQuestaoId : provaQuestaoIds) {
             questoes.add(new SimuladoQuestao(this, provaQuestaoId, ordem++));
         }
+    }
+
+    /** Nova tentativa com as questões informadas, a mesma duração e os mesmos filtros. */
+    public Simulado refazer(List<UUID> provaQuestaoIds, Instant agora) {
+        var novo = new Simulado(studentId, filtro(), duracaoMinutos, provaQuestaoIds, agora);
+        novo.topico = topico;
+        novo.refeitoDe = id;
+        return novo;
+    }
+
+    private FiltroSimulado filtro() {
+        return new FiltroSimulado(disciplina, especialidade, assunto, banca, ano, situacao);
+    }
+
+    public List<String> filtros() {
+        return filtro().rotulos(topico);
     }
 
     public PrazoResposta prazoResposta() {

@@ -98,7 +98,7 @@ public class BancoEditorialService {
         var aluno = alunos.alunoDaConta(user)
                 .orElseThrow(() -> new AccessDeniedException("Aluno não encontrado."));
         UUID chave = uuid(id);
-        if (deProvas.abertaAoQuiz(chave, LocalDateTime.now()).isEmpty()
+        if (deProvas.abertaAoQuiz(chave, aluno, LocalDateTime.now()).isEmpty()
                 && !deProvas.respondidaPor(chave, aluno).orElseThrow(EntityNotFoundException::new))
             throw new AccessDeniedException("Prova indisponível.");
         jdbc.update("""

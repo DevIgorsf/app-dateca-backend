@@ -58,8 +58,8 @@ public class QuestionController {
     }
 
     @GetMapping("/aluno")
-    public ResponseEntity<QuestionMultipleChoiceRandDTO> getQuestionAleatoria() {
-        return ResponseEntity.status(HttpStatus.OK).body(questionService.getQuestionAleatoria());
+    public ResponseEntity<QuestionMultipleChoiceRandDTO> getQuestionAleatoria(ContaAutenticada conta) {
+        return ResponseEntity.status(HttpStatus.OK).body(questionService.getQuestionAleatoria(conta));
     }
 
     @DeleteMapping("/{id}")

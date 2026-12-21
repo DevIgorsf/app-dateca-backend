@@ -92,20 +92,30 @@ questões antes do início do tempo, ou o gabarito de uma prova em andamento.
 Os simulados não geram submissão de prova, então não entram em ranking, e podem ser refeitos. As respostas
 entram em Minha evolução com fonte `SIMULADO`.
 
-**Questões que podem entrar:** questões de provas publicadas e visíveis ao aluno (públicas, criadas por ele ou
-de amigos) que atendam a uma destas condições:
+**Questões que podem entrar:** todas as questões com gabarito do banco oficial, na versão atual de cada prova e nos
+segmentos liberados. O aluno não precisa ter respondido nada antes. A mesma questão em várias provas entra uma vez só.
 
-- a prova já encerrou;
-- o aluno já respondeu a prova, e ela não está em modo prova.
+**Provas em aplicação.** Uma questão fica fora do simulado e do quiz do aluno enquanto estiver em uma destas provas,
+mesmo como cópia ou em outra versão:
 
-A mesma questão importada em várias provas entra uma vez só.
+- prova oficial agendada, com tempo ou em modo prova;
+- prova de turma para a qual ele foi convocado;
+- prova com tempo ou em modo prova que ele já começou.
+
+Ela volta quando a prova encerra ou, fora do modo prova, quando ele a entrega. Uma prova pública que ele não começou não
+retira questões do treino. Se a questão entrar em uma dessas provas depois de o simulado ser montado, a correção vem com
+`gabaritoRetido: true`, sem gabarito nem comentário, até a liberação.
+
+**Filtros** (todos opcionais): `disciplina`, `especialidade`, `assunto`, `banca`, `ano` e `situacao`. A banca e o ano são
+os informados na importação. `NAO_RESPONDIDAS` são as que o aluno nunca respondeu, em qualquer versão da questão.
+`ERRADAS` são aquelas em que a última resposta dele estava errada. Resposta em branco não conta como resposta.
 
 Um simulado de outro aluno responde 404. Quem não é aluno recebe 403.
 
 | Método | Caminho | O que faz |
 |---|---|---|
-| GET | `/simulado/opcoes?disciplina=` | `questoesDisponiveis`, mais as disciplinas e os tópicos com contagem. |
-| POST | `/simulado` | `{ disciplina?, topico?, quantidade (1–50), duracaoMinutos? (1–300) }`. 409 sem questões disponíveis. |
+| GET | `/simulado/opcoes` | Recebe os filtros. Devolve `questoesNoBanco`, `questoesDisponiveis` e as opções de cada filtro com contagem, já considerando os outros. |
+| POST | `/simulado` | Filtros, `quantidade` (1–100) e `duracaoMinutos?` (1–300). 409 sem questões com esses filtros. |
 | GET | `/simulado` | Os 50 mais recentes do aluno. |
 | GET | `/simulado/{id}` | Questões e estado. Se o tempo acabou, corrige o rascunho antes de devolver. |
 | PUT | `/simulado/{id}/respostas` | Rascunho. 409 depois do prazo mais a tolerância. |
@@ -121,5 +131,6 @@ editada ou excluída depois do sorteio some do simulado e fica fora do total.
   tabelas `prova_tentativa` e `prova_tentativa_resposta`. As colunas só são adicionadas quando a tabela `prova`
   já existe. Num banco novo, ela é criada pelo Hibernate depois do Flyway, já com as colunas.
 - `V8__create_simulado.sql`: tabelas `simulado` e `simulado_questao`.
+- `V30__filtros_do_simulado.sql`: filtros usados na montagem. A coluna `topico` guarda o filtro dos simulados antigos.
 - Tarefas agendadas: `dateca.tentativas.job.enabled` (padrão `true`) e `dateca.tentativas.job.intervalo` (padrão
   `PT1M`).

@@ -219,24 +219,83 @@ class BancoOficialIntegracaoTest {
 
     @Test
     void quizESimuladoUsamSoOBancoOficial() throws Exception {
+        int antes = disponiveis("");
         var oficial = importar(admin);
         var importada = importadaPor(autor);
         var doAluno = digitar(aluno);
+        assertThat(disponiveis("")).isEqualTo(antes + 1);
         responderQuiz(200, oficial.questao());
         for (String questao : List.of(importada.questao(), doAluno.questao(), avulsa(autor))) responderQuiz(404, questao);
         String sorteada = JsonPath.read(pedir(aluno, 200, HttpMethod.GET, "/questao/aluno", null), "$.id").toString();
         assertThat(db.queryForObject("""
                 select p.oficial from prova p join prova_questao q on q.prova_id=p.id where q.id=uuid_to_bin(?)
                 """, Boolean.class, sorteada)).isTrue();
-
-        for (var p : List.of(importada, doAluno)) encerrar(p.prova());
-        int antes = disponiveis();
-        encerrar(oficial.prova());
-        assertThat(disponiveis()).isEqualTo(antes + 1);
     }
 
-    private int disponiveis() throws Exception {
-        return JsonPath.read(pedir(aluno, 200, HttpMethod.GET, "/simulado/opcoes", null), "$.questoesDisponiveis");
+    private int disponiveis(String filtros) throws Exception {
+        return JsonPath.read(pedir(aluno, 200, HttpMethod.GET, "/simulado/opcoes?" + filtros, null), "$.questoesDisponiveis");
+    }
+
+    @Test
+    void novaVersaoMantemAClassificacaoEOHistoricoNosFiltrosDoSimulado() throws Exception {
+        var primeira = importar(admin);
+        pedir(admin, 200, HttpMethod.PUT, "/questao/editorial", """
+                {"ids":["%s"],"ficha":{"disciplina":"Clínica","especialidade":"%s","assunto":""},"lote":false}
+                """.formatted(primeira.questao(), marca));
+        responderQuiz(200, primeira.questao());
+
+        String edicao = "/prova/admin/" + primeira.prova() + "/edicao";
+        String questao = JsonPath.read(pedir(admin, 200, HttpMethod.GET, edicao, null), "$.draft.questions[0].id");
+        pedir(admin, 200, HttpMethod.PUT, edicao + "?aplicar=true", """
+                {"title":"Prova","institution":"Banca A","year":2025,"questions":[{"id":"%s","number":1,"statement":"Nova",
+                 "annulled":false,"needsReview":false,"correctAlternativeLabel":"A",
+                 "alternatives":[{"label":"A","text":"Sim"},{"label":"B","text":"Não"}]}]}""".formatted(questao));
+
+        String filtro = "disciplina=Clínica&banca=banca a&ano=2025&especialidade=" + marca;
+        assertThat(disponiveis(filtro)).isOne();
+        assertThat(disponiveis(filtro + "&situacao=NAO_RESPONDIDAS")).isZero();
+        assertThat(disponiveis("especialidade=" + marca + "&ano=2024")).isZero();
+        String opcoes = pedir(aluno, 200, HttpMethod.GET, "/simulado/opcoes?situacao=&ano=&especialidade=" + marca, null);
+        assertThat(JsonPath.<List<String>>read(opcoes, "$.bancas[*].nome")).containsExactly("Banca A");
+        assertThat(JsonPath.<List<String>>read(opcoes, "$.anos[*].nome")).containsExactly("2025");
+        String simulado = pedir(aluno, 201, HttpMethod.POST, "/simulado", """
+                {"especialidade":"%s","banca":"Banca A","ano":2025,"quantidade":100}""".formatted(marca));
+        assertThat(JsonPath.<List<String>>read(simulado, "$.filtros")).containsExactly(marca, "Banca A", "2025");
+    }
+
+    @Test
+    void questaoDeAvaliacaoDaTurmaNaoVazaPeloTreino() throws Exception {
+        var oficial = importar(admin);
+        pedir(admin, 200, HttpMethod.PUT, "/questao/editorial", """
+                {"ids":["%s"],"ficha":{"disciplina":"Clínica","especialidade":"%s","assunto":""},"lote":false}
+                """.formatted(oficial.questao(), marca));
+        String filtro = "especialidade=" + marca;
+        String simulado = "/simulado/" + JsonPath.read(pedir(aluno, 201, HttpMethod.POST, "/simulado",
+                "{\"especialidade\":\"%s\",\"quantidade\":5}".formatted(marca)), "$.id");
+        montar(colega, 201, "PROVA", oficial.questao());
+        assertThat(disponiveis(filtro)).as("prova pública que o aluno não começou").isOne();
+
+        String prova = db.queryForObject("select bin_to_uuid(id) from prova where usuario_importador_id=? and titulo='Montada'",
+                String.class, colega.getId());
+        String turma = UUID.randomUUID().toString();
+        db.update("insert into turma(id,docente_id,nome,disciplina,periodo) values(?,?,'T','D','P')", turma, colega.getId());
+        db.update("insert into turma_aplicacao(prova_id,turma_id) values(uuid_to_bin(?),?)", prova, turma);
+        db.update("""
+                insert into turma_convocacao(prova_id,aluno_id,incluido_por)
+                select uuid_to_bin(?),id,? from student where usuario_id=?
+                """, prova, colega.getId(), aluno.getId());
+
+        assertThat(disponiveis(filtro)).isZero();
+        responderQuiz(404, oficial.questao());
+        String corrigido = pedir(aluno, 200, HttpMethod.POST, simulado + "/finalizar",
+                "{\"respostas\":[{\"provaQuestaoId\":\"%s\",\"respostaEscolhida\":\"B\"}]}".formatted(oficial.questao()));
+        assertThat(JsonPath.<Boolean>read(corrigido, "$.questoes[0].gabaritoRetido")).isTrue();
+        assertThat(JsonPath.<Object>read(corrigido, "$.questoes[0].correctAnswer")).isNull();
+        assertThat(JsonPath.<Object>read(corrigido, "$.questoes[0].correta")).isNull();
+
+        encerrar(prova);
+        assertThat(disponiveis(filtro + "&situacao=ERRADAS")).isOne();
+        assertThat(JsonPath.<String>read(pedir(aluno, 200, HttpMethod.GET, simulado, null), "$.questoes[0].correctAnswer")).isEqualTo("A");
     }
 
     @Test

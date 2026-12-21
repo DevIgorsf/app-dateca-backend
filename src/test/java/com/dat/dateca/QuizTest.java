@@ -23,6 +23,8 @@ import static org.assertj.core.api.Assertions.*;
 @SpringBootTest
 @Transactional
 class QuizTest {
+    private static final ContaAutenticada ADMIN = new ContaAutenticada(1L, Papel.ADMIN);
+
     @Autowired QuestionService quiz;
     @Autowired ProvaRepository provas;
     @Autowired StudentRepository alunos;
@@ -36,7 +38,7 @@ class QuizTest {
                 com.dat.dateca.domain.user.RoleEnum.STUDENT);
         em.persist(conta);
         aluno.vincular(conta.getId());
-        var q = quiz.getQuestionAleatoria();
+        var q = quiz.getQuestionAleatoria(Contas.de(conta));
         assertThat(q.id()).isEqualTo(id);
         assertThat(q.statement()).isEqualTo("Pergunta");
         assertThat(q.alternativeC()).isNull();
@@ -53,7 +55,7 @@ class QuizTest {
     @Test
     void corrigeRespostaDeAdministradorSemPontuarNemRegistrar() {
         var id = criarProva(true, VisibilidadeProva.TODOS, null);
-        var q = quiz.getQuestionAleatoria();
+        var q = quiz.getQuestionAleatoria(ADMIN);
         assertThat(q.provaTitulo()).isEqualTo("Quiz");
         assertThat(q.numeroQuestao()).isEqualTo(1);
         assertThat(quiz.answerQuestion(id.toString(), "A", new ContaAutenticada(1L, Papel.ADMIN)).result()).isTrue();
@@ -65,7 +67,7 @@ class QuizTest {
         criarProva(false, VisibilidadeProva.TODOS, null);
         criarProva(true, VisibilidadeProva.TODOS, LocalDate.now().plusDays(1));
         var id = criarProva(true, VisibilidadeProva.AMIGOS, null);
-        assertThatThrownBy(quiz::getQuestionAleatoria).isInstanceOf(EntityNotFoundException.class);
+        assertThatThrownBy(() -> quiz.getQuestionAleatoria(ADMIN)).isInstanceOf(EntityNotFoundException.class);
         assertThatThrownBy(() -> quiz.answerQuestion(id.toString(), "A", new ContaAutenticada(0L, Papel.STUDENT)))
                 .isInstanceOf(EntityNotFoundException.class).hasMessageContaining("indisponível");
     }
@@ -77,7 +79,7 @@ class QuizTest {
         var q = new QuestionMultipleChoice("Avulsa", PointsEnum.HARD, curso, null, 'B', "A", "B", "C", "D", "E");
         em.persist(q);
         em.flush();
-        assertThatThrownBy(quiz::getQuestionAleatoria).isInstanceOf(EntityNotFoundException.class);
+        assertThatThrownBy(() -> quiz.getQuestionAleatoria(ADMIN)).isInstanceOf(EntityNotFoundException.class);
         assertThatThrownBy(() -> quiz.answerQuestion(q.getId().toString(), "B", new ContaAutenticada(0L, Papel.STUDENT)))
                 .isInstanceOf(EntityNotFoundException.class).hasMessageContaining("indisponível");
     }

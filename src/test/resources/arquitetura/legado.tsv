@@ -253,6 +253,8 @@ DOM_BANCO	com.dat.dateca.domain.ranking.RankingService	org.springframework.data.
 DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.CascadeType	ACEITA	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.EnumType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.Enumerated	ACEITA	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.FetchType	ACEITA	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.Index	ACEITA	Mapeamento ORM no modelo legado

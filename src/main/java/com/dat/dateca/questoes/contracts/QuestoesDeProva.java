@@ -7,9 +7,10 @@ import java.util.UUID;
 
 /** Questões que pertencem a provas. Questões define o que precisa delas e Avaliações implementa. */
 public interface QuestoesDeProva {
-    List<UUID> abertasAoQuiz(LocalDateTime agora);
+    /** @param aluno quem responde; nulo para professor ou administrador, que não têm provas a proteger */
+    List<UUID> abertasAoQuiz(UUID aluno, LocalDateTime agora);
 
-    Optional<QuestaoDeProva> abertaAoQuiz(UUID questao, LocalDateTime agora);
+    Optional<QuestaoDeProva> abertaAoQuiz(UUID questao, UUID aluno, LocalDateTime agora);
 
     List<ImagemDeQuestao> imagens(UUID questao);
 

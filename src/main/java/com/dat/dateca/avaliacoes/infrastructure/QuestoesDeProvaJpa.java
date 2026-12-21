@@ -1,5 +1,6 @@
 package com.dat.dateca.avaliacoes.infrastructure;
 
+import com.dat.dateca.domain.simulado.BancoDeTreino;
 import com.dat.dateca.questoes.contracts.SegmentosDoBanco;
 import com.dat.dateca.domain.prova.CorrecoesPublicadas;
 import com.dat.dateca.domain.prova.ProvaQuestao;
@@ -29,14 +30,24 @@ class QuestoesDeProvaJpa implements QuestoesDeProva {
     private final ProvaSubmissaoRepository submissoes;
     private final CorrecoesPublicadas correcoes;
     private final SegmentosDoBanco segmentos;
+    private final BancoDeTreino banco;
 
     @Override
-    public List<UUID> abertasAoQuiz(LocalDateTime agora) {
-        return questoes.idsParaQuiz(agora.toLocalDate(), agora.toLocalTime(), segmentos.liberados());
+    public List<UUID> abertasAoQuiz(UUID aluno, LocalDateTime agora) {
+        return semProtegidas(questoes.idsParaQuiz(agora.toLocalDate(), agora.toLocalTime(), segmentos.liberados()), aluno, agora);
+    }
+
+    private List<UUID> semProtegidas(List<UUID> ids, UUID aluno, LocalDateTime agora) {
+        if (aluno == null) return ids;
+        var protegidas = banco.protegidas(aluno, agora);
+        if (protegidas.isEmpty()) return ids;
+        var chaves = banco.chaves(ids);
+        return ids.stream().filter(id -> !protegidas.contains(chaves.get(id))).toList();
     }
 
     @Override
-    public Optional<QuestaoDeProva> abertaAoQuiz(UUID questao, LocalDateTime agora) {
+    public Optional<QuestaoDeProva> abertaAoQuiz(UUID questao, UUID aluno, LocalDateTime agora) {
+        if (semProtegidas(List.of(questao), aluno, agora).isEmpty()) return Optional.empty();
         return questoes.buscarParaQuiz(questao, agora.toLocalDate(), agora.toLocalTime(), segmentos.liberados()).map(q ->
                 new QuestaoDeProva(q.getId(), q.getStatement(), Arrays.asList(q.getAlternativeA(), q.getAlternativeB(),
                         q.getAlternativeC(), q.getAlternativeD(), q.getAlternativeE()), q.getCorrectAnswer(),

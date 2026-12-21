@@ -194,9 +194,8 @@ try {
     await aluna.getByText('Aluna da Turma').first().waitFor();
   });
 
-  await passo('fechar a aba no simulado também não perde a resposta', async () => {
+  await passo('aluna monta simulado com questão nunca respondida, e fechar a aba não perde a resposta', async () => {
     const token = await entrar('900000002');
-    // O simulado só sorteia questões do banco oficial cujo gabarito a aluna já pode conhecer.
     const admin = await entrar('admin@jornada.test');
     const chamar = async (metodo, caminho, corpo) => {
       const r = await api(metodo, '/importacao/provas' + caminho, { token: admin, corpo });
@@ -204,19 +203,22 @@ try {
       return r.dados;
     };
     const { importJobId } = await chamar('POST', '/rascunhos?title=Treino');
-    await chamar('PUT', `/${importJobId}/rascunho`, { title: 'Treino da Jornada', questions: [{ number: 1, statement: 'Quanto é 4 + 4?',
+    await chamar('PUT', `/${importJobId}/rascunho`, { title: 'Treino da Jornada', institution: 'Banca da Jornada', year: 2025, questions: [{ number: 1, statement: 'Quanto é 4 + 4?',
       annulled: false, needsReview: false, correctAlternativeLabel: 'A', alternatives: [{ label: 'A', text: 'oito' }, { label: 'B', text: 'nove' }] }] });
-    const { provaId } = await chamar('POST', `/${importJobId}/publicar`, { paraAlunos: true });
-    const resposta = await api('POST', `/prova/${provaId}/responder`, { token, corpo: { respostas: [] } });
-    assert.equal(resposta.status, 200, JSON.stringify(resposta.dados));
-    const criado = await api('POST', '/simulado', { token, corpo: { disciplina: null, topico: null, quantidade: 1, duracaoMinutos: null } });
-    assert.equal(criado.status, 201, JSON.stringify(criado.dados));
+    await chamar('POST', `/${importJobId}/publicar`, { paraAlunos: true });
     const tela = await abrir('simulado', ALUNO, '900000002');
-    await tela.goto(ALUNO + '/client/simulados/' + criado.dados.id);
+    await tela.goto(ALUNO + '/client/simulados');
+    await tela.getByLabel('Banca').selectOption('Banca da Jornada (1)');
+    await tela.getByText('1 questão disponível.').waitFor();
+    await tela.getByLabel('Situação').selectOption('Não respondidas (1)');
+    await tela.getByRole('button', { name: 'Começar simulado' }).click();
+    await tela.waitForURL(/simulados\/[0-9a-f-]{36}$/);
+    const id = tela.url().split('/').at(-1);
+    await tela.getByRole('heading', { name: 'Simulado · Banca da Jornada · Não respondidas' }).waitFor();
     await tela.locator('app-questao-alternativas').filter({ hasText: '4 + 4' }).locator('label', { hasText: 'oito' }).click();
     await tela.close();
     await esperar(async () => {
-      const { questoes } = (await api('GET', '/simulado/' + criado.dados.id, { token })).dados;
+      const { questoes } = (await api('GET', '/simulado/' + id, { token })).dados;
       assert.deepEqual(questoes.filter(q => q.respostaEscolhida).map(q => q.questao['alternative' + q.respostaEscolhida]), ['oito']);
     });
     await tela.context().close();

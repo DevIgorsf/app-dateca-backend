@@ -80,6 +80,10 @@ public interface DesempenhoQuestaoRepository extends JpaRepository<DesempenhoQue
             @Param("disciplina") String disciplina,
             @Param("ocultarModoProvaAberto") boolean ocultarModoProvaAberto, @Param("hoje") LocalDate hoje);
 
+    @Query("select new com.dat.dateca.avaliacoes.contracts.HistoricoDeRespostas$Resposta(d.provaQuestaoId, d.acertou) "
+            + "from DesempenhoQuestao d where d.studentId = :aluno and d.respondida = true order by d.respondidoEm")
+    List<com.dat.dateca.avaliacoes.contracts.HistoricoDeRespostas.Resposta> respostas(@Param("aluno") UUID aluno);
+
     // Gamificação: sequência de estudo, metas, conquistas e ranking semanal.
 
     /** Dias (de Brasília) em que o aluno respondeu ao menos uma questão, de qualquer fonte. */

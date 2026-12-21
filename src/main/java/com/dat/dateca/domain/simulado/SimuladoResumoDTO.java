@@ -1,12 +1,12 @@
 package com.dat.dateca.domain.simulado;
 
+import java.util.List;
 import java.time.Instant;
 import java.util.UUID;
 
 public record SimuladoResumoDTO(
         UUID id,
-        String disciplina,
-        String topico,
+        List<String> filtros,
         Integer duracaoMinutos,
         int questoes,
         Instant iniciadoEm,
@@ -16,7 +16,7 @@ public record SimuladoResumoDTO(
         Integer totalQuestoes
 ) {
     public SimuladoResumoDTO(Simulado simulado) {
-        this(simulado.getId(), simulado.getDisciplina(), simulado.getTopico(), simulado.getDuracaoMinutos(),
+        this(simulado.getId(), simulado.filtros(), simulado.getDuracaoMinutos(),
                 simulado.getQuestoes().size(), simulado.getCriadoEm(), simulado.isFinalizado(),
                 simulado.getFinalizadoEm(), simulado.getAcertos(), simulado.getTotalQuestoes());
     }

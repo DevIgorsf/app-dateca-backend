@@ -1,5 +1,7 @@
 package com.dat.dateca.domain.simulado;
 
+import java.time.LocalDateTime;
+import com.dat.dateca.avaliacoes.contracts.HistoricoDeRespostas;
 import com.dat.dateca.questoes.contracts.SegmentosDoBanco;
 import com.dat.dateca.avaliacoes.contracts.SimuladoFinalizadoEvent;
 
@@ -21,24 +23,16 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/**
- * Simulados de treino. As questões vêm das provas do banco oficial cujo gabarito o aluno já pode conhecer: as
- * encerradas e as que ele já respondeu fora do modo prova.
- */
+/** Simulados de treino com o banco oficial inteiro, menos as questões das provas que o aluno ainda vai fazer. */
 @Service
 @RequiredArgsConstructor
 public class SimuladoService {
@@ -47,6 +41,8 @@ public class SimuladoService {
 
     private final SimuladoRepository simulados;
     private final ProvaQuestaoRepository provaQuestoes;
+    private final BancoDeTreino banco;
+    private final HistoricoDeRespostas historico;
     private final SegmentosDoBanco segmentos;
     private final FileStoragePort storage;
     private final ApplicationEventPublisher eventos;
@@ -54,40 +50,20 @@ public class SimuladoService {
     private final Classificacoes classificacoes;
 
     @Transactional(readOnly = true)
-    public SimuladoOpcoesDTO opcoes(UUID current, String disciplina) {
-        List<ProvaQuestao> pool = pool(exigirAluno(current));
-        var dados=classificacoes.atuais(pool.stream().map(ProvaQuestao::getId).toList());
-        List<ProvaQuestao> daDisciplina = pool.stream()
-                .filter(q -> disciplina==null || disciplina.equals(dados.get(q.getId()).disciplina())).toList();
-        return new SimuladoOpcoesDTO(
-                Simulados.agruparPorOrigem(daDisciplina).size(),
-                contarPor(pool, q -> dados.get(q.getId()).disciplina()),
-                contarPor(daDisciplina, q -> dados.get(q.getId()).topico()));
+    public SimuladoOpcoesDTO opcoes(UUID current, FiltroSimulado filtro) {
+        return Simulados.opcoes(candidatas(exigirAluno(current)), filtro);
     }
 
     @Transactional
     public SimuladoDTO criar(SimuladoForm form, UUID current) {
         UUID aluno = exigirAluno(current);
-        String disciplina = vazioComoNulo(form.disciplina());
-        String topico = vazioComoNulo(form.topico());
-
-        var liberadas=pool(aluno);
-        var dados=classificacoes.atuais(liberadas.stream().map(ProvaQuestao::getId).toList());
-        List<ProvaQuestao> pool = liberadas.stream().filter(q -> {
-            var ficha=dados.get(q.getId());
-            return (disciplina==null || disciplina.equals(ficha.disciplina()))
-                    && (topico==null || topico.equals(ficha.topico()));
-        }).toList();
-        List<UUID> sorteadas = Simulados.sortear(pool, form.quantidade(), ThreadLocalRandom.current());
+        FiltroSimulado filtro = form.filtro();
+        List<UUID> sorteadas = Simulados.sortear(Simulados.filtrar(candidatas(aluno), filtro), form.quantidade(),
+                ThreadLocalRandom.current());
         if (sorteadas.isEmpty()) {
-            throw new SimuladoConflitoException(
-                    "Ainda não há questões liberadas para simulado com esses filtros. As questões de uma prova oficial entram "
-                            + "depois que ela encerra ou depois que você a responde.");
+            throw new SimuladoConflitoException("Não há questões com esses filtros. Retire algum filtro e tente de novo.");
         }
-
-        Simulado simulado = simulados.save(new Simulado(aluno, disciplina, topico, form.duracaoMinutos(), sorteadas,
-                null, clock.instant()));
-        return paraDTO(simulado);
+        return paraDTO(simulados.save(new Simulado(aluno, filtro, form.duracaoMinutos(), sorteadas, clock.instant())));
     }
 
     @Transactional(readOnly = true)
@@ -150,9 +126,7 @@ public class SimuladoService {
         if (questoes.isEmpty()) {
             throw new SimuladoConflitoException("As questões deste simulado não estão mais disponíveis");
         }
-        Simulado novo = simulados.save(new Simulado(original.getStudentId(), original.getDisciplina(),
-                original.getTopico(), original.getDuracaoMinutos(), questoes, original.getId(), clock.instant()));
-        return paraDTO(novo);
+        return paraDTO(simulados.save(original.refazer(questoes, clock.instant())));
     }
 
     /**
@@ -207,23 +181,26 @@ public class SimuladoService {
         Map<UUID, ProvaQuestao> questoes = questoesPorId(simulado);
         var dados=classificacoes.atuais(questoes.keySet());
         boolean finalizado = simulado.isFinalizado();
+        Set<UUID> retidas = retidas(simulado, questoes.keySet());
         List<SimuladoDTO.Questao> itens = new ArrayList<>();
         for (var item : simulado.getQuestoes()) {
             ProvaQuestao questao = questoes.get(item.getProvaQuestaoId());
             if (questao == null) {
                 continue; // prova editada ou excluída depois do sorteio
             }
+            boolean retida = retidas.contains(questao.getId());
+            boolean corrigida = finalizado && !retida;
             itens.add(new SimuladoDTO.Questao(
                     ProvaQuestaoAlunoDTO.de(questao, storage),
                     questao.getProva().getTitulo(),
                     dados.get(questao.getId()).topico(),
                     item.getRespostaEscolhida(),
-                    finalizado ? questao.getCorrectAnswer() : null,
-                    finalizado ? item.getAcertou() : null,
-                    finalizado ? questao.getComment() : null));
+                    corrigida ? questao.getCorrectAnswer() : null,
+                    corrigida ? item.getAcertou() : null,
+                    corrigida ? questao.getComment() : null,
+                    retida));
         }
-        return new SimuladoDTO(simulado.getId(), simulado.getDisciplina(), simulado.getTopico(),
-                simulado.getDuracaoMinutos(), simulado.getCriadoEm(), simulado.getPrazo(), clock.instant(),
+        return new SimuladoDTO(simulado.getId(), simulado.filtros(), simulado.getDuracaoMinutos(), simulado.getCriadoEm(), simulado.getPrazo(), clock.instant(),
                 PrazoResposta.TOLERANCIA.toSeconds(), simulado.getRascunhoSalvoEm(), finalizado,
                 simulado.getFinalizadoEm(), simulado.isEnvioAutomatico(), simulado.getAcertos(),
                 finalizado ? simulado.getTotalQuestoes() : itens.size(), itens);
@@ -234,8 +211,31 @@ public class SimuladoService {
         return provaQuestoes.findAllById(ids).stream().collect(Collectors.toMap(ProvaQuestao::getId, q -> q));
     }
 
-    private List<ProvaQuestao> pool(UUID aluno) {
-        return provaQuestoes.poolParaSimulado(aluno, LocalDate.now(clock), segmentos.liberados());
+    // ponytail: classifica o banco em memória a cada consulta. Levar os filtros ao SQL se passar de dezenas de milhares.
+    private List<Simulados.Candidata> candidatas(UUID aluno) {
+        Set<UUID> protegidas = banco.protegidas(aluno, LocalDateTime.now(clock));
+        var questoes = banco.questoes(segmentos.liberados()).stream()
+                .filter(q -> !protegidas.contains(q.chave())).toList();
+        var fichas = classificacoes.atuais(questoes.stream().map(BancoDeTreino.Questao::id).toList());
+        var respostas = historico.respostas(aluno);
+        var chaves = banco.chaves(respostas.stream().map(HistoricoDeRespostas.Resposta::questao).distinct().toList());
+        Map<UUID, Boolean> ultimas = new HashMap<>();
+        // A resposta de uma questão que não existe mais fica na chave nula, que ninguém consulta.
+        respostas.forEach(r -> ultimas.put(chaves.get(r.questao()), r.acertou()));
+        return questoes.stream().map(q -> {
+            var ficha = fichas.get(q.id());
+            return new Simulados.Candidata(q.id(), q.chave(), ficha.disciplina(), ficha.especialidade(), ficha.assunto(),
+                    FiltroSimulado.limpar(q.banca()), q.ano(), ultimas.get(q.chave()));
+        }).toList();
+    }
+
+    /** Questões do simulado corrigido cujo gabarito precisa esperar a entrega de uma prova. */
+    private Set<UUID> retidas(Simulado simulado, Set<UUID> questoes) {
+        if (!simulado.isFinalizado()) return Set.of();
+        Set<UUID> protegidas = banco.protegidas(simulado.getStudentId(), LocalDateTime.now(clock));
+        if (protegidas.isEmpty()) return Set.of();
+        return banco.chaves(questoes).entrySet().stream().filter(e -> protegidas.contains(e.getValue()))
+                .map(Map.Entry::getKey).collect(Collectors.toSet());
     }
 
     private Simulado doAluno(UUID id, UUID current) {
@@ -248,20 +248,5 @@ public class SimuladoService {
             throw new ProvaAccessDeniedException("Apenas alunos fazem simulados");
         }
         return current;
-    }
-
-    private static List<SimuladoOpcoesDTO.Opcao> contarPor(List<ProvaQuestao> questoes,
-                                                           Function<ProvaQuestao, String> chave) {
-        Map<String, List<ProvaQuestao>> porNome = new TreeMap<>();
-        questoes.forEach(q -> porNome.computeIfAbsent(Objects.requireNonNullElse(chave.apply(q), "Sem disciplina"), k -> new ArrayList<>()).add(q));
-        return porNome.entrySet().stream()
-                .map(e -> new SimuladoOpcoesDTO.Opcao(e.getKey(), Simulados.agruparPorOrigem(e.getValue()).size()))
-                .sorted(Comparator.comparing(SimuladoOpcoesDTO.Opcao::questoes).reversed()
-                        .thenComparing(SimuladoOpcoesDTO.Opcao::nome))
-                .toList();
-    }
-
-    private static String vazioComoNulo(String texto) {
-        return texto == null || texto.isBlank() ? null : texto.trim();
     }
 }

@@ -39,7 +39,7 @@ class TurmaIntegracaoTest {
     @Autowired EntityManager em;
     @Autowired JdbcTemplate db;
     @Autowired Clock clock;
-    @Autowired ProvaQuestaoRepository questoes;
+    @Autowired com.dat.dateca.domain.simulado.BancoDeTreino treino;
 
     @Autowired BancoEditorialService editorial;
     @Autowired RevisaoAplicacao revisoes;
@@ -300,7 +300,7 @@ class TurmaIntegracaoTest {
         assertThat(resumo.elegiveis()).isEqualTo(28);
         assertThat(resumo.entregas()).isEqualTo(25);
         assertThat(resumo.adesao()).isEqualTo(89.3);
-        assertThat(questoes.poolParaSimulado(primeiro.getId(),LocalDate.now(clock),List.of(1L)))
-                .noneMatch(q -> q.getProva().getId().equals(prova));
+        var daProva = em.find(Prova.class,prova).getQuestoes().stream().map(ProvaQuestao::getId).toList();
+        assertThat(treino.questoes(List.of(1L))).noneMatch(q -> daProva.contains(q.id()));
     }
 }

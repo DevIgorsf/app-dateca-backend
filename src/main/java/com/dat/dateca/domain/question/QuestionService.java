@@ -114,21 +114,22 @@ public class QuestionService {
     }
 
     @Transactional(readOnly = true)
-    public QuestionMultipleChoiceRandDTO getQuestionAleatoria() {
+    public QuestionMultipleChoiceRandDTO getQuestionAleatoria(ContaAutenticada conta) {
+        var aluno = alunos.idDoAluno(conta);
         var agora = LocalDateTime.now();
-        var deProvas = questoesDeProva.abertasAoQuiz(agora);
+        var deProvas = questoesDeProva.abertasAoQuiz(aluno, agora);
         if (deProvas.isEmpty()) {
             throw new EntityNotFoundException("Nenhuma questão disponível para o quiz");
         }
-        var questao = questaoDeProva(deProvas.get(ThreadLocalRandom.current().nextInt(deProvas.size())), agora);
+        var questao = questaoDeProva(deProvas.get(ThreadLocalRandom.current().nextInt(deProvas.size())), aluno, agora);
         return new QuestionMultipleChoiceRandDTO(questao, questoesDeProva.imagens(questao.id()).stream()
                 .map(i -> i.chave() == null ? new ImageQuestionDTO(null, null, i.conteudo(), "image/jpeg", null)
                         : new ImageQuestionDTO(null, null, storage.load(i.chave()), i.contentType(), i.alternativa()))
                 .toList());
     }
 
-    private QuestaoDeProva questaoDeProva(UUID id, LocalDateTime agora) {
-        return questoesDeProva.abertaAoQuiz(id, agora)
+    private QuestaoDeProva questaoDeProva(UUID id, UUID aluno, LocalDateTime agora) {
+        return questoesDeProva.abertaAoQuiz(id, aluno, agora)
                 .orElseThrow(() -> new EntityNotFoundException("Questão indisponível para o quiz"));
     }
 
@@ -146,13 +147,13 @@ public class QuestionService {
         } catch (IllegalArgumentException e) {
             throw new QuestaoInvalidaException("Identificador de questão inválido");
         }
-        var q = questaoDeProva(provaId, LocalDateTime.now());
+        var aluno = alunos.idDoAluno(conta);
+        var q = questaoDeProva(provaId, aluno, LocalDateTime.now());
         if (!q.possuiAlternativa(escolha)) {
             throw new QuestaoInvalidaException("Selecione uma alternativa válida");
         }
         char gabarito = Character.toUpperCase(q.gabarito());
         var resultado = new QuestionAnswerResult(q.id(), escolha == gabarito);
-        var aluno = alunos.idDoAluno(conta);
         // Professores e administradores podem testar o quiz, mas só respostas de alunos pontuam e entram nas estatísticas.
         if (aluno != null) {
             if (resultado.getCorrect()) {
