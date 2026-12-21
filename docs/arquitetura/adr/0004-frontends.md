@@ -16,4 +16,4 @@ Unificar os aplicativos agora acoplaria ciclos de entrega e exigiria rever rotas
 
 ## Consequências e revisão
 
-Alguma duplicação permanece até AR9. Revisar a extração quando os dois consumidores tiverem o mesmo contrato e estratégia de atualização. A API continua responsável pela autorização.
+Alguma duplicação permanece até AR9. O [ADR 0005](0005-compartilhamento.md) registra a revisão. Revisar a extração quando os dois consumidores tiverem o mesmo contrato e estratégia de atualização. A API continua responsável pela autorização.

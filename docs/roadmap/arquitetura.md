@@ -2,7 +2,7 @@
 
 [Mapa geral](README.md) · [Arquitetura oficial](../arquitetura/README.md)
 
-**Situação em 21/12/2026.** AR0 a AR8 concluídas. AR9 é a próxima fase. Com AR2 e AR3 concluídas, o inventário comercial B0 pode começar. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.
+**Situação em 21/12/2026.** AR0 a AR9 concluídas. AR10 é a próxima fase. Com AR2 e AR3 concluídas, o inventário comercial B0 pode começar. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.
 
 | Fase | Entrega | Evidência de conclusão |
 |---|---|---|
@@ -15,8 +15,8 @@
 | AR6 · Concluída | Turmas, aprendizado e gamificação | Exercitar isolamento de duas turmas e verificar que uma submissão não duplica pontos nem revisão. |
 | AR7 · Concluída | Painel Angular | Extrair clientes e estado de Contas e Importação. Testar ADMIN e PROFESSOR em rotas e ações protegidas. |
 | AR8 · Concluída | Angular do aluno | Separar Turmas, execução e retomada da prova. Testar falha de rede e continuidade da tentativa. |
-| AR9 · Próxima | Compartilhamento | Comparar autenticação, contratos e telemetria. Validar a extração em ambos os aplicativos ou registrar por que mantê-los separados. |
-| AR10 | Verificação contínua | Executar testes arquiteturais, integração e jornadas críticas no CI. Revisar exceções e atualizar os guias. |
+| AR9 · Concluída | Compartilhamento | Comparar autenticação, contratos e telemetria. Validar a extração em ambos os aplicativos ou registrar por que mantê-los separados. |
+| AR10 · Próxima | Verificação contínua | Executar testes arquiteturais, integração e jornadas críticas no CI. Revisar exceções e atualizar os guias. |
 
 ## AR1 · Regras e verificação
 
@@ -68,3 +68,9 @@ Os testes de falha de rede mostraram pontos em que o aluno podia perder resposta
 - Uma queda de rede durante a renovação do token não encerra a sessão enquanto o token atual vale.
 
 Continuam em aberto: fechar a aba até 1,5 segundo depois da última marcação ainda pode perdê-la, e o simulado (`pages/client/simulados`) repete a lógica antiga, sem as correções do cronômetro e do rascunho. O CI ainda não executa os testes de navegador, o que cabe à AR10. Para a validação final, cobrir os [cenários compartilhados](compartilhado.md) e a [ficha de suporte](../suporte.md).
+
+## AR9 · Compartilhamento
+
+A comparação entre o painel e o aplicativo do aluno mostrou menos de 300 linhas de fato comuns em autenticação e telemetria, e poucos contratos iguais. O código continua em cada aplicativo, e a verificação passou a ser compartilhada: três testes idênticos nos dois repositórios e um teste na API que fixa os campos e valores comuns. O [ADR 0005](../arquitetura/adr/0005-compartilhamento.md) traz as alternativas e quando rever a decisão.
+
+A comparação revelou dois problemas de sessão, corrigidos nesta fase. O painel ainda encerrava a sessão quando a rede caía durante a renovação do token, o que o aplicativo do aluno já evitava desde a AR8. Nos dois, o botão Renovar também encerrava a sessão nessa situação. Agora ele volta a aparecer enquanto o token vale.

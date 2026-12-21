@@ -1,0 +1,68 @@
+package com.dat.dateca;
+
+import com.dat.dateca.domain.desempenho.EvolucaoDTO;
+import com.dat.dateca.domain.prova.ProvaRankingDTO;
+import com.dat.dateca.infra.security.DadosTokenJWT;
+import com.dat.dateca.operacao.Operacao;
+import com.dat.dateca.questoes.contracts.PointsEnum;
+import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.RecordComponent;
+import java.util.Arrays;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Campos e valores que o painel e o aplicativo do aluno leem ou enviam em comum. Os aplicativos têm entregas
+ * separadas: ao mudar algo aqui, os dois precisam aceitar o formato novo antes de o antigo sair (ADR 0005).
+ */
+class ContratosDosAplicativosTest {
+
+    @Test
+    void sessao() {
+        assertThat(campos(DadosTokenJWT.class)).containsExactlyInAnyOrder("token", "refreshToken");
+    }
+
+    @Test
+    void telemetria() {
+        assertThat(campos(Operacao.Sinal.class)).containsExactlyInAnyOrder(
+                "app", "etapa", "estado", "operacao", "requisicao", "ms", "versao");
+        assertThat(nomes(Operacao.App.values())).contains("PROFESSOR", "ALUNO");
+        assertThat(nomes(Operacao.Estado.values())).contains("INICIO", "SUCESSO", "FALHA", "REJEICAO", "ABANDONO");
+        assertThat(nomes(Operacao.Etapa.values())).as("comuns")
+                .contains("CARREGAMENTO", "JAVASCRIPT", "NAVEGACAO", "LOGIN", "REQUISICAO");
+        assertThat(nomes(Operacao.Etapa.values())).as("painel")
+                .contains("RASCUNHO", "ARQUIVO", "PUBLICACAO", "RELATORIO");
+        assertThat(nomes(Operacao.Etapa.values())).as("aluno")
+                .contains("INICIO", "SALVAMENTO", "RETOMADA", "ENVIO", "RESULTADO");
+    }
+
+    @Test
+    void desempenho() {
+        assertThat(campos(EvolucaoDTO.class))
+                .contains("semanaInicial", "semanaFinal", "totais", "topicos", "pontosFracos");
+        assertThat(campos(EvolucaoDTO.Totais.class)).contains("respondidas", "acertos", "taxa");
+        assertThat(campos(EvolucaoDTO.Topico.class)).contains(
+                "topico", "total", "acertos", "taxa", "alunos", "tendencia", "variacao", "semanas");
+        assertThat(campos(EvolucaoDTO.Semana.class)).contains("inicio", "total", "acertos", "taxa");
+        assertThat(campos(EvolucaoDTO.PontoFraco.class)).contains("topico", "total", "taxa", "tendencia");
+        assertThat(nomes(EvolucaoDTO.Tendencia.values()))
+                .containsExactlyInAnyOrder("SUBINDO", "ESTAVEL", "CAINDO", "INSUFICIENTE");
+    }
+
+    @Test
+    void provas() {
+        assertThat(campos(ProvaRankingDTO.class)).contains(
+                "posicao", "studentId", "nomeAluno", "pontuacao", "acertos", "respondidoEm");
+        assertThat(Arrays.stream(PointsEnum.values()).map(PointsEnum::getDescription))
+                .containsExactlyInAnyOrder("Fácil", "Médio", "Difícil");
+    }
+
+    private static String[] campos(Class<? extends Record> tipo) {
+        return Arrays.stream(tipo.getRecordComponents()).map(RecordComponent::getName).toArray(String[]::new);
+    }
+
+    private static String[] nomes(Enum<?>[] valores) {
+        return Arrays.stream(valores).map(Enum::name).toArray(String[]::new);
+    }
+}

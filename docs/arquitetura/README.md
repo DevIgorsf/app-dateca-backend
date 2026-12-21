@@ -13,7 +13,8 @@ O DATECA evolui como um monólito modular. Os dois aplicativos Angular usam a me
 | Por que manter uma API e um banco compartilhado | [ADR 0001 · Monólito modular](adr/0001-monolito.md) |
 | Como isolar regras de HTTP, persistência e fornecedores | [ADR 0002 · Direção das dependências](adr/0002-dependencias.md) |
 | Como impedir que um pagamento conceda acesso administrativo | [ADR 0003 · Decisões de acesso](adr/0003-acesso.md) |
-| O que compartilhar entre os clientes Angular | [ADR 0004 · Frontends](adr/0004-frontends.md) |
+| Como organizar os dois clientes Angular | [ADR 0004 · Frontends](adr/0004-frontends.md) |
+| O que compartilhar entre os clientes Angular | [ADR 0005 · Compartilhamento](adr/0005-compartilhamento.md) |
 
 ## Visão atual de execução
 
