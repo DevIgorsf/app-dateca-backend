@@ -16,6 +16,9 @@ public interface PerfisDeAlunos {
 
     Optional<PerfilAluno> perfil(UUID aluno);
 
+    /** Aluno vinculado à conta por usuario_id, qualquer que seja o papel atual dela. */
+    Optional<UUID> alunoVinculado(long conta);
+
     /** Perfis existentes entre os pedidos, em ordem de nome. */
     List<PerfilAluno> perfis(Collection<UUID> alunos);
 

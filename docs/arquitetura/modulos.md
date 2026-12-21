@@ -63,7 +63,7 @@ Na linha de base da AR2, havia 296 referências, partindo de 81 classes e forman
 
 ## Direção de destino
 
-As 30 arestas do inventário estão marcadas como ALVO e formam um grafo sem ciclos. O teste falha se uma aresta ALVO fechar um ciclo. Uma aresta ALVO aceita a direção, mas o acesso deve ocorrer por `<destino>.contracts`. As referências atuais a tipos internos permanecem no inventário de classes com a regra CONTEXTO até a AR10.
+As 30 arestas do inventário estão marcadas como ALVO e formam um grafo sem ciclos. O teste falha se uma aresta ALVO fechar um ciclo. Uma aresta ALVO aceita a direção, mas o acesso deve ocorrer por `<destino>.contracts`. As referências atuais a tipos internos permanecem no inventário de classes com a regra CONTEXTO, marcadas como RETIRAR.
 
 ~~~mermaid
 flowchart BT
@@ -261,8 +261,20 @@ A AR6 separou turma, aplicação, desempenho, gamificação e avisos por contrat
 
 **Reprogramado.** As 10 referências a tipos internos que restam estão em Questões: `Question` e classes vizinhas mapeiam `Course` e `Professor` por JPA. Retirá-las exige separar o modelo persistente, trabalho da AR10. As 460 ocorrências de persistência, paginação e Spring também ficaram na AR10. A projeção `BuscaContasSql`, prevista para sair na AR6, permanece. A busca combina login, nome e matrícula com paginação, e dividi-la por contratos exigiria paginar em memória.
 
+## Revisão final · AR10
+
+O [ADR 0006](adr/0006-excecoes.md) aceitou 460 exceções de classe e as leituras SQL entre módulos. As pendências dos cortes anteriores ficaram assim:
+
+| Pendência | Resultado |
+|---|---|
+| Relatos de questão lidos e concluídos por Avaliações | Retirada. `RelatosDeQuestao`, de Questões, é implementado por `RelatosDeQuestaoSql`. `PerfisDeAlunos.alunoVinculado` localiza o aluno que relatou. |
+| Buscas do banco editorial, fila de relatos e contagem da taxonomia | Leitura aceita e registrada |
+| `BuscaContasSql` | Leitura aceita e registrada |
+| Aviso a todos os alunos lê `student` | Leitura aceita e registrada |
+| `Question` mapeia `Course` e `Professor` | RETIRAR na próxima mudança do modelo de Questões |
+
 ## Manter o mapa
 
 1. **Novo pacote.** Inclua a entrada em `CONTEXTOS` no teste e nesta tabela. Pacotes de destino como `identidade` e `academico` já estão mapeados.
-2. **Aresta nova.** Antes de registrar, verifique se a dependência pode ser invertida por uma porta no módulo consumidor. Se a direção for aceita, registre-a como ALVO com o motivo. Se a aresta for temporária, registre a fase de retirada. A revisão é humana.
-3. **Ciclo entre arestas ALVO.** Escolha a aresta que contraria a direção de destino e atribua a ela uma fase de retirada. Se nenhuma das duas direções for adequada, o desenho dos módulos precisa de um ADR.
+2. **Aresta nova.** Antes de registrar, verifique se a dependência pode ser invertida por uma porta no módulo consumidor. Se a direção for aceita, registre-a como ALVO com o motivo. Se a aresta for temporária, registre-a como RETIRAR. A revisão é humana.
+3. **Ciclo entre arestas ALVO.** Escolha a aresta que contraria a direção de destino e marque-a como RETIRAR. Se nenhuma das duas direções for adequada, o desenho dos módulos precisa de um ADR.

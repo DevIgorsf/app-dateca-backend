@@ -2,7 +2,7 @@
 
 [Mapa geral](README.md) · [Arquitetura oficial](../arquitetura/README.md)
 
-**Situação em 21/12/2026.** AR0 a AR9 concluídas. AR10 é a próxima fase. Com AR2 e AR3 concluídas, o inventário comercial B0 pode começar. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.
+**Situação em 21/12/2026.** AR0 a AR10 concluídas. Com AR2 e AR3 concluídas, o inventário comercial B0 pode começar. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.
 
 | Fase | Entrega | Evidência de conclusão |
 |---|---|---|
@@ -16,7 +16,7 @@
 | AR7 · Concluída | Painel Angular | Extrair clientes e estado de Contas e Importação. Testar ADMIN e PROFESSOR em rotas e ações protegidas. |
 | AR8 · Concluída | Angular do aluno | Separar Turmas, execução e retomada da prova. Testar falha de rede e continuidade da tentativa. |
 | AR9 · Concluída | Compartilhamento | Comparar autenticação, contratos e telemetria. Validar a extração em ambos os aplicativos ou registrar por que mantê-los separados. |
-| AR10 · Próxima | Verificação contínua | Executar testes arquiteturais, integração e jornadas críticas no CI. Revisar exceções e atualizar os guias. |
+| AR10 · Concluída | Verificação contínua | Executar testes arquiteturais, integração e jornadas críticas no CI. Revisar exceções e atualizar os guias. |
 
 ## AR1 · Regras e verificação
 
@@ -53,7 +53,7 @@ Turma, aplicação, desempenho, gamificação e avisos passaram a se comunicar p
 
 ## AR7 · Painel Angular
 
-O painel separou Contas e Importação em `src/app/features`, com cliente HTTP, fachada de estado, regras puras e tela. Rotas, pedidos à API e textos não mudaram. Regras no ESLint impedem que a tela use o cliente HTTP e que o domínio dependa do Angular, e o CI as executa. Os testes foram escritos contra o código anterior e repetidos sem alteração depois da extração. Eles percorrem 19 rotas com ADMIN e PROFESSOR, usando as guardas e o interceptor reais: 12 são exclusivas do ADMIN e 7 abrem para os dois perfis. Também cobrem conflito de revisão, confirmação única, salvamento durante a edição, falha de rede e publicação por perfil. O CI ainda não executa esses testes de navegador, o que cabe à AR10. Detalhes nas [convenções Angular](../arquitetura/convencoes.md#angular).
+O painel separou Contas e Importação em `src/app/features`, com cliente HTTP, fachada de estado, regras puras e tela. Rotas, pedidos à API e textos não mudaram. Regras no ESLint impedem que a tela use o cliente HTTP e que o domínio dependa do Angular, e o CI as executa. Os testes foram escritos contra o código anterior e repetidos sem alteração depois da extração. Eles percorrem 19 rotas com ADMIN e PROFESSOR, usando as guardas e o interceptor reais: 12 são exclusivas do ADMIN e 7 abrem para os dois perfis. Também cobrem conflito de revisão, confirmação única, salvamento durante a edição, falha de rede e publicação por perfil. O CI executa esses testes de navegador desde a AR10. Detalhes nas [convenções Angular](../arquitetura/convencoes.md#angular).
 
 ## AR8 · Angular do aluno
 
@@ -67,10 +67,16 @@ Os testes de falha de rede mostraram pontos em que o aluno podia perder resposta
 - Há um salvamento por vez, para que um pedido lento não apague uma marcação mais nova.
 - Uma queda de rede durante a renovação do token não encerra a sessão enquanto o token atual vale.
 
-Continuam em aberto: fechar a aba até 1,5 segundo depois da última marcação ainda pode perdê-la, e o simulado (`pages/client/simulados`) repete a lógica antiga, sem as correções do cronômetro e do rascunho. O CI ainda não executa os testes de navegador, o que cabe à AR10. Para a validação final, cobrir os [cenários compartilhados](compartilhado.md) e a [ficha de suporte](../suporte.md).
+Continuam em aberto: fechar a aba até 1,5 segundo depois da última marcação ainda pode perdê-la, e o simulado (`pages/client/simulados`) repete a lógica antiga, sem as correções do cronômetro e do rascunho. Os testes de navegador rodam no CI desde a AR10. Para a validação final, cobrir os [cenários compartilhados](compartilhado.md) e a [ficha de suporte](../suporte.md).
 
 ## AR9 · Compartilhamento
 
 A comparação entre o painel e o aplicativo do aluno mostrou menos de 300 linhas de fato comuns em autenticação e telemetria, e poucos contratos iguais. O código continua em cada aplicativo, e a verificação passou a ser compartilhada: três testes idênticos nos dois repositórios e um teste na API que fixa os campos e valores comuns. O [ADR 0005](../arquitetura/adr/0005-compartilhamento.md) traz as alternativas e quando rever a decisão.
 
 A comparação revelou dois problemas de sessão, corrigidos nesta fase. O painel ainda encerrava a sessão quando a rede caía durante a renovação do token, o que o aplicativo do aluno já evitava desde a AR8. Nos dois, o botão Renovar também encerrava a sessão nessa situação. Agora ele volta a aparecer enquanto o token vale.
+
+## AR10 · Verificação contínua
+
+O CI passou a executar os testes de navegador dos dois aplicativos, a comparação dos testes de contrato entre eles e uma jornada completa com banco, API e telas reais: turma, convite, prova, queda de rede, envio e acompanhamento. Um novo teste atribui cada tabela a um módulo e impede escrita fora do dono. A única escrita desse tipo saiu, e 21 leituras ficaram registradas com o motivo. Das 470 exceções de classe, 460 foram aceitas e 10 continuam marcadas para retirada. Detalhes em [testes](../arquitetura/testes.md) e no [ADR 0006](../arquitetura/adr/0006-excecoes.md).
+
+A jornada revelou um defeito, corrigido nesta fase: criar uma questão sem imagem gravava a questão e respondia 500, o que levava o professor a repetir e duplicar.

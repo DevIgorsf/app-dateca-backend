@@ -31,6 +31,6 @@ Quem altera um desses comportamentos muda os dois aplicativos na mesma entrega.
 
 ## Consequências e revisão
 
-A duplicação continua, agora com divergência detectável. Os testes de navegador ainda não rodam no CI, e nada compara os repositórios automaticamente. Até a AR10, rode a verificação das [convenções](../convencoes.md#angular) ao alterar esses arquivos.
+A duplicação continua, agora com divergência detectável. Desde a AR10, o CI de cada aplicativo executa os testes de navegador e compara os três arquivos com o outro repositório. Se só um repositório tiver sido enviado, o job `contrato` falha. Envie o outro e execute o job de novo.
 
 Reabrir a decisão se surgir um terceiro cliente, se os repositórios forem unificados ou se uma correção voltar a ficar em apenas um aplicativo.

@@ -16,7 +16,7 @@ Separar todas as entidades JPA de uma vez multiplicaria mapeamentos e o risco de
 
 ## Consequências e revisão
 
-Aceitar temporariamente o legado identificado na AR1, sem ampliar exceções. Reavaliar após o primeiro caso de uso de suporte migrado.
+Aceitar temporariamente o legado identificado na AR1, sem ampliar exceções. O [ADR 0006](0006-excecoes.md) registra a revisão final. Reavaliar após o primeiro caso de uso de suporte migrado.
 
 ## Revisão em 20/12/2026, após a AR3
 

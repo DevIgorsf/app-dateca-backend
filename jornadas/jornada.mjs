@@ -1,0 +1,194 @@
+// Jornada crítica com os dois aplicativos e a API reais. Veja docs/arquitetura/testes.md.
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { chromium } from 'playwright-core';
+
+const API = process.env.API_URL ?? 'http://localhost:8080';
+const { PAINEL_DIST, ALUNO_DIST } = process.env;
+const SENHA = 'senha-da-jornada';
+// Queda simulada e o 409 que leva ao resultado quando a prova já foi entregue.
+const ESPERADOS = /ERR_INTERNET_DISCONNECTED|status of 409/;
+
+async function servir(pasta) {
+  assert(pasta && fs.existsSync(path.join(pasta, 'index.html')), `Build não encontrado em ${pasta}`);
+  const tipos = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml' };
+  const servidor = http.createServer((req, res) => {
+    let arquivo = path.join(pasta, path.normalize(new URL(req.url, 'http://x').pathname));
+    if (!fs.existsSync(arquivo) || fs.statSync(arquivo).isDirectory()) arquivo = path.join(pasta, 'index.html');
+    const tipo = path.extname(arquivo);
+    res.setHeader('Content-Type', tipos[tipo] ?? 'application/octet-stream');
+    // Os builds de desenvolvimento apontam para a porta 8080. API_URL permite usar outra na máquina local.
+    if (tipo === '.js') res.end(fs.readFileSync(arquivo, 'utf8').replaceAll('http://localhost:8080', API));
+    else fs.createReadStream(arquivo).pipe(res);
+  }).listen(0, '127.0.0.1');
+  await once(servidor, 'listening');
+  return servidor;
+}
+
+async function api(metodo, rota, { token, corpo } = {}) {
+  const resposta = await fetch(API + rota, {
+    method: metodo,
+    headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
+    body: corpo && JSON.stringify(corpo),
+  });
+  const texto = await resposta.text();
+  return { status: resposta.status, dados: texto.startsWith('{') || texto.startsWith('[') ? JSON.parse(texto) : texto };
+}
+const entrar = async login => (await api('POST', '/login', { corpo: { login, password: SENHA } })).dados.token;
+
+const servidores = [await servir(PAINEL_DIST), await servir(ALUNO_DIST)];
+const [PAINEL, ALUNO] = servidores.map(s => 'http://127.0.0.1:' + s.address().port);
+const navegador = await chromium.launch(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' });
+const erros = [];
+
+async function abrir(nome, base, login) {
+  const contexto = await navegador.newContext({ locale: 'pt-BR' });
+  contexto.setDefaultTimeout(15_000);
+  const tela = await contexto.newPage();
+  tela.on('pageerror', e => erros.push(`${nome}: ${e.message}`));
+  tela.on('console', m => m.type() === 'error' && !ESPERADOS.test(m.text()) && erros.push(`${nome}: ${m.text()}`));
+  await tela.goto(base + '/login');
+  await tela.locator('#login').fill(login);
+  await tela.locator('#password').fill(SENHA);
+  await tela.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await tela.waitForURL('**/dashboard');
+  return tela;
+}
+let atual;
+async function passo(nome, acao) {
+  atual = nome;
+  await acao();
+  console.log('ok  ' + nome);
+}
+
+let docente, aluna, convite, rota;
+const TURMA = 'Turma da Jornada', PROVA = 'Prova da Jornada';
+const marcar = (enunciado, texto) => aluna.locator('app-questao-alternativas').filter({ hasText: enunciado })
+  .locator('label', { hasText: texto }).click();
+
+try {
+  await passo('cadastro de alunos e questões pela API', async () => {
+    for (const [matricula, nome] of [[900000002, 'Aluna da Turma'], [900000003, 'Aluno de Fora']]) {
+      const r = await api('POST', '/aluno/cadastrar', { corpo: { registrationNumber: matricula, name: nome,
+        phone: '11999990000', email: matricula + '@jornada.test', password: SENHA } });
+      assert.equal(r.status, 201, JSON.stringify(r.dados));
+    }
+    const token = await entrar('900000001');
+    const materia = (await api('GET', '/materia', { token })).dados.content[0].id;
+    for (const [statement, certa, errada] of [['Quanto é 2 + 2?', 'quatro', 'cinco'], ['Quanto é 3 + 3?', 'seis', 'sete']]) {
+      const r = await api('POST', '/questao', { token, corpo: { statement, pointsEnum: 'Fácil', course: materia,
+        correctAnswer: 'A', alternativeA: certa, alternativeB: errada, alternativeC: 'dez', alternativeD: 'onze', alternativeE: 'doze' } });
+      assert.equal(r.status, 201, JSON.stringify(r.dados));
+    }
+  });
+
+  await passo('administrador abre Contas e suporte', async () => {
+    const admin = await abrir('admin', PAINEL, 'admin@jornada.test');
+    await admin.goto(PAINEL + '/admin/contas');
+    await admin.locator('.linha').first().waitFor();
+    await admin.context().close();
+  });
+
+  await passo('professor não abre Contas, cria a turma e gera o convite', async () => {
+    docente = await abrir('docente', PAINEL, '900000001');
+    await docente.goto(PAINEL + '/admin/contas');
+    await docente.waitForURL('**/admin/dashboard');
+    await docente.goto(PAINEL + '/admin/turmas');
+    await docente.getByRole('button', { name: 'Nova turma' }).click();
+    await docente.getByLabel('Nome da turma').fill(TURMA);
+    await docente.getByRole('dialog').getByLabel('Disciplina').fill('Redes');
+    await docente.getByLabel('Período').fill('2026.2');
+    await docente.getByRole('button', { name: 'Criar turma' }).click();
+    await docente.getByLabel('Validade do novo convite').fill(new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10));
+    await docente.getByRole('button', { name: 'Gerar convite' }).click();
+    convite = await docente.getByLabel('Código do convite').inputValue();
+    assert.match(convite, /^[0-9a-f-]{36}$/);
+  });
+
+  await passo('aluna entra na turma com o convite', async () => {
+    aluna = await abrir('aluna', ALUNO, '900000002');
+    await aluna.goto(ALUNO + '/client/turmas');
+    await aluna.getByLabel('Código do convite').fill(convite);
+    await aluna.getByRole('button', { name: 'Entrar na turma' }).click();
+    await aluna.getByRole('heading', { name: TURMA }).waitFor();
+  });
+
+  await passo('professor monta a prova e publica para a turma', async () => {
+    await docente.getByRole('button', { name: 'Atualizar', exact: true }).click();
+    await docente.getByRole('link', { name: 'Montar prova para a turma' }).click();
+    await docente.getByLabel('Incluir Quanto é 2 + 2?').check();
+    await docente.getByLabel('Incluir Quanto é 3 + 3?').check();
+    await docente.locator('[name=titulo]').fill(PROVA);
+    await docente.locator('[name=disciplina]').fill('Redes');
+    await docente.locator('[name=duracao]').fill('30');
+    await docente.getByRole('button', { name: 'Publicar prova' }).click();
+    await docente.getByText(`Prova “${PROVA}” publicada.`).waitFor();
+  });
+
+  await passo('aluna responde, perde a rede, recarrega e continua', async () => {
+    await aluna.reload();
+    await aluna.getByRole('link', { name: 'Responder' }).click();
+    await aluna.getByRole('button', { name: 'Iniciar prova' }).click();
+    rota = new URL(aluna.url()).pathname;
+    await marcar('2 + 2', 'quatro');
+    await aluna.getByText('Respostas salvas').waitFor();
+    await aluna.context().setOffline(true);
+    await marcar('3 + 3', 'seis');
+    await aluna.getByText('Respostas salvas').waitFor({ state: 'detached' });
+    await aluna.context().setOffline(false);
+    await aluna.getByText('Respostas salvas').waitFor();
+    await aluna.reload();
+    await aluna.getByText('2 de 2 respondidas').waitFor();
+  });
+
+  await passo('aluna envia uma vez e vê o resultado ao reabrir', async () => {
+    await aluna.getByRole('button', { name: 'Enviar respostas' }).click();
+    await aluna.getByRole('heading', { name: '2 de 2 acertos' }).waitFor();
+    await aluna.goto(ALUNO + '/client/turmas');
+    await aluna.getByRole('link', { name: 'Ver resultado' }).click();
+    await aluna.getByRole('heading', { name: '2 de 2 acertos' }).waitFor();
+    await aluna.getByText('Aluna da Turma').first().waitFor();
+  });
+
+  await passo('professor acompanha a entrega', async () => {
+    await docente.getByRole('link', { name: 'Acompanhar entregas' }).click();
+    await docente.getByText('1 de 1 entregas').waitFor();
+  });
+
+  await passo('aluno de fora da turma e aluno no painel são recusados', async () => {
+    const id = rota.split('/').at(-1);
+    const token = await entrar('900000003');
+    for (const [metodo, caminho] of [['GET', `/prova/${id}/questoes/aluno`], ['POST', `/prova/${id}/iniciar`], ['GET', '/contas'], ['GET', '/turmas']]) {
+      assert.equal((await api(metodo, caminho, { token })).status, 403, metodo + ' ' + caminho);
+    }
+    const dadosDaTurma = (await api('GET', '/turmas/minhas', { token })).dados;
+    assert.deepEqual([dadosDaTurma.turmas, dadosDaTurma.provas], [[], []]);
+  });
+
+  await passo('a Central de Operação recebe os sinais dos dois aplicativos', async () => {
+    const token = await entrar('admin@jornada.test');
+    const linhas = async app => (await api('GET', '/operacao?minutos=15&app=' + app, { token })).dados.aplicacoes[0].linhas;
+    const comSucesso = lista => lista.filter(l => l.sucessos > 0).map(l => l.nome);
+    const doAluno = comSucesso(await linhas('ALUNO')), doPainel = comSucesso(await linhas('PROFESSOR'));
+    for (const etapa of ['LOGIN', 'INICIO', 'SALVAMENTO', 'RETOMADA', 'ENVIO', 'RESULTADO']) assert(doAluno.includes(etapa), etapa);
+    for (const etapa of ['LOGIN', 'PUBLICACAO']) assert(doPainel.includes(etapa), etapa);
+  });
+
+  atual = 'sem erros no console';
+  assert.deepEqual(erros, []);
+  console.log('Jornada concluída.');
+} catch (erro) {
+  console.error(`FALHA em "${atual}": ${erro.message}`);
+  if (erros.length) console.error('Erros do navegador:\n' + erros.join('\n'));
+  fs.mkdirSync('falha', { recursive: true });
+  for (const [nome, tela] of Object.entries({ docente, aluna })) {
+    await tela?.screenshot({ path: `falha/${nome}.png`, fullPage: true }).catch(() => undefined);
+  }
+  process.exitCode = 1;
+} finally {
+  await navegador.close();
+  servidores.forEach(s => s.close());
+}

@@ -47,7 +47,7 @@ Usar `src/app/features/<funcionalidade>` nas novas extrações. Manter as rotas 
 
 Regras do ESLint verificam essas dependências no painel desde a AR7 e no aplicativo do aluno desde a AR8. A tela não importa HttpClient, clientes HTTP nem o endereço da API. A fachada pode ler `HttpErrorResponse` para explicar a falha, mas não usa HttpClient. O domínio não importa Angular nem RxJS. Forneça a fachada no componente da tela, para que o estado comece limpo a cada visita.
 
-Autenticação e telemetria ficam em cada aplicativo, conforme o [ADR 0005](adr/0005-compartilhamento.md). Ao alterar um dos testes comuns, copie para o outro repositório, ajuste o código dos dois e confira na pasta que contém ambos. Sem saída, os arquivos são iguais.
+Autenticação e telemetria ficam em cada aplicativo, conforme o [ADR 0005](adr/0005-compartilhamento.md). Ao alterar um dos testes comuns, copie para o outro repositório, ajuste o código dos dois e envie ambos. O CI compara os repositórios. Para conferir antes, use a pasta que contém os dois. Sem saída, os arquivos são iguais.
 
 ~~~bash
 for f in auth/user.service.spec.ts auth/auth.interceptor.spec.ts telemetria.contrato.spec.ts; do

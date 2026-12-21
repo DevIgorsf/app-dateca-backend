@@ -1,11 +1,13 @@
 package com.dat.dateca.avaliacoes.infrastructure;
 
+import com.dat.dateca.academico.contracts.PerfisDeAlunos;
 import com.dat.dateca.avaliacoes.application.RegistroRevisoes;
 import com.dat.dateca.avaliacoes.application.RevisaoAplicacao.DecisaoDocente;
 import com.dat.dateca.avaliacoes.application.RevisaoAplicacao.Historico;
 import com.dat.dateca.avaliacoes.application.RevisaoAplicacao.Tipo;
 import com.dat.dateca.domain.prova.ProvaSubmissao;
 import com.dat.dateca.domain.prova.ProvaSubmissaoRepository;
+import com.dat.dateca.questoes.contracts.RelatosDeQuestao;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -17,32 +19,31 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Lê e conclui {@code questao_revisao}, que pertence a Questões, e consulta turma e aluno para compor o histórico.
- * Essas leituras diretas permanecem até os módulos donos publicarem a consulta.
+ * Decisões publicadas e notas alteradas. O relato original pertence a Questões e é lido e concluído pelo contrato.
  */
 @Component
 @RequiredArgsConstructor
 class RegistroRevisoesSql implements RegistroRevisoes {
     private final JdbcTemplate db;
+    private final RelatosDeQuestao relatos;
+    private final PerfisDeAlunos alunos;
     private final ProvaSubmissaoRepository submissoes;
     private final Clock clock;
 
     @Override
     public Optional<UUID> provaDoRelato(long relato) {
-        return db.queryForList("""
-                select bin_to_uuid(q.prova_id) from questao_revisao r
-                join prova_questao q on bin_to_uuid(q.id)=r.questao where r.id=?
-                """,String.class,relato).stream().findFirst().map(UUID::fromString);
+        return relatos.relato(relato).map(RelatosDeQuestao.Relato::questao).filter(q -> q.length()==36)
+                .flatMap(q -> db.queryForList("select bin_to_uuid(prova_id) from prova_questao where id=uuid_to_bin(?)",
+                        String.class,q).stream().findFirst().map(UUID::fromString));
     }
 
     @Override
     public Relato travar(long relato, UUID prova) {
-        return db.query("""
-                select r.questao,r.rodada,r.estado,t.nome from questao_revisao r
-                left join turma_aplicacao a on a.prova_id=uuid_to_bin(?)
-                left join turma t on t.id=a.turma_id where r.id=? for update
-                """,(rs,n)->new Relato(UUID.fromString(rs.getString(1)),rs.getInt(2),rs.getString(3),rs.getString(4)),
-                prova.toString(),relato).getFirst();
+        var r=relatos.travar(relato);
+        var turma=db.queryForList("""
+                select t.nome from turma_aplicacao a join turma t on t.id=a.turma_id where a.prova_id=uuid_to_bin(?)
+                """,String.class,prova.toString()).stream().findFirst().orElse(null);
+        return new Relato(UUID.fromString(r.questao()),r.rodada(),r.estado(),turma);
     }
 
     @Override
@@ -64,16 +65,16 @@ class RegistroRevisoesSql implements RegistroRevisoes {
     public long publicar(Decisao d) {
         var previa=d.previa();
         var p=previa.proposta();
+        var r=relatos.travar(d.relato());
         db.update("""
                 insert into revisao_publicada(relato_id,rodada,questao,prova_id,titulo,versao,turma,autor_id,
                 aprovador_id,descricao,parecer,comunicado,tipo,anterior,alternativa,enunciado,entregas,aumentos,reducoes)
-                select id,rodada,questao,uuid_to_bin(?),?,?,?,usuario_id,?,descricao,?,?,?,?,?,?,?,?,?
-                from questao_revisao where id=?
-                """,d.prova().toString(),d.titulo(),previa.versao(),previa.turma(),d.aprovador(),
+                values (?,?,?,uuid_to_bin(?),?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                """,r.id(),r.rodada(),r.questao(),d.prova().toString(),d.titulo(),previa.versao(),previa.turma(),
+                r.autor(),d.aprovador(),r.descricao(),
                 p.parecer(),p.comunicado(),p.tipo().name(),letra(d.anterior()),letra(p.alternativa()),
-                p.tipo()==Tipo.TEXTO?p.enunciado():null,previa.entregas(),previa.aumentos(),previa.reducoes(),d.relato());
-        db.update("update questao_revisao set estado=?,parecer=? where id=?",
-                p.tipo()==Tipo.DESCARTAR?"DESCARTADA":"RESOLVIDA",p.parecer(),d.relato());
+                p.tipo()==Tipo.TEXTO?p.enunciado():null,previa.entregas(),previa.aumentos(),previa.reducoes());
+        relatos.concluir(d.relato(),p.tipo()==Tipo.DESCARTAR,p.parecer());
         return revisoes(d.relato(),previa.rodada()).getFirst();
     }
 
@@ -87,9 +88,7 @@ class RegistroRevisoesSql implements RegistroRevisoes {
 
     @Override
     public Optional<UUID> alunoDoRelato(long relato) {
-        return db.queryForList("""
-                select bin_to_uuid(s.id) from student s join questao_revisao r on r.usuario_id=s.usuario_id where r.id=?
-                """,String.class,relato).stream().findFirst().map(UUID::fromString);
+        return relatos.relato(relato).flatMap(r -> alunos.alunoVinculado(r.autor()));
     }
 
     @Override

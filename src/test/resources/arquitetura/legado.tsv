@@ -1,471 +1,471 @@
-regra	origem	destino	fase	motivo
-API_BANCO	com.dat.dateca.controller.FriendshipController	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
-API_BANCO	com.dat.dateca.controller.FriendshipController	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
-API_BANCO	com.dat.dateca.controller.FriendshipController	org.springframework.data.web.PageableDefault	AR10	Paginação exposta pelo Spring Data
-API_BANCO	com.dat.dateca.controller.RankingController	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
-API_BANCO	com.dat.dateca.controller.RankingController	org.springframework.data.web.PageableDefault	AR10	Paginação exposta pelo Spring Data
-API_BANCO	com.dat.dateca.exam.api.ExamController	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
-API_BANCO	com.dat.dateca.exam.api.ExamController	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
-APP_PERSISTENCIA	com.dat.dateca.exam.application.ExamQueryService	com.dat.dateca.exam.infrastructure.persistence.ExamRepository	AR10	Caso de uso acessa persistência ou adaptador
-APP_PERSISTENCIA	com.dat.dateca.exam.application.ExamQueryService	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
-APP_PERSISTENCIA	com.dat.dateca.exam.application.ExamQueryService	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
-CONTEXTO	com.dat.dateca.domain.question.Question	com.dat.dateca.domain.course.Course	AR10	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
-CONTEXTO	com.dat.dateca.domain.question.Question	com.dat.dateca.domain.course.CourseDTO	AR10	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
-CONTEXTO	com.dat.dateca.domain.question.Question	com.dat.dateca.domain.professor.Professor	AR10	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
-CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleAllDTO	com.dat.dateca.domain.course.Course	AR10	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
-CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleChoice	com.dat.dateca.domain.course.Course	AR10	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
-CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleChoice	com.dat.dateca.domain.professor.Professor	AR10	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
-CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleDTO	com.dat.dateca.domain.course.CourseDTO	AR10	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
-CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.course.Course	AR10	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
-CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.course.CourseRepository	AR10	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
-CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.professor.ProfessorRepository	AR10	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
-DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.PageRequest	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.Sort	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.Sort$Direction	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.Index	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.UniqueConstraint	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItemRepository	jakarta.persistence.LockModeType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItemRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItemRepository	org.springframework.data.jpa.repository.Lock	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItemRepository	org.springframework.data.jpa.repository.Query	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItemRepository	org.springframework.data.repository.query.Param	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoService	jakarta.persistence.EntityNotFoundException	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.GeneratedValue	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.GenerationType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.ManyToMany	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.course.Course	org.hibernate.annotations.BatchSize	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.course.CourseRepository	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.course.CourseRepository	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.course.CourseRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.course.CourseRepository	org.springframework.data.jpa.repository.Query	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.course.CourseService	jakarta.persistence.EntityNotFoundException	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.course.CourseService	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.course.CourseService	org.springframework.data.domain.PageRequest	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.course.CourseService	org.springframework.data.domain.Sort	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.course.CourseService	org.springframework.data.domain.Sort$Order	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.EnumType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Enumerated	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Index	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.UniqueConstraint	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	org.springframework.data.jpa.repository.Query	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	org.springframework.data.repository.query.Param	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoService	jakarta.persistence.EntityNotFoundException	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.EnumType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.Enumerated	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.UniqueConstraint	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipRepository	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipRepository	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipRepository	org.springframework.data.jpa.repository.Query	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipRepository	org.springframework.data.repository.query.Param	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipService	jakarta.persistence.EntityNotFoundException	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.data.domain.PageImpl	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.data.domain.Sort	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.data.domain.Sort$Order	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.EnumType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.Enumerated	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.IdClass	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAlunoRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.GamificacaoService	jakarta.persistence.EntityManager	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.GamificacaoService	jakarta.persistence.Query	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanal	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanal	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanal	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanal	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanalRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.EnumType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Enumerated	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.GeneratedValue	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.GenerationType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.jpa.repository.Modifying	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.jpa.repository.Query	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.repository.query.Param	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoService	org.springframework.data.domain.PageRequest	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacoes	jakarta.persistence.EntityManager	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacoes	jakarta.persistence.Query	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.professor.Professor	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.professor.Professor	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.professor.Professor	jakarta.persistence.GeneratedValue	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.professor.Professor	jakarta.persistence.GenerationType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.professor.Professor	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.professor.Professor	jakarta.persistence.ManyToMany	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.professor.Professor	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.professor.ProfessorRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.professor.ProfessorRepository	org.springframework.data.jpa.repository.Query	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.professor.ProfessorRepository	org.springframework.data.repository.query.Param	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.professor.ProfessorService	jakarta.persistence.EntityNotFoundException	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.professor.ProfessorService	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.prova.Prova	jakarta.persistence.CascadeType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.Prova	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.Prova	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.Prova	jakarta.persistence.EnumType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.Prova	jakarta.persistence.Enumerated	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.Prova	jakarta.persistence.FetchType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.Prova	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.Prova	jakarta.persistence.Lob	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.Prova	jakarta.persistence.OneToMany	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.Prova	jakarta.persistence.OrderBy	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.Prova	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	jakarta.persistence.CollectionTable	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	jakarta.persistence.ElementCollection	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	jakarta.persistence.FetchType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	jakarta.persistence.JoinColumn	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	jakarta.persistence.Lob	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	jakarta.persistence.ManyToOne	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	jakarta.persistence.OrderColumn	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestaoRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestaoRepository	org.springframework.data.jpa.repository.Query	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaRepository	jakarta.persistence.LockModeType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaRepository	org.springframework.data.jpa.repository.Lock	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaRepository	org.springframework.data.jpa.repository.Query	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaRepository	org.springframework.data.repository.query.Param	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaResposta	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaResposta	jakarta.persistence.Embeddable	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaService	jakarta.persistence.EntityNotFoundException	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	jakarta.persistence.CollectionTable	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	jakarta.persistence.ElementCollection	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	jakarta.persistence.FetchType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	jakarta.persistence.JoinColumn	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	jakarta.persistence.ManyToOne	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	org.springframework.data.domain.Limit	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	org.springframework.data.jpa.repository.EntityGraph	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	org.springframework.data.jpa.repository.Query	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	org.springframework.data.repository.query.Param	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	jakarta.persistence.CollectionTable	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	jakarta.persistence.ElementCollection	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	jakarta.persistence.Index	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	jakarta.persistence.JoinColumn	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	jakarta.persistence.UniqueConstraint	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativaRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativaRepository	org.springframework.data.jpa.repository.Query	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativaRepository	org.springframework.data.repository.query.Param	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.question.BancoEditorialService	jakarta.persistence.EntityNotFoundException	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.BancoEditorialService	java.sql.ResultSet	AR10	Persistência no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.BancoEditorialService	java.sql.Timestamp	AR10	Persistência no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.BancoEditorialService	org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate	AR10	Consulta SQL integrada à classe legada
-DOM_BANCO	com.dat.dateca.domain.question.ClassificacaoAtual	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.ClassificacaoAtual	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.ClassificacaoAtual	org.hibernate.annotations.Immutable	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.ClassificacaoAtual	org.hibernate.annotations.Subselect	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.ImageQuestion	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.ImageQuestion	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.ImageQuestion	jakarta.persistence.FetchType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.ImageQuestion	jakarta.persistence.GeneratedValue	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.ImageQuestion	jakarta.persistence.GenerationType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.ImageQuestion	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.ImageQuestion	jakarta.persistence.JoinColumn	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.ImageQuestion	jakarta.persistence.Lob	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.ImageQuestion	jakarta.persistence.ManyToOne	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.ImageQuestionRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestaoBancoService	java.sql.ResultSet	AR10	Persistência no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestaoBancoService	org.springframework.data.domain.PageRequest	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.question.QuestaoBancoService	org.springframework.data.domain.Sort	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestaoBancoService	org.springframework.data.domain.Sort$Order	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestaoBancoService	org.springframework.jdbc.core.namedparam.MapSqlParameterSource	AR10	Consulta SQL integrada à classe legada
-DOM_BANCO	com.dat.dateca.domain.question.QuestaoBancoService	org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate	AR10	Consulta SQL integrada à classe legada
-DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.CascadeType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.EnumType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.Enumerated	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.FetchType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.GeneratedValue	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.GenerationType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.Inheritance	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.InheritanceType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.JoinColumn	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.Lob	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.ManyToOne	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.OneToMany	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestionAnswerResult	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestionAnswerResult	jakarta.persistence.GeneratedValue	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestionAnswerResult	jakarta.persistence.GenerationType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestionAnswerResult	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestionAnswerResult	jakarta.persistence.JoinColumn	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestionAnswerResult	jakarta.persistence.ManyToOne	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestionAnswerResultRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoice	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoice	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoice	jakarta.persistence.Lob	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoice	jakarta.persistence.PrimaryKeyJoinColumn	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoiceRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoiceRepository	org.springframework.data.jpa.repository.Query	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoiceRepository	org.springframework.data.repository.query.Param	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestionService	jakarta.persistence.EntityNotFoundException	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.QuestionService	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.question.TaxonomiaService	jakarta.persistence.EntityManager	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.TaxonomiaService	jakarta.persistence.TypedQuery	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.TaxonomiaService	java.sql.ResultSet	AR10	Persistência no modelo legado
-DOM_BANCO	com.dat.dateca.domain.question.TaxonomiaService	org.springframework.jdbc.core.JdbcTemplate	AR10	Consulta SQL integrada à classe legada
-DOM_BANCO	com.dat.dateca.domain.ranking.RankingResponseDTO	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.ranking.RankingService	org.springframework.data.domain.PageImpl	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.ranking.RankingService	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.CascadeType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.FetchType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.Index	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.OneToMany	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.OrderBy	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoQuestao	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoQuestao	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoQuestao	jakarta.persistence.FetchType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoQuestao	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoQuestao	jakarta.persistence.JoinColumn	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoQuestao	jakarta.persistence.ManyToOne	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoQuestao	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoQuestao	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoRepository	jakarta.persistence.LockModeType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoRepository	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoRepository	org.springframework.data.jpa.repository.Lock	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoRepository	org.springframework.data.jpa.repository.Query	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoRepository	org.springframework.data.repository.query.Param	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoService	jakarta.persistence.EntityNotFoundException	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoService	org.springframework.data.domain.PageRequest	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.student.Student	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.student.Student	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.student.Student	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.student.Student	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.student.StudentRepository	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.student.StudentRepository	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.student.StudentRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.student.StudentRepository	org.springframework.data.jpa.repository.Query	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.student.StudentRepository	org.springframework.data.repository.query.Param	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.student.StudentService	jakarta.persistence.EntityNotFoundException	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.student.StudentService	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.user.User	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.user.User	jakarta.persistence.EnumType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.user.User	jakarta.persistence.Enumerated	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.user.User	jakarta.persistence.GeneratedValue	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.user.User	jakarta.persistence.GenerationType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.user.User	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.user.User	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.user.User	org.hibernate.Hibernate	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.user.User	org.hibernate.annotations.DynamicUpdate	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.user.UserRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.exam.domain.Exam	jakarta.persistence.CascadeType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.Exam	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.Exam	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.Exam	jakarta.persistence.FetchType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.Exam	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.Exam	jakarta.persistence.OneToMany	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.Exam	jakarta.persistence.OrderBy	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.Exam	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.Exam	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.CascadeType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.Embedded	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.FetchType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.JoinColumn	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.Lob	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.ManyToOne	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.OneToMany	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.OrderBy	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionAlternative	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionAlternative	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionAlternative	jakarta.persistence.FetchType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionAlternative	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionAlternative	jakarta.persistence.JoinColumn	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionAlternative	jakarta.persistence.Lob	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionAlternative	jakarta.persistence.ManyToOne	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionAlternative	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionAlternative	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionImage	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionImage	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionImage	jakarta.persistence.FetchType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionImage	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionImage	jakarta.persistence.JoinColumn	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionImage	jakarta.persistence.ManyToOne	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionImage	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionImage	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.AlternativeDraft	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.AlternativeDraft	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.AlternativeDraft	jakarta.persistence.FetchType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.AlternativeDraft	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.AlternativeDraft	jakarta.persistence.JoinColumn	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.AlternativeDraft	jakarta.persistence.Lob	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.AlternativeDraft	jakarta.persistence.ManyToOne	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.AlternativeDraft	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.AlternativeDraft	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.CascadeType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.FetchType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.JoinColumn	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.Lob	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.OneToMany	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.OneToOne	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.OrderBy	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	jakarta.persistence.CascadeType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	jakarta.persistence.EnumType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	jakarta.persistence.Enumerated	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	jakarta.persistence.FetchType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	jakarta.persistence.Lob	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	jakarta.persistence.OneToOne	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.CascadeType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.Embedded	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.FetchType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.JoinColumn	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.Lob	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.ManyToOne	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.OneToMany	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.OrderBy	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.QuestionImageDraft	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.QuestionImageDraft	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.QuestionImageDraft	jakarta.persistence.FetchType	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.QuestionImageDraft	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.QuestionImageDraft	jakarta.persistence.JoinColumn	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.QuestionImageDraft	jakarta.persistence.ManyToOne	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.QuestionImageDraft	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.importacao.domain.QuestionImageDraft	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
-DOM_SPRING	com.dat.dateca.domain.Pagina	org.springframework.http.HttpStatus	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.Pagina	org.springframework.web.server.ResponseStatusException	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.caderno.CadernoService	org.springframework.context.ApplicationEventPublisher	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.caderno.CadernoService	org.springframework.context.event.EventListener	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.caderno.CadernoService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.caderno.CadernoService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.course.CourseService	org.springframework.beans.factory.annotation.Autowired	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.course.CourseService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.course.CourseService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoConsultaService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoConsultaService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoService	org.springframework.context.ApplicationEventPublisher	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoService	org.springframework.context.event.EventListener	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.email.EmailService	org.springframework.beans.factory.annotation.Autowired	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.email.EmailService	org.springframework.mail.SimpleMailMessage	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.email.EmailService	org.springframework.mail.javamail.JavaMailSender	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.email.EmailService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.beans.factory.annotation.Autowired	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.gamificacao.GamificacaoService	org.springframework.context.event.EventListener	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.gamificacao.GamificacaoService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.gamificacao.GamificacaoService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.gamificacao.SuperacaoSemanal	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.gamificacao.SuperacaoSemanal	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.notificacao.NotificacaoService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.notificacao.NotificacaoService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.notificacao.Notificacoes	org.springframework.stereotype.Component	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.notificacao.Notificacoes	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.professor.ProfessorService	org.springframework.beans.factory.annotation.Autowired	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.professor.ProfessorService	org.springframework.http.HttpStatus	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.professor.ProfessorService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.professor.ProfessorService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.professor.ProfessorService	org.springframework.web.server.ResponseStatusException	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.prova.MontagemProvaService	org.springframework.context.ApplicationEventPublisher	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.prova.MontagemProvaService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.prova.MontagemProvaService	org.springframework.transaction.annotation.Propagation	AR10	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.prova.MontagemProvaService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.prova.ProvaService	org.springframework.beans.factory.annotation.Autowired	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.prova.ProvaService	org.springframework.context.ApplicationEventPublisher	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.prova.ProvaService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.prova.ProvaService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.prova.ProvaService	org.springframework.web.multipart.MultipartFile	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.question.BancoEditorialService	org.springframework.security.access.AccessDeniedException	AR10	Autenticação e autorização acopladas ao Spring
-DOM_SPRING	com.dat.dateca.domain.question.BancoEditorialService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.question.BancoEditorialService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.question.QuestaoBancoService	org.springframework.http.HttpStatus	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.question.QuestaoBancoService	org.springframework.security.access.AccessDeniedException	AR10	Autenticação e autorização acopladas ao Spring
-DOM_SPRING	com.dat.dateca.domain.question.QuestaoBancoService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.question.QuestaoBancoService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.question.QuestaoBancoService	org.springframework.web.server.ResponseStatusException	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.question.QuestionService	org.springframework.beans.factory.annotation.Autowired	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.question.QuestionService	org.springframework.context.ApplicationEventPublisher	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.question.QuestionService	org.springframework.security.access.AccessDeniedException	AR10	Autenticação e autorização acopladas ao Spring
-DOM_SPRING	com.dat.dateca.domain.question.QuestionService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.question.QuestionService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.question.QuestionService	org.springframework.web.multipart.MultipartFile	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.question.TaxonomiaService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.question.TaxonomiaService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.ranking.RankingService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.simulado.SimuladoService	org.springframework.context.ApplicationEventPublisher	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.simulado.SimuladoService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.simulado.SimuladoService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.simulado.SimuladosVencidosJob	org.springframework.boot.autoconfigure.condition.ConditionalOnProperty	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.simulado.SimuladosVencidosJob	org.springframework.scheduling.annotation.Scheduled	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.simulado.SimuladosVencidosJob	org.springframework.stereotype.Component	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.student.StudentService	org.springframework.beans.factory.annotation.Autowired	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.student.StudentService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.student.StudentService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.user.AuthenticationService	org.springframework.beans.factory.annotation.Autowired	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.user.AuthenticationService	org.springframework.security.core.userdetails.UserDetails	AR10	Autenticação e autorização acopladas ao Spring
-DOM_SPRING	com.dat.dateca.domain.user.AuthenticationService	org.springframework.security.core.userdetails.UserDetailsService	AR10	Autenticação e autorização acopladas ao Spring
-DOM_SPRING	com.dat.dateca.domain.user.AuthenticationService	org.springframework.security.core.userdetails.UsernameNotFoundException	AR10	Autenticação e autorização acopladas ao Spring
-DOM_SPRING	com.dat.dateca.domain.user.AuthenticationService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.user.User	org.springframework.security.core.GrantedAuthority	AR10	Autenticação e autorização acopladas ao Spring
-DOM_SPRING	com.dat.dateca.domain.user.User	org.springframework.security.core.authority.SimpleGrantedAuthority	AR10	Autenticação e autorização acopladas ao Spring
-DOM_SPRING	com.dat.dateca.domain.user.User	org.springframework.security.core.userdetails.UserDetails	AR10	Autenticação e autorização acopladas ao Spring
-DOM_SPRING	com.dat.dateca.domain.user.UserRepository	org.springframework.security.core.userdetails.UserDetails	AR10	Autenticação e autorização acopladas ao Spring
+regra	origem	destino	situacao	motivo
+API_BANCO	com.dat.dateca.controller.FriendshipController	org.springframework.data.domain.Page	ACEITA	Paginação exposta pelo Spring Data
+API_BANCO	com.dat.dateca.controller.FriendshipController	org.springframework.data.domain.Pageable	ACEITA	Paginação exposta pelo Spring Data
+API_BANCO	com.dat.dateca.controller.FriendshipController	org.springframework.data.web.PageableDefault	ACEITA	Paginação exposta pelo Spring Data
+API_BANCO	com.dat.dateca.controller.RankingController	org.springframework.data.domain.Pageable	ACEITA	Paginação exposta pelo Spring Data
+API_BANCO	com.dat.dateca.controller.RankingController	org.springframework.data.web.PageableDefault	ACEITA	Paginação exposta pelo Spring Data
+API_BANCO	com.dat.dateca.exam.api.ExamController	org.springframework.data.domain.Page	ACEITA	Paginação exposta pelo Spring Data
+API_BANCO	com.dat.dateca.exam.api.ExamController	org.springframework.data.domain.Pageable	ACEITA	Paginação exposta pelo Spring Data
+APP_PERSISTENCIA	com.dat.dateca.exam.application.ExamQueryService	com.dat.dateca.exam.infrastructure.persistence.ExamRepository	ACEITA	Caso de uso acessa persistência ou adaptador
+APP_PERSISTENCIA	com.dat.dateca.exam.application.ExamQueryService	org.springframework.data.domain.Page	ACEITA	Paginação exposta pelo Spring Data
+APP_PERSISTENCIA	com.dat.dateca.exam.application.ExamQueryService	org.springframework.data.domain.Pageable	ACEITA	Paginação exposta pelo Spring Data
+CONTEXTO	com.dat.dateca.domain.question.Question	com.dat.dateca.domain.course.Course	RETIRAR	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
+CONTEXTO	com.dat.dateca.domain.question.Question	com.dat.dateca.domain.course.CourseDTO	RETIRAR	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
+CONTEXTO	com.dat.dateca.domain.question.Question	com.dat.dateca.domain.professor.Professor	RETIRAR	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
+CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleAllDTO	com.dat.dateca.domain.course.Course	RETIRAR	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
+CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleChoice	com.dat.dateca.domain.course.Course	RETIRAR	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
+CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleChoice	com.dat.dateca.domain.professor.Professor	RETIRAR	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
+CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleDTO	com.dat.dateca.domain.course.CourseDTO	RETIRAR	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
+CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.course.Course	RETIRAR	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
+CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.course.CourseRepository	RETIRAR	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
+CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.professor.ProfessorRepository	RETIRAR	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
+DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.Page	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.PageRequest	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.Sort	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.Sort$Direction	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.Index	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.UniqueConstraint	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	org.hibernate.annotations.UuidGenerator	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItemRepository	jakarta.persistence.LockModeType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItemRepository	org.springframework.data.jpa.repository.JpaRepository	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItemRepository	org.springframework.data.jpa.repository.Lock	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItemRepository	org.springframework.data.jpa.repository.Query	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItemRepository	org.springframework.data.repository.query.Param	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoService	jakarta.persistence.EntityNotFoundException	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.GeneratedValue	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.GenerationType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.ManyToMany	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.course.Course	org.hibernate.annotations.BatchSize	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.course.CourseRepository	org.springframework.data.domain.Page	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.course.CourseRepository	org.springframework.data.domain.Pageable	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.course.CourseRepository	org.springframework.data.jpa.repository.JpaRepository	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.course.CourseRepository	org.springframework.data.jpa.repository.Query	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.course.CourseService	jakarta.persistence.EntityNotFoundException	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.course.CourseService	org.springframework.data.domain.Page	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.course.CourseService	org.springframework.data.domain.PageRequest	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.course.CourseService	org.springframework.data.domain.Sort	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.course.CourseService	org.springframework.data.domain.Sort$Order	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.EnumType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Enumerated	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Index	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.UniqueConstraint	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	org.hibernate.annotations.UuidGenerator	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	org.springframework.data.domain.Page	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	org.springframework.data.domain.Pageable	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	org.springframework.data.jpa.repository.JpaRepository	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	org.springframework.data.jpa.repository.Query	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	org.springframework.data.repository.query.Param	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoService	jakarta.persistence.EntityNotFoundException	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.EnumType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.Enumerated	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.UniqueConstraint	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	org.hibernate.annotations.UuidGenerator	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipRepository	org.springframework.data.domain.Page	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipRepository	org.springframework.data.domain.Pageable	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipRepository	org.springframework.data.jpa.repository.JpaRepository	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipRepository	org.springframework.data.jpa.repository.Query	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipRepository	org.springframework.data.repository.query.Param	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipService	jakarta.persistence.EntityNotFoundException	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.data.domain.Page	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.data.domain.PageImpl	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.data.domain.Pageable	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.data.domain.Sort	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.data.domain.Sort$Order	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.EnumType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.Enumerated	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.IdClass	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAlunoRepository	org.springframework.data.jpa.repository.JpaRepository	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.GamificacaoService	jakarta.persistence.EntityManager	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.GamificacaoService	jakarta.persistence.Query	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanal	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanal	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanal	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanal	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanalRepository	org.springframework.data.jpa.repository.JpaRepository	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.EnumType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Enumerated	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.GeneratedValue	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.GenerationType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.domain.Pageable	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.jpa.repository.JpaRepository	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.jpa.repository.Modifying	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.jpa.repository.Query	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.repository.query.Param	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoService	org.springframework.data.domain.PageRequest	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacoes	jakarta.persistence.EntityManager	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacoes	jakarta.persistence.Query	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.professor.Professor	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.professor.Professor	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.professor.Professor	jakarta.persistence.GeneratedValue	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.professor.Professor	jakarta.persistence.GenerationType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.professor.Professor	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.professor.Professor	jakarta.persistence.ManyToMany	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.professor.Professor	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.professor.ProfessorRepository	org.springframework.data.jpa.repository.JpaRepository	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.professor.ProfessorRepository	org.springframework.data.jpa.repository.Query	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.professor.ProfessorRepository	org.springframework.data.repository.query.Param	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.professor.ProfessorService	jakarta.persistence.EntityNotFoundException	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.professor.ProfessorService	org.springframework.data.domain.Page	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.prova.Prova	jakarta.persistence.CascadeType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.Prova	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.Prova	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.Prova	jakarta.persistence.EnumType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.Prova	jakarta.persistence.Enumerated	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.Prova	jakarta.persistence.FetchType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.Prova	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.Prova	jakarta.persistence.Lob	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.Prova	jakarta.persistence.OneToMany	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.Prova	jakarta.persistence.OrderBy	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.Prova	org.hibernate.annotations.UuidGenerator	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	jakarta.persistence.CollectionTable	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	jakarta.persistence.ElementCollection	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	jakarta.persistence.FetchType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	jakarta.persistence.JoinColumn	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	jakarta.persistence.Lob	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	jakarta.persistence.ManyToOne	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	jakarta.persistence.OrderColumn	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestao	org.hibernate.annotations.UuidGenerator	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestaoRepository	org.springframework.data.jpa.repository.JpaRepository	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaQuestaoRepository	org.springframework.data.jpa.repository.Query	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaRepository	jakarta.persistence.LockModeType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaRepository	org.springframework.data.jpa.repository.JpaRepository	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaRepository	org.springframework.data.jpa.repository.Lock	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaRepository	org.springframework.data.jpa.repository.Query	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaRepository	org.springframework.data.repository.query.Param	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaResposta	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaResposta	jakarta.persistence.Embeddable	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaService	jakarta.persistence.EntityNotFoundException	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	jakarta.persistence.CollectionTable	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	jakarta.persistence.ElementCollection	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	jakarta.persistence.FetchType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	jakarta.persistence.JoinColumn	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	jakarta.persistence.ManyToOne	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	org.hibernate.annotations.UuidGenerator	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	org.springframework.data.domain.Limit	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	org.springframework.data.jpa.repository.EntityGraph	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	org.springframework.data.jpa.repository.JpaRepository	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	org.springframework.data.jpa.repository.Query	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	org.springframework.data.repository.query.Param	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	jakarta.persistence.CollectionTable	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	jakarta.persistence.ElementCollection	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	jakarta.persistence.Index	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	jakarta.persistence.JoinColumn	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	jakarta.persistence.UniqueConstraint	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	org.hibernate.annotations.UuidGenerator	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativaRepository	org.springframework.data.jpa.repository.JpaRepository	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativaRepository	org.springframework.data.jpa.repository.Query	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativaRepository	org.springframework.data.repository.query.Param	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.question.BancoEditorialService	jakarta.persistence.EntityNotFoundException	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.BancoEditorialService	java.sql.ResultSet	ACEITA	Persistência no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.BancoEditorialService	java.sql.Timestamp	ACEITA	Persistência no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.BancoEditorialService	org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate	ACEITA	Consulta SQL integrada à classe legada
+DOM_BANCO	com.dat.dateca.domain.question.ClassificacaoAtual	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.ClassificacaoAtual	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.ClassificacaoAtual	org.hibernate.annotations.Immutable	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.ClassificacaoAtual	org.hibernate.annotations.Subselect	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.ImageQuestion	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.ImageQuestion	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.ImageQuestion	jakarta.persistence.FetchType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.ImageQuestion	jakarta.persistence.GeneratedValue	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.ImageQuestion	jakarta.persistence.GenerationType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.ImageQuestion	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.ImageQuestion	jakarta.persistence.JoinColumn	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.ImageQuestion	jakarta.persistence.Lob	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.ImageQuestion	jakarta.persistence.ManyToOne	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.ImageQuestionRepository	org.springframework.data.jpa.repository.JpaRepository	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestaoBancoService	java.sql.ResultSet	ACEITA	Persistência no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestaoBancoService	org.springframework.data.domain.PageRequest	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.question.QuestaoBancoService	org.springframework.data.domain.Sort	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestaoBancoService	org.springframework.data.domain.Sort$Order	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestaoBancoService	org.springframework.jdbc.core.namedparam.MapSqlParameterSource	ACEITA	Consulta SQL integrada à classe legada
+DOM_BANCO	com.dat.dateca.domain.question.QuestaoBancoService	org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate	ACEITA	Consulta SQL integrada à classe legada
+DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.CascadeType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.EnumType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.Enumerated	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.FetchType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.GeneratedValue	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.GenerationType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.Inheritance	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.InheritanceType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.JoinColumn	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.Lob	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.ManyToOne	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.Question	jakarta.persistence.OneToMany	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestionAnswerResult	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestionAnswerResult	jakarta.persistence.GeneratedValue	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestionAnswerResult	jakarta.persistence.GenerationType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestionAnswerResult	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestionAnswerResult	jakarta.persistence.JoinColumn	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestionAnswerResult	jakarta.persistence.ManyToOne	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestionAnswerResultRepository	org.springframework.data.jpa.repository.JpaRepository	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoice	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoice	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoice	jakarta.persistence.Lob	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoice	jakarta.persistence.PrimaryKeyJoinColumn	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoiceRepository	org.springframework.data.jpa.repository.JpaRepository	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoiceRepository	org.springframework.data.jpa.repository.Query	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestionMultipleChoiceRepository	org.springframework.data.repository.query.Param	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestionService	jakarta.persistence.EntityNotFoundException	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.QuestionService	org.springframework.data.domain.Page	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.question.TaxonomiaService	jakarta.persistence.EntityManager	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.TaxonomiaService	jakarta.persistence.TypedQuery	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.TaxonomiaService	java.sql.ResultSet	ACEITA	Persistência no modelo legado
+DOM_BANCO	com.dat.dateca.domain.question.TaxonomiaService	org.springframework.jdbc.core.JdbcTemplate	ACEITA	Consulta SQL integrada à classe legada
+DOM_BANCO	com.dat.dateca.domain.ranking.RankingResponseDTO	org.springframework.data.domain.Page	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.ranking.RankingService	org.springframework.data.domain.PageImpl	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.ranking.RankingService	org.springframework.data.domain.Pageable	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.CascadeType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.FetchType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.Index	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.OneToMany	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.OrderBy	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	org.hibernate.annotations.UuidGenerator	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoQuestao	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoQuestao	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoQuestao	jakarta.persistence.FetchType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoQuestao	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoQuestao	jakarta.persistence.JoinColumn	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoQuestao	jakarta.persistence.ManyToOne	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoQuestao	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoQuestao	org.hibernate.annotations.UuidGenerator	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoRepository	jakarta.persistence.LockModeType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoRepository	org.springframework.data.domain.Pageable	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoRepository	org.springframework.data.jpa.repository.JpaRepository	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoRepository	org.springframework.data.jpa.repository.Lock	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoRepository	org.springframework.data.jpa.repository.Query	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoRepository	org.springframework.data.repository.query.Param	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoService	jakarta.persistence.EntityNotFoundException	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.simulado.SimuladoService	org.springframework.data.domain.PageRequest	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.student.Student	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.student.Student	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.student.Student	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.student.Student	org.hibernate.annotations.UuidGenerator	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.student.StudentRepository	org.springframework.data.domain.Page	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.student.StudentRepository	org.springframework.data.domain.Pageable	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.student.StudentRepository	org.springframework.data.jpa.repository.JpaRepository	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.student.StudentRepository	org.springframework.data.jpa.repository.Query	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.student.StudentRepository	org.springframework.data.repository.query.Param	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.student.StudentService	jakarta.persistence.EntityNotFoundException	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.student.StudentService	org.springframework.data.domain.Page	ACEITA	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.user.User	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.user.User	jakarta.persistence.EnumType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.user.User	jakarta.persistence.Enumerated	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.user.User	jakarta.persistence.GeneratedValue	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.user.User	jakarta.persistence.GenerationType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.user.User	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.user.User	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.user.User	org.hibernate.Hibernate	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.user.User	org.hibernate.annotations.DynamicUpdate	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.user.UserRepository	org.springframework.data.jpa.repository.JpaRepository	ACEITA	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.exam.domain.Exam	jakarta.persistence.CascadeType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.Exam	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.Exam	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.Exam	jakarta.persistence.FetchType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.Exam	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.Exam	jakarta.persistence.OneToMany	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.Exam	jakarta.persistence.OrderBy	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.Exam	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.Exam	org.hibernate.annotations.UuidGenerator	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.CascadeType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.Embedded	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.FetchType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.JoinColumn	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.Lob	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.ManyToOne	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.OneToMany	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.OrderBy	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestion	org.hibernate.annotations.UuidGenerator	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionAlternative	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionAlternative	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionAlternative	jakarta.persistence.FetchType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionAlternative	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionAlternative	jakarta.persistence.JoinColumn	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionAlternative	jakarta.persistence.Lob	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionAlternative	jakarta.persistence.ManyToOne	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionAlternative	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionAlternative	org.hibernate.annotations.UuidGenerator	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionImage	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionImage	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionImage	jakarta.persistence.FetchType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionImage	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionImage	jakarta.persistence.JoinColumn	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionImage	jakarta.persistence.ManyToOne	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionImage	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.exam.domain.ExamQuestionImage	org.hibernate.annotations.UuidGenerator	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.AlternativeDraft	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.AlternativeDraft	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.AlternativeDraft	jakarta.persistence.FetchType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.AlternativeDraft	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.AlternativeDraft	jakarta.persistence.JoinColumn	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.AlternativeDraft	jakarta.persistence.Lob	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.AlternativeDraft	jakarta.persistence.ManyToOne	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.AlternativeDraft	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.AlternativeDraft	org.hibernate.annotations.UuidGenerator	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.CascadeType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.FetchType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.JoinColumn	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.Lob	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.OneToMany	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.OneToOne	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.OrderBy	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ExamDraft	org.hibernate.annotations.UuidGenerator	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	jakarta.persistence.CascadeType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	jakarta.persistence.EnumType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	jakarta.persistence.Enumerated	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	jakarta.persistence.FetchType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	jakarta.persistence.Lob	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	jakarta.persistence.OneToOne	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.ImportJob	org.hibernate.annotations.UuidGenerator	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.CascadeType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.Embedded	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.FetchType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.JoinColumn	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.Lob	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.ManyToOne	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.OneToMany	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.OrderBy	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.QuestionDraft	org.hibernate.annotations.UuidGenerator	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.QuestionImageDraft	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.QuestionImageDraft	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.QuestionImageDraft	jakarta.persistence.FetchType	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.QuestionImageDraft	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.QuestionImageDraft	jakarta.persistence.JoinColumn	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.QuestionImageDraft	jakarta.persistence.ManyToOne	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.QuestionImageDraft	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.importacao.domain.QuestionImageDraft	org.hibernate.annotations.UuidGenerator	ACEITA	Mapeamento ORM no modelo legado
+DOM_SPRING	com.dat.dateca.domain.Pagina	org.springframework.http.HttpStatus	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.Pagina	org.springframework.web.server.ResponseStatusException	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.caderno.CadernoService	org.springframework.context.ApplicationEventPublisher	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.caderno.CadernoService	org.springframework.context.event.EventListener	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.caderno.CadernoService	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.caderno.CadernoService	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.course.CourseService	org.springframework.beans.factory.annotation.Autowired	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.course.CourseService	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.course.CourseService	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoConsultaService	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoConsultaService	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoService	org.springframework.context.ApplicationEventPublisher	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoService	org.springframework.context.event.EventListener	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoService	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoService	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.email.EmailService	org.springframework.beans.factory.annotation.Autowired	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.email.EmailService	org.springframework.mail.SimpleMailMessage	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.email.EmailService	org.springframework.mail.javamail.JavaMailSender	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.email.EmailService	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.beans.factory.annotation.Autowired	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.gamificacao.GamificacaoService	org.springframework.context.event.EventListener	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.gamificacao.GamificacaoService	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.gamificacao.GamificacaoService	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.gamificacao.SuperacaoSemanal	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.gamificacao.SuperacaoSemanal	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.notificacao.NotificacaoService	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.notificacao.NotificacaoService	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.notificacao.Notificacoes	org.springframework.stereotype.Component	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.notificacao.Notificacoes	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.professor.ProfessorService	org.springframework.beans.factory.annotation.Autowired	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.professor.ProfessorService	org.springframework.http.HttpStatus	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.professor.ProfessorService	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.professor.ProfessorService	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.professor.ProfessorService	org.springframework.web.server.ResponseStatusException	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.prova.MontagemProvaService	org.springframework.context.ApplicationEventPublisher	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.prova.MontagemProvaService	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.prova.MontagemProvaService	org.springframework.transaction.annotation.Propagation	ACEITA	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.prova.MontagemProvaService	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.prova.ProvaService	org.springframework.beans.factory.annotation.Autowired	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.prova.ProvaService	org.springframework.context.ApplicationEventPublisher	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.prova.ProvaService	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.prova.ProvaService	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.prova.ProvaService	org.springframework.web.multipart.MultipartFile	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.question.BancoEditorialService	org.springframework.security.access.AccessDeniedException	ACEITA	Autenticação e autorização acopladas ao Spring
+DOM_SPRING	com.dat.dateca.domain.question.BancoEditorialService	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.question.BancoEditorialService	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.question.QuestaoBancoService	org.springframework.http.HttpStatus	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.question.QuestaoBancoService	org.springframework.security.access.AccessDeniedException	ACEITA	Autenticação e autorização acopladas ao Spring
+DOM_SPRING	com.dat.dateca.domain.question.QuestaoBancoService	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.question.QuestaoBancoService	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.question.QuestaoBancoService	org.springframework.web.server.ResponseStatusException	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.question.QuestionService	org.springframework.beans.factory.annotation.Autowired	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.question.QuestionService	org.springframework.context.ApplicationEventPublisher	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.question.QuestionService	org.springframework.security.access.AccessDeniedException	ACEITA	Autenticação e autorização acopladas ao Spring
+DOM_SPRING	com.dat.dateca.domain.question.QuestionService	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.question.QuestionService	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.question.QuestionService	org.springframework.web.multipart.MultipartFile	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.question.TaxonomiaService	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.question.TaxonomiaService	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.ranking.RankingService	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.simulado.SimuladoService	org.springframework.context.ApplicationEventPublisher	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.simulado.SimuladoService	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.simulado.SimuladoService	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.simulado.SimuladosVencidosJob	org.springframework.boot.autoconfigure.condition.ConditionalOnProperty	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.simulado.SimuladosVencidosJob	org.springframework.scheduling.annotation.Scheduled	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.simulado.SimuladosVencidosJob	org.springframework.stereotype.Component	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.student.StudentService	org.springframework.beans.factory.annotation.Autowired	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.student.StudentService	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.student.StudentService	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.user.AuthenticationService	org.springframework.beans.factory.annotation.Autowired	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.user.AuthenticationService	org.springframework.security.core.userdetails.UserDetails	ACEITA	Autenticação e autorização acopladas ao Spring
+DOM_SPRING	com.dat.dateca.domain.user.AuthenticationService	org.springframework.security.core.userdetails.UserDetailsService	ACEITA	Autenticação e autorização acopladas ao Spring
+DOM_SPRING	com.dat.dateca.domain.user.AuthenticationService	org.springframework.security.core.userdetails.UsernameNotFoundException	ACEITA	Autenticação e autorização acopladas ao Spring
+DOM_SPRING	com.dat.dateca.domain.user.AuthenticationService	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.user.User	org.springframework.security.core.GrantedAuthority	ACEITA	Autenticação e autorização acopladas ao Spring
+DOM_SPRING	com.dat.dateca.domain.user.User	org.springframework.security.core.authority.SimpleGrantedAuthority	ACEITA	Autenticação e autorização acopladas ao Spring
+DOM_SPRING	com.dat.dateca.domain.user.User	org.springframework.security.core.userdetails.UserDetails	ACEITA	Autenticação e autorização acopladas ao Spring
+DOM_SPRING	com.dat.dateca.domain.user.UserRepository	org.springframework.security.core.userdetails.UserDetails	ACEITA	Autenticação e autorização acopladas ao Spring

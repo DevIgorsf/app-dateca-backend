@@ -18,7 +18,7 @@ class ArquiteturaTest {
     private static final String RAIZ = "com.dat.dateca.";
     private static final Path INVENTARIO = Path.of("src/test/resources/arquitetura/legado.tsv");
     private static final Path ARESTAS = Path.of("src/test/resources/arquitetura/contextos.tsv");
-    private static final String CABECALHO = "regra\torigem\tdestino\tfase\tmotivo";
+    private static final String CABECALHO = "regra\torigem\tdestino\tsituacao\tmotivo";
     private static final String CABECALHO_ARESTAS = "origem\tdestino\tsituacao\tmotivo";
     private static final String PLATAFORMA = "plataforma";
 
@@ -231,7 +231,7 @@ class ArquiteturaTest {
         registradas.forEach((aresta, situacao) -> { if (situacao.equals("ALVO")) alvo.add(aresta); });
         var ciclosAlvo = ciclos(alvo);
         assertTrue(ciclosAlvo.isEmpty(), () -> "Arestas ALVO formam ciclo: " + ciclosAlvo
-                + ". Marque com a fase de retirada a aresta que inverte a direção do mapa.");
+                + ". Marque como RETIRAR a aresta que inverte a direção do mapa.");
     }
 
     /** Componentes fortemente conexos com mais de um contexto (Tarjan). */
@@ -296,7 +296,8 @@ class ArquiteturaTest {
         for (String linha : linhas.subList(1, linhas.size())) {
             String[] campos = linha.split("\t", -1);
             assertEquals(5, campos.length, linha);
-            assertTrue(campos[3].matches("AR([2-9]|10)") && !campos[4].isBlank(), "Informe fase e motivo em " + linha);
+            assertTrue(campos[3].matches("ACEITA|RETIRAR") && !campos[4].isBlank(),
+                    "Informe situação ACEITA ou RETIRAR e motivo em " + linha);
             assertTrue(chaves.add(String.join("\t", campos[0], campos[1], campos[2])), "Exceção repetida " + linha);
         }
         return chaves;
@@ -309,8 +310,8 @@ class ArquiteturaTest {
         for (String linha : linhas.subList(1, linhas.size())) {
             String[] campos = linha.split("\t", -1);
             assertEquals(4, campos.length, linha);
-            assertTrue(campos[2].matches("ALVO|AR([3-9]|10)") && !campos[3].isBlank(),
-                    "Informe situação ALVO ou fase de retirada e motivo em " + linha);
+            assertTrue(campos[2].matches("ALVO|RETIRAR") && !campos[3].isBlank(),
+                    "Informe situação ALVO ou RETIRAR e motivo em " + linha);
             assertNull(arestas.put(campos[0] + "\t" + campos[1], campos[2]), "Aresta repetida " + linha);
         }
         return arestas;

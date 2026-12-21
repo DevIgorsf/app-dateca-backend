@@ -32,6 +32,11 @@ class PerfisDeAlunosJpa implements PerfisDeAlunos, PontuacaoDeAlunos {
     }
 
     @Override
+    public Optional<UUID> alunoVinculado(long conta) {
+        return Optional.ofNullable(alunos.findByUsuarioId(conta)).map(Student::getId);
+    }
+
+    @Override
     public List<PerfilAluno> perfis(Collection<UUID> ids) {
         if (ids.isEmpty()) return List.of();
         return alunos.findByIdInOrderByNameAscIdAsc(ids).stream().map(PerfisDeAlunosJpa::converter).toList();

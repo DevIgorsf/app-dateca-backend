@@ -1,0 +1,7 @@
+{
+  "name": "dateca-jornadas",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node jornada.mjs" },
+  "dependencies": { "playwright-core": "1.61.1" }
+}
