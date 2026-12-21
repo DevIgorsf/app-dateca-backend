@@ -122,7 +122,7 @@ Comparar com [Stripe Billing](https://docs.stripe.com/billing/subscriptions/webh
 
 | Etapa | Entrega | Verificação antes da próxima |
 |---|---|---|
-| B0 · Inventário | Listar contas, papéis e vínculos. Separar órfãos, duplicidades e exceções. Medir uso atual e definir oferta de transição. | Totais reconciliados por perfil, sem chamadas de cobrança. |
+| B0 · Inventário | Listar contas, papéis e vínculos. Separar órfãos, duplicidades e exceções. Medir uso atual e definir oferta de transição. | Totais reconciliados por perfil, sem chamadas de cobrança. [Consulta disponível e transição aprovada](../inventario-comercial.md). Falta executar no ambiente de uso. |
 | B1 · Base local | Migrações aditivas na próxima versão livre do Flyway, catálogo por perfil, conta comercial, concessões e auditoria. Cadastro novo nasce gratuito. | Executar migração duas vezes sem duplicar contas. Legado mantém os direitos acordados. |
 | B2 · Acesso simulado | Serviço central, consulta de direitos, painel administrativo e comparação entre política atual e futura sem negar ações. | Conferir negativas simuladas, titularidade e cotas em paralelo. Desligar a política sem alterar dados acadêmicos. |
 | B3 · Homologação | Adaptador, checkout, eventos autenticados, pagamento, renovação e cancelamento. | Percorrer os dois públicos sem débito real. Uma operação por contratação e um benefício por período. |
@@ -153,7 +153,7 @@ Executar os cenários para aluno e professor, com relógio controlado, duas inst
 
 ## 9. Decisões pendentes antes de vender
 
-1. Definir recursos gratuitos permanentes e regra de transição para a base atual.
+1. Definir recursos gratuitos permanentes. A [regra de transição](../inventario-comercial.md) para a base atual foi aprovada em 21/12/2026.
 2. Aprovar preços, cotas, periodicidades e política de tolerância por público.
 3. Confirmar se o professor continuará entrando por convite ou se poderá se cadastrar diretamente.
 4. Escolher o provedor e validar meios recorrentes, cancelamentos, contestações, suporte e conciliação em homologação.

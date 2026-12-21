@@ -18,6 +18,9 @@ WITH perfis AS (
   WHERE u.roles IN ('PROFESSOR','STUDENT')
     AND NOT EXISTS (SELECT 1 FROM perfis p WHERE p.usuario_id = u.id AND p.papel = u.roles)
   UNION ALL
+  SELECT IF(u.roles IS NULL, 'PAPEL_AUSENTE', 'LOGIN_AUSENTE'), u.roles, NULL, u.id FROM usuarios u
+  WHERE u.roles IS NULL OR u.login IS NULL
+  UNION ALL
   SELECT 'LOGIN_DUPLICADO', u.roles, NULL, u.id FROM usuarios u
   WHERE EXISTS (SELECT 1 FROM usuarios o WHERE o.login = u.login AND o.id <> u.id)
   UNION ALL
