@@ -45,6 +45,7 @@ class NotificacaoIntegracaoTest {
     @Autowired NotificacaoService notificacoes;
     @Autowired NotificacaoRepository repository;
     @Autowired ProvaService provaService;
+    @Autowired com.dat.dateca.avaliacoes.application.TentativasProva tentativas;
     @Autowired ProvaRepository provas;
     @Autowired StudentRepository alunos;
     @Autowired FriendshipRepository amizades;
@@ -212,8 +213,8 @@ class NotificacaoIntegracaoTest {
     }
 
     private void responder(Prova prova, Student aluno, char letra) {
-        provaService.responder(prova.getId(), new ProvaResponderForm(prova.getQuestoes().stream()
-                .map(q -> new ProvaRespostaForm(q.getId(), letra)).toList()), aluno);
+        tentativas.responder(prova.getId(), new ProvaResponderForm(prova.getQuestoes().stream()
+                .map(q -> new ProvaRespostaForm(q.getId(), letra)).toList()), aluno.getId());
     }
 
     private Prova prova(Student autora, VisibilidadeProva visibilidade, LocalDate abertura, java.time.LocalTime hora,

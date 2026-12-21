@@ -1,5 +1,9 @@
-package com.dat.dateca.domain.prova;
+package com.dat.dateca.avaliacoes.infrastructure;
 
+import com.dat.dateca.avaliacoes.application.TentativasProva;
+import com.dat.dateca.domain.prova.PrazoResposta;
+import com.dat.dateca.domain.prova.ProvaTentativaRepository;
+import com.dat.dateca.operacao.contracts.RegistroOperacao;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,17 +25,17 @@ class TentativasVencidasJob {
 
     private static final Logger log = LoggerFactory.getLogger(TentativasVencidasJob.class);
 
-    private final ProvaService provaService;
+    private final TentativasProva tentativas;
     private final ProvaTentativaRepository tentativaRepository;
     private final Clock clock;
-    private final com.dat.dateca.operacao.contracts.RegistroOperacao operacao;
+    private final RegistroOperacao operacao;
 
     @Scheduled(fixedDelayString = "${dateca.tentativas.job.intervalo:PT1M}", initialDelayString = "PT30S")
     void enviarVencidas() {
         int enviadas = 0;
         for (UUID id : tentativaRepository.idsVencidas(clock.instant().minus(PrazoResposta.TOLERANCIA))) {
             try {
-                if (provaService.finalizarSeVencida(id)) {
+                if (tentativas.finalizarSeVencida(id)) {
                     enviadas++;
                 }
             } catch (RuntimeException e) {

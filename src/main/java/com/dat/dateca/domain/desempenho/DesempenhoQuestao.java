@@ -38,7 +38,7 @@ import java.util.UUID;
 @NoArgsConstructor
 public class DesempenhoQuestao {
 
-    public static final String SEM_TOPICO = "Sem tópico";
+    public static final String SEM_TOPICO = ProvaQuestao.SEM_TOPICO;
 
     @Id
     @UuidGenerator
@@ -114,13 +114,9 @@ public class DesempenhoQuestao {
         this.dia = respondidoEm.atZone(fuso).toLocalDate();
     }
 
-    /** Tópico da questão importada; senão a disciplina da prova; senão {@value #SEM_TOPICO}. */
+    /** Tópico definido por Avaliações. Ver {@link ProvaQuestao#topico()}. */
     public static String topicoDe(ProvaQuestao questao) {
-        String topico = questao.getOrigem() != null ? limpar(questao.getOrigem().getTopic()) : null;
-        if (topico == null) {
-            topico = limpar(questao.getProva().getDisciplina());
-        }
-        return topico != null ? topico : SEM_TOPICO;
+        return questao.topico();
     }
 
     private static String limpar(String texto) {

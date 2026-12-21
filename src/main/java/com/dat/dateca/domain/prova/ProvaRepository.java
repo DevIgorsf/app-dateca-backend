@@ -35,15 +35,15 @@ public interface ProvaRepository extends JpaRepository<Prova, UUID> {
     List<UUID> idsImportadasPor(@org.springframework.data.repository.query.Param("usuarioId") Long usuarioId);
 
     @Query("""
-            select new com.dat.dateca.domain.desempenho.ProvaFiltroDTO(p.id, p.titulo, p.disciplina)
+            select new com.dat.dateca.avaliacoes.contracts.ProvaPublicada(p.id, p.titulo, p.disciplina)
             from Prova p where p.publicada = true order by p.criadaEm desc
             """)
-    List<com.dat.dateca.domain.desempenho.ProvaFiltroDTO> listarParaFiltroDesempenho();
+    List<com.dat.dateca.avaliacoes.contracts.ProvaPublicada> listarPublicadas();
 
     @Query("""
-            select new com.dat.dateca.domain.desempenho.ProvaFiltroDTO(p.id, p.titulo, p.disciplina)
+            select new com.dat.dateca.avaliacoes.contracts.ProvaPublicada(p.id, p.titulo, p.disciplina)
             from Prova p where p.publicada = true and p.usuarioImportadorId = :usuarioId order by p.criadaEm desc
             """)
-    List<com.dat.dateca.domain.desempenho.ProvaFiltroDTO> listarParaFiltroDesempenho(
+    List<com.dat.dateca.avaliacoes.contracts.ProvaPublicada> listarPublicadas(
             @org.springframework.data.repository.query.Param("usuarioId") Long usuarioId);
 }

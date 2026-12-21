@@ -39,6 +39,7 @@ class GamificacaoIntegracaoTest {
     @Autowired GamificacaoService gamificacao;
     @Autowired ConquistaAlunoRepository conquistas;
     @Autowired ProvaService provaService;
+    @Autowired com.dat.dateca.avaliacoes.application.TentativasProva tentativas;
     @Autowired ProvaRepository provas;
     @Autowired StudentRepository alunos;
     @Autowired FriendshipRepository amizades;
@@ -140,8 +141,8 @@ class GamificacaoIntegracaoTest {
     }
 
     private void responder(Prova prova, Student aluno, char letra) {
-        provaService.responder(prova.getId(), new ProvaResponderForm(prova.getQuestoes().stream()
-                .map(q -> new ProvaRespostaForm(q.getId(), letra)).toList()), aluno);
+        tentativas.responder(prova.getId(), new ProvaResponderForm(prova.getQuestoes().stream()
+                .map(q -> new ProvaRespostaForm(q.getId(), letra)).toList()), aluno.getId());
     }
 
     /** Gabarito: todas A. */

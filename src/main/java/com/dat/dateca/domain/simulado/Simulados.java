@@ -1,6 +1,5 @@
 package com.dat.dateca.domain.simulado;
 
-import com.dat.dateca.domain.desempenho.DesempenhoQuestao;
 import com.dat.dateca.domain.prova.ProvaQuestao;
 
 import java.util.ArrayList;
@@ -22,7 +21,7 @@ final class Simulados {
 
     static boolean combina(ProvaQuestao questao, String disciplina, String topico) {
         return (disciplina == null || disciplina.equals(questao.getProva().getDisciplina()))
-                && (topico == null || topico.equals(DesempenhoQuestao.topicoDe(questao)));
+                && (topico == null || topico.equals(questao.topico()));
     }
 
     /**

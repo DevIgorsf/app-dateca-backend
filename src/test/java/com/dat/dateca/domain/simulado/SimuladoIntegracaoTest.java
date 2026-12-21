@@ -41,6 +41,7 @@ class SimuladoIntegracaoTest {
     @Autowired SimuladoService simuladoService;
     @Autowired SimuladoRepository simulados;
     @Autowired ProvaService provaService;
+    @Autowired com.dat.dateca.avaliacoes.application.TentativasProva tentativas;
     @Autowired ProvaRepository provas;
     @Autowired ProvaSubmissaoRepository submissoes;
     @Autowired StudentRepository alunos;
@@ -182,8 +183,8 @@ class SimuladoIntegracaoTest {
     }
 
     private void responder(Prova prova, Student aluno) {
-        provaService.responder(prova.getId(), new ProvaResponderForm(List.of(
-                new ProvaRespostaForm(prova.getQuestoes().getFirst().getId(), 'A'))), aluno);
+        tentativas.responder(prova.getId(), new ProvaResponderForm(List.of(
+                new ProvaRespostaForm(prova.getQuestoes().getFirst().getId(), 'A'))), aluno.getId());
     }
 
     private Prova prova(String titulo, LocalDate encerramento, boolean modoProva) {

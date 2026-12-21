@@ -35,6 +35,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class DesempenhoRegistroIntegracaoTest {
 
     @Autowired ProvaService provaService;
+
+    @Autowired com.dat.dateca.avaliacoes.application.TentativasProva tentativas;
     @Autowired ProvaRepository provas;
     @Autowired ProvaSubmissaoRepository submissoes;
     @Autowired StudentRepository alunos;
@@ -59,7 +61,7 @@ class DesempenhoRegistroIntegracaoTest {
         var prova=provas.saveAndFlush(new Prova(form,UUID.randomUUID(),true));
         var id=prova.getQuestoes().getFirst().getId().toString();
         editorial.salvar(admin,List.of(id),new BancoEditorialService.Ficha("Medicina","Clínica","HAS",null,null),false);
-        provaService.responder(prova.getId(),new ProvaResponderForm(List.of()),aluno);
+        tentativas.responder(prova.getId(),new ProvaResponderForm(List.of()),aluno.getId());
         em.flush();
         em.clear();
         var sub=submissoes.findByProva_IdAndStudentId(prova.getId(),aluno.getId()).orElseThrow();
@@ -98,8 +100,8 @@ class DesempenhoRegistroIntegracaoTest {
         Prova prova = provas.saveAndFlush(new Prova(form, UUID.randomUUID(), true));
         UUID q1 = prova.getQuestoes().get(0).getId();
 
-        provaService.responder(prova.getId(),
-                new ProvaResponderForm(List.of(new ProvaRespostaForm(q1, 'A'))), aluno);
+        tentativas.responder(prova.getId(),
+                new ProvaResponderForm(List.of(new ProvaRespostaForm(q1, 'A'))), aluno.getId());
         em.flush();
         em.clear();
 

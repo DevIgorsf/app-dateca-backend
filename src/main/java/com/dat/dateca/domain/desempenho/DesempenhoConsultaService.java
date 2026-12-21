@@ -34,6 +34,7 @@ public class DesempenhoConsultaService {
 
     private final DesempenhoQuestaoRepository repository;
     private final ProvaRepository provaRepository;
+    private final com.dat.dateca.avaliacoes.contracts.ProvasPublicadas provasPublicadas;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -70,9 +71,9 @@ public class DesempenhoConsultaService {
     /** Provas que o usuário pode usar como filtro na visão da turma. */
     @Transactional(readOnly = true)
     public List<ProvaFiltroDTO> provasDaTurma(User usuario) {
-        return usuario.getRoles() == RoleEnum.ADMIN
-                ? provaRepository.listarParaFiltroDesempenho()
-                : provaRepository.listarParaFiltroDesempenho(usuario.getId());
+        var publicadas = usuario.getRoles() == RoleEnum.ADMIN
+                ? provasPublicadas.todas() : provasPublicadas.importadasPor(usuario.getId());
+        return publicadas.stream().map(p -> new ProvaFiltroDTO(p.id(), p.titulo(), p.disciplina())).toList();
     }
 
     EvolucaoDTO evolucao(FiltroDesempenho filtro, int semanas) {

@@ -8,7 +8,6 @@ aprendizado	avaliacoes	ALVO	Consome fatos de submissão e lê a versão aplicada
 aprendizado	identidade	ALVO	Autorização pelo autor autenticado.
 aprendizado	questoes	ALVO	Classificação e taxonomia da questão.
 avaliacoes	academico	ALVO	Confere aluno, turma e destinatários.
-avaliacoes	aprendizado	AR4	Simulado e filtro de prova leem desempenho. Definir porta em Avaliações implementada por Aprendizado.
 avaliacoes	identidade	ALVO	Autorização pelo autor autenticado.
 avaliacoes	importacao	AR5	Exam implementa ExamPublicationPort de Importação. Inverter para avaliacoes.contracts consumido por Importação.
 avaliacoes	operacao	ALVO	Tarefa agendada registra execução para as sondas.
@@ -27,7 +26,6 @@ identidade	operacao	ALVO	Filtro HTTP registra métricas da API.
 importacao	avaliacoes	ALVO	Solicita publicação da prova revisada.
 importacao	identidade	ALVO	Autor autenticado da importação.
 plataforma	aprendizado	AR6	GlobalExceptions conhece exceções do caderno. Cada contexto traduz seus erros na borda HTTP ou usa erros da plataforma.
-plataforma	avaliacoes	AR4	GlobalExceptions conhece exceções de prova, simulado e exam.
 plataforma	importacao	AR5	GlobalExceptions conhece exceções de importação.
 plataforma	social	AR6	GlobalExceptions conhece exceções de amizade.
 questoes	academico	ALVO	Autoria por professor e disciplina.

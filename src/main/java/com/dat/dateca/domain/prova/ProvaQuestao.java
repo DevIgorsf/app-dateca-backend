@@ -111,4 +111,27 @@ public class ProvaQuestao {
         this.comment = form.comment();
         this.ordem = ordem;
     }
+
+    public static final String SEM_TOPICO = "Sem tópico";
+
+    /** Tópico da questão importada; senão a disciplina da prova; senão {@value #SEM_TOPICO}. */
+    public String topico() {
+        // Getters, e não campos: esta instância pode ser um proxy preguiçoso do Hibernate.
+        String topico = getOrigem() != null ? limparTopico(getOrigem().getTopic()) : null;
+        if (topico == null) {
+            topico = limparTopico(getProva().getDisciplina());
+        }
+        return topico != null ? topico : SEM_TOPICO;
+    }
+
+    private static String limparTopico(String texto) {
+        if (texto == null) {
+            return null;
+        }
+        String limpo = texto.strip().replaceAll("\\s+", " ");
+        if (limpo.isEmpty()) {
+            return null;
+        }
+        return limpo.length() > 255 ? limpo.substring(0, 255) : limpo;
+    }
 }

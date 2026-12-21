@@ -35,6 +35,7 @@ class DesempenhoConsultaIntegracaoTest {
 
     @Autowired DesempenhoConsultaService consulta;
     @Autowired ProvaService provaService;
+    @Autowired com.dat.dateca.avaliacoes.application.TentativasProva tentativas;
     @Autowired ProvaRepository provas;
     @Autowired StudentRepository alunos;
     @Autowired EntityManager em;
@@ -113,8 +114,8 @@ class DesempenhoConsultaIntegracaoTest {
     }
 
     private void responder(Prova prova, Student aluno, char letra) {
-        provaService.responder(prova.getId(), new ProvaResponderForm(
-                List.of(new ProvaRespostaForm(prova.getQuestoes().getFirst().getId(), letra))), aluno);
+        tentativas.responder(prova.getId(), new ProvaResponderForm(
+                List.of(new ProvaRespostaForm(prova.getQuestoes().getFirst().getId(), letra))), aluno.getId());
         em.flush();
     }
 

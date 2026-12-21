@@ -27,6 +27,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ProvaTentativaIntegracaoTest {
 
     @Autowired ProvaService provaService;
+
+    @Autowired com.dat.dateca.avaliacoes.application.TentativasProva tentativas;
     @Autowired MontagemProvaService montagem;
     @Autowired ProvaSubmissaoRepository submissoes;
 
@@ -45,15 +47,15 @@ class ProvaTentativaIntegracaoTest {
         em.flush();
         em.clear();
         var aluno = aluno(990000779L);
-        var apresentada = provaService.iniciar(id, aluno).questoes().getFirst();
+        var apresentada = tentativas.iniciar(id, aluno.getId()).questoes().getFirst();
         assertThat(apresentada.id()).isNotEqualTo(original.getId());
         var textos = List.of(apresentada.alternativeA(), apresentada.alternativeB(), apresentada.alternativeC(),
                 apresentada.alternativeD(), apresentada.alternativeE());
         assertThat(textos).containsExactlyInAnyOrder("a", "b", "c", "d", "e");
         char letra = (char) ('A' + textos.indexOf("a"));
         var resposta = new ProvaRespostaForm(apresentada.id(), letra);
-        provaService.salvarRascunho(id, new ProvaRascunhoForm(List.of(resposta)), aluno);
-        var retomada = provaService.buscarParaAluno(id, aluno);
+        tentativas.salvarRascunho(id, new ProvaRascunhoForm(List.of(resposta)), aluno.getId());
+        var retomada = tentativas.abrir(id, aluno.getId());
         assertThat(retomada.questoes().getFirst()).isEqualTo(apresentada);
         assertThat(retomada.tentativa().respostas()).containsExactly(resposta);
         var prova = provas.findById(id).orElseThrow();
@@ -61,7 +63,7 @@ class ProvaTentativaIntegracaoTest {
         assertThat(java.util.stream.LongStream.range(1, 20)
                 .mapToObj(i -> OrdemAlternativas.de(q, new UUID(0, i))).distinct().count()).isGreaterThan(1);
         acabarOTempo(prova, aluno, Duration.ofMinutes(3));
-        var resultado = provaService.resultado(id, aluno);
+        var resultado = tentativas.resultado(id, aluno.getId());
         assertThat(resultado.acertos()).isEqualTo(1);
         assertThat(resultado.gabarito().getFirst().correctAnswer()).isEqualTo(letra);
         assertThat(resultado.gabarito().getFirst().respostaEscolhida()).isEqualTo(letra);
@@ -70,7 +72,7 @@ class ProvaTentativaIntegracaoTest {
     }
 
     @Autowired ProvaRepository provas;
-    @Autowired ProvaTentativaRepository tentativas;
+    @Autowired ProvaTentativaRepository tentativaRepository;
     @Autowired ProvaQuestaoRepository questoes;
     @Autowired StudentRepository alunos;
     @Autowired EntityManager em;
@@ -80,19 +82,19 @@ class ProvaTentativaIntegracaoTest {
         Student aluno = aluno(990000701L);
         Prova prova = prova(30, false);
 
-        ProvaAlunoDTO capa = provaService.buscarParaAluno(prova.getId(), aluno);
+        ProvaAlunoDTO capa = tentativas.abrir(prova.getId(), aluno.getId());
         assertThat(capa.questoes()).isEmpty();
         assertThat(capa.tentativa()).isNull();
         assertThat(capa.totalQuestoes()).isEqualTo(2);
-        assertThatThrownBy(() -> provaService.responder(prova.getId(), respostas(prova, 'A', 'B'), aluno))
+        assertThatThrownBy(() -> tentativas.responder(prova.getId(), respostas(prova, 'A', 'B'), aluno.getId()))
                 .isInstanceOf(ProvaConflitoException.class).hasMessageContaining("Inicie");
 
-        ProvaAlunoDTO iniciada = provaService.iniciar(prova.getId(), aluno);
+        ProvaAlunoDTO iniciada = tentativas.iniciar(prova.getId(), aluno.getId());
         assertThat(iniciada.questoes()).hasSize(2);
         assertThat(Duration.between(iniciada.tentativa().iniciadoEm(), iniciada.tentativa().prazo()))
                 .isEqualTo(Duration.ofMinutes(30));
 
-        ProvaAlunoDTO deNovo = provaService.iniciar(prova.getId(), aluno);
+        ProvaAlunoDTO deNovo = tentativas.iniciar(prova.getId(), aluno.getId());
         assertThat(deNovo.tentativa().prazo()).isEqualTo(iniciada.tentativa().prazo());
     }
 
@@ -100,11 +102,11 @@ class ProvaTentativaIntegracaoTest {
     void dentroDoPrazoValemAsRespostasEnviadasComQuestaoEmBranco() {
         Student aluno = aluno(990000702L);
         Prova prova = prova(30, false);
-        provaService.iniciar(prova.getId(), aluno);
+        tentativas.iniciar(prova.getId(), aluno.getId());
 
         UUID q1 = prova.getQuestoes().getFirst().getId();
-        ProvaResultadoDTO resultado = provaService.responder(prova.getId(),
-                new ProvaResponderForm(List.of(new ProvaRespostaForm(q1, 'A'))), aluno);
+        ProvaResultadoDTO resultado = tentativas.responder(prova.getId(),
+                new ProvaResponderForm(List.of(new ProvaRespostaForm(q1, 'A'))), aluno.getId());
 
         assertThat(resultado.acertos()).isEqualTo(1);
         assertThat(resultado.gabarito()).hasSize(2);
@@ -115,17 +117,17 @@ class ProvaTentativaIntegracaoTest {
     void depoisDoPrazoValeORascunhoEAsRespostasEnviadasSaoIgnoradas() {
         Student aluno = aluno(990000703L);
         Prova prova = prova(30, false);
-        provaService.iniciar(prova.getId(), aluno);
+        tentativas.iniciar(prova.getId(), aluno.getId());
         UUID q1 = prova.getQuestoes().get(0).getId();
-        provaService.salvarRascunho(prova.getId(),
-                new ProvaRascunhoForm(List.of(new ProvaRespostaForm(q1, 'A'))), aluno);
+        tentativas.salvarRascunho(prova.getId(),
+                new ProvaRascunhoForm(List.of(new ProvaRespostaForm(q1, 'A'))), aluno.getId());
 
         acabarOTempo(prova, aluno, PrazoResposta.TOLERANCIA.plusSeconds(1));
 
-        assertThatThrownBy(() -> provaService.salvarRascunho(prova.getId(),
-                new ProvaRascunhoForm(List.of(new ProvaRespostaForm(q1, 'B'))), aluno))
+        assertThatThrownBy(() -> tentativas.salvarRascunho(prova.getId(),
+                new ProvaRascunhoForm(List.of(new ProvaRespostaForm(q1, 'B'))), aluno.getId()))
                 .isInstanceOf(ProvaConflitoException.class);
-        ProvaResultadoDTO resultado = provaService.responder(prova.getId(), respostas(prova, 'A', 'B'), aluno);
+        ProvaResultadoDTO resultado = tentativas.responder(prova.getId(), respostas(prova, 'A', 'B'), aluno.getId());
         assertThat(resultado.envioAutomatico()).isTrue();
         assertThat(resultado.acertos()).isEqualTo(1);
         assertThat(resultado.gabarito().get(1).respostaEscolhida()).isNull();
@@ -135,11 +137,11 @@ class ProvaTentativaIntegracaoTest {
     void dentroDaToleranciaAindaValemAsRespostasEnviadas() {
         Student aluno = aluno(990000704L);
         Prova prova = prova(30, false);
-        provaService.iniciar(prova.getId(), aluno);
+        tentativas.iniciar(prova.getId(), aluno.getId());
 
         acabarOTempo(prova, aluno, PrazoResposta.TOLERANCIA.minusSeconds(5));
 
-        ProvaResultadoDTO resultado = provaService.responder(prova.getId(), respostas(prova, 'A', 'B'), aluno);
+        ProvaResultadoDTO resultado = tentativas.responder(prova.getId(), respostas(prova, 'A', 'B'), aluno.getId());
         assertThat(resultado.envioAutomatico()).isFalse();
         assertThat(resultado.acertos()).isEqualTo(2);
     }
@@ -148,18 +150,18 @@ class ProvaTentativaIntegracaoTest {
     void envioAutomaticoDaTentativaVencidaAconteceUmaVezSo() {
         Student aluno = aluno(990000705L);
         Prova prova = prova(30, false);
-        provaService.iniciar(prova.getId(), aluno);
+        tentativas.iniciar(prova.getId(), aluno.getId());
         acabarOTempo(prova, aluno, Duration.ofMinutes(5));
-        UUID tentativa = tentativas.findByProvaIdAndStudentId(prova.getId(), aluno.getId()).orElseThrow().getId();
+        UUID tentativa = tentativaRepository.findByProvaIdAndStudentId(prova.getId(), aluno.getId()).orElseThrow().getId();
 
-        assertThat(tentativas.idsVencidas(Instant.now().minus(PrazoResposta.TOLERANCIA))).contains(tentativa);
-        assertThat(provaService.finalizarSeVencida(tentativa)).isTrue();
-        assertThat(provaService.finalizarSeVencida(tentativa)).isFalse();
+        assertThat(tentativaRepository.idsVencidas(Instant.now().minus(PrazoResposta.TOLERANCIA))).contains(tentativa);
+        assertThat(tentativas.finalizarSeVencida(tentativa)).isTrue();
+        assertThat(tentativas.finalizarSeVencida(tentativa)).isFalse();
 
-        ProvaResultadoDTO resultado = provaService.resultado(prova.getId(), aluno);
+        ProvaResultadoDTO resultado = tentativas.resultado(prova.getId(), aluno.getId());
         assertThat(resultado.envioAutomatico()).isTrue();
         assertThat(resultado.acertos()).isZero();
-        assertThatThrownBy(() -> provaService.iniciar(prova.getId(), aluno))
+        assertThatThrownBy(() -> tentativas.iniciar(prova.getId(), aluno.getId()))
                 .isInstanceOf(ProvaConflitoException.class).hasMessageContaining("já respondeu");
     }
 
@@ -167,9 +169,9 @@ class ProvaTentativaIntegracaoTest {
     void modoProvaEscondeNotaGabaritoERankingAteOEncerramento() {
         Student aluno = aluno(990000706L);
         Prova prova = prova(null, true);
-        provaService.buscarParaAluno(prova.getId(), aluno);
+        tentativas.abrir(prova.getId(), aluno.getId());
 
-        ProvaResultadoDTO resultado = provaService.responder(prova.getId(), respostas(prova, 'A', 'B'), aluno);
+        ProvaResultadoDTO resultado = tentativas.responder(prova.getId(), respostas(prova, 'A', 'B'), aluno.getId());
 
         assertThat(resultado.gabaritoDisponivel()).isFalse();
         assertThat(resultado.acertos()).isNull();
@@ -177,7 +179,7 @@ class ProvaTentativaIntegracaoTest {
         assertThat(resultado.gabarito()).isEmpty();
         assertThat(resultado.totalQuestoes()).isEqualTo(2);
         assertThat(resultado.gabaritoLiberadoEm()).isEqualTo(prova.getDataEncerramento().plusDays(1).atStartOfDay());
-        assertThat(provaService.resultado(prova.getId(), aluno).gabarito()).isEmpty();
+        assertThat(tentativas.resultado(prova.getId(), aluno.getId()).gabarito()).isEmpty();
         assertThatThrownBy(() -> provaService.ranking(prova.getId(), aluno))
                 .isInstanceOf(ProvaConflitoException.class);
     }
@@ -197,11 +199,11 @@ class ProvaTentativaIntegracaoTest {
         Student ana = aluno(990000708L);
         Student bia = aluno(990000709L);
         Prova prova = prova(null, false);
-        provaService.responder(prova.getId(), respostas(prova, 'A', 'B'), ana);
+        tentativas.responder(prova.getId(), respostas(prova, 'A', 'B'), ana.getId());
 
-        assertThatThrownBy(() -> provaService.resultado(prova.getId(), bia))
-                .isInstanceOf(jakarta.persistence.EntityNotFoundException.class);
-        assertThatThrownBy(() -> provaService.resultado(prova.getId(), null))
+        assertThatThrownBy(() -> tentativas.resultado(prova.getId(), bia.getId()))
+                .isInstanceOf(ProvaNaoEncontradaException.class);
+        assertThatThrownBy(() -> tentativas.resultado(prova.getId(), null))
                 .isInstanceOf(ProvaAccessDeniedException.class);
     }
 

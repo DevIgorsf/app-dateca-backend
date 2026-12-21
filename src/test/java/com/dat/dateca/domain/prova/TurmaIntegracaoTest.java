@@ -23,6 +23,7 @@ class TurmaIntegracaoTest {
     @Autowired TurmaService turmas;
     @Autowired Convocacoes avisos;
     @Autowired ProvaService provas;
+    @Autowired com.dat.dateca.avaliacoes.application.TentativasProva tentativas;
     @Autowired EntityManager em;
     @Autowired JdbcTemplate db;
     @Autowired Clock clock;
@@ -48,7 +49,7 @@ class TurmaIntegracaoTest {
         var q=em.find(Prova.class,id).getQuestoes().getFirst();
         for (int i=0;i<20;i++) {
             var respostas=i<5?List.of(new ProvaRespostaForm(q.getId(),'A')):List.<ProvaRespostaForm>of();
-            provas.responder(id,new ProvaResponderForm(respostas),lista.get(i).aluno());
+            tentativas.responder(id,new ProvaResponderForm(respostas),lista.get(i).aluno().getId());
         }
         em.flush();
         editorial.relatar(primeiro.conta(),q.getId().toString(),new BancoEditorialService.Relato("Gabarito","Rever questão"));
@@ -57,12 +58,12 @@ class TurmaIntegracaoTest {
         var impacto=revisoes.simular(dono,relato,proposta);
         assertThat(impacto.entregas()).isEqualTo(20);
         assertThat(impacto.aumentos()).isEqualTo(15);
-        assertThat(provas.resultado(id,lista.getLast().aluno()).pontuacao()).isZero();
+        assertThat(tentativas.resultado(id,lista.getLast().aluno().getId()).pontuacao()).isZero();
         revisoes.publicar(dono,relato,impacto);
         revisoes.publicar(dono,relato,impacto);
         em.flush();
         em.clear();
-        var resultado=provas.resultado(id,lista.getLast().aluno());
+        var resultado=tentativas.resultado(id,lista.getLast().aluno().getId());
         assertThat(resultado.pontuacao()).isEqualTo(5);
         assertThat(resultado.gabarito().getFirst().respostaEscolhida()).isNull();
         assertThat(resultado.gabarito().getFirst().correta()).isTrue();
@@ -92,7 +93,7 @@ class TurmaIntegracaoTest {
                 LocalDate.now(clock),true,false,base.prova().questoes());
         var id=turmas.publicar(dono,turma,new TurmaService.Publicacao(form,base.destinatarios())).id();
         var q=em.find(Prova.class,id).getQuestoes().getFirst();
-        provas.responder(id,new ProvaResponderForm(List.of(new ProvaRespostaForm(q.getId(),'A'))),a.aluno());
+        tentativas.responder(id,new ProvaResponderForm(List.of(new ProvaRespostaForm(q.getId(),'A'))),a.aluno().getId());
         em.flush();
         var relato=new BancoEditorialService.Relato("Gabarito","Revisar");
         editorial.relatar(a.conta(),q.getId().toString(),relato);
@@ -106,7 +107,7 @@ class TurmaIntegracaoTest {
         editorial.relatar(a.conta(),q.getId().toString(),relato);
         var correcao=new RevisaoAplicacaoService.Proposta(RevisaoAplicacaoService.Tipo.GABARITO,'B',null,"Interno","Revista");
         var antiga=revisoes.simular(dono,numero,correcao);
-        provas.responder(id,new ProvaResponderForm(List.of(new ProvaRespostaForm(q.getId(),'B'))),b.aluno());
+        tentativas.responder(id,new ProvaResponderForm(List.of(new ProvaRespostaForm(q.getId(),'B'))),b.aluno().getId());
         em.flush();
         assertThatThrownBy(()->revisoes.publicar(dono,numero,antiga)).isInstanceOf(ProvaConflitoException.class);
         var nova=revisoes.simular(dono,numero,correcao);
@@ -117,11 +118,11 @@ class TurmaIntegracaoTest {
         assertThat(revisoes.historico(dono)).hasSize(2);
         assertThat(revisoes.historico(outro)).isEmpty();
         assertThat(revisoes.minhas(a.conta())).hasSize(2).allMatch(h->h.tipo()==null && h.depois()==null);
-        assertThat(provas.resultado(id,a.aluno()).gabaritoDisponivel()).isFalse();
+        assertThat(tentativas.resultado(id,a.aluno().getId()).gabaritoDisponivel()).isFalse();
         db.update("update prova set data_encerramento=? where id=uuid_to_bin(?)",LocalDate.now(clock).minusDays(1),id.toString());
         em.clear();
         assertThat(revisoes.minhas(b.conta()).getFirst().depois()).isEqualTo(5);
-        assertThat(provas.resultado(id,a.aluno()).pontuacao()).isZero();
+        assertThat(tentativas.resultado(id,a.aluno().getId()).pontuacao()).isZero();
         assertThat(provas.ranking(id,b.aluno()).getFirst().acertos()).isOne();
     }
 
@@ -150,18 +151,18 @@ class TurmaIntegracaoTest {
         assertThatThrownBy(() -> provas.relatorio(id, outro)).isInstanceOf(ProvaAccessDeniedException.class);
         assertThatThrownBy(() -> desempenho.evolucaoDaTurma(outro, 4, id, null, true))
                 .isInstanceOf(ProvaAccessDeniedException.class);
-        assertThatThrownBy(() -> provas.iniciar(id, fora.aluno())).isInstanceOf(ProvaAccessDeniedException.class);
+        assertThatThrownBy(() -> tentativas.iniciar(id, fora.aluno().getId())).isInstanceOf(ProvaAccessDeniedException.class);
         assertThat(provas.impressao(id, autor).questoes().getFirst().imagens()).hasSize(1);
-        var inicio = provas.iniciar(id, aluno.aluno());
+        var inicio = tentativas.iniciar(id, aluno.aluno().getId());
         var respostas = List.of(new ProvaRespostaForm(q.getId(), 'B'));
-        provas.salvarRascunho(id, new ProvaRascunhoForm(respostas), aluno.aluno());
+        tentativas.salvarRascunho(id, new ProvaRascunhoForm(respostas), aluno.aluno().getId());
         em.flush();
         em.clear();
-        var retomada = provas.buscarParaAluno(id, aluno.aluno());
+        var retomada = tentativas.abrir(id, aluno.aluno().getId());
         assertThat(retomada.tentativa().prazo().getEpochSecond()).isEqualTo(inicio.tentativa().prazo().getEpochSecond());
         assertThat(retomada.tentativa().respostas()).isEqualTo(respostas);
         assertThat(retomada.questoes().getFirst().imagens()).containsExactly("data:image/jpeg;base64,AQID");
-        assertThat(provas.responder(id, new ProvaResponderForm(respostas), aluno.aluno()).gabaritoDisponivel()).isFalse();
+        assertThat(tentativas.responder(id, new ProvaResponderForm(respostas), aluno.aluno().getId()).gabaritoDisponivel()).isFalse();
         em.flush();
         assertThat(desempenho.evolucaoDoAluno(aluno.aluno(), 4, true).topicos()).isEmpty();
         assertThat(provas.relatorio(id, autor).participantes()).isOne();
@@ -173,7 +174,7 @@ class TurmaIntegracaoTest {
         revisoes.publicar(autor, relato, revisoes.simular(autor, relato, decisao));
         em.flush();
         em.clear();
-        assertThat(provas.resultado(id, aluno.aluno()).acertos()).isOne();
+        assertThat(tentativas.resultado(id, aluno.aluno().getId()).acertos()).isOne();
         assertThat(desempenho.evolucaoDoAluno(aluno.aluno(), 4).topicos().getFirst().topico()).isEqualTo("Protocolos");
         assertThat(desempenho.evolucaoDaTurma(autor, 4, id, null, true).totais().acertos()).isOne();
         assertThat(revisoes.minhas(fora.conta())).isEmpty();
@@ -229,7 +230,7 @@ class TurmaIntegracaoTest {
         turmas.entrar(b.conta(),codigo);
         assertThat(turmas.painel(b.conta()).provas()).isEmpty();
         assertThat(provas.listarPublicas(b.aluno())).extracting(ProvaResumoDTO::id).doesNotContain(prova);
-        assertThatThrownBy(() -> provas.buscarParaAluno(prova,b.aluno())).isInstanceOf(ProvaAccessDeniedException.class);
+        assertThatThrownBy(() -> tentativas.abrir(prova,b.aluno().getId())).isInstanceOf(ProvaAccessDeniedException.class);
         assertThatThrownBy(() -> turmas.detalhe(outro,id)).isInstanceOf(ProvaAccessDeniedException.class);
         assertThatThrownBy(() -> turmas.publicar(dono,id,pedido(List.of(a.aluno().getId()))))
                 .isInstanceOf(ProvaConflitoException.class);
@@ -247,7 +248,7 @@ class TurmaIntegracaoTest {
         turmas.ajustar(dono,id,prova,a.aluno().getId(),true);
         turmas.ajustar(dono,id,prova,b.aluno().getId(),true);
         assertThat(turmas.detalhe(dono,id).aplicacoes().getFirst().adesao()).isNull();
-        assertThatThrownBy(() -> provas.iniciar(prova,a.aluno())).isInstanceOf(ProvaAccessDeniedException.class);
+        assertThatThrownBy(() -> tentativas.iniciar(prova,a.aluno().getId())).isInstanceOf(ProvaAccessDeniedException.class);
     }
 
     @Test
@@ -264,11 +265,11 @@ class TurmaIntegracaoTest {
         var solicitacao = pedido(alunos.stream().map(a->a.aluno().getId()).toList());
         var prova = turmas.publicar(dono,id,solicitacao).id();
         var primeiro = alunos.getFirst().aluno();
-        provas.buscarParaAluno(prova,primeiro);
+        tentativas.abrir(prova,primeiro.getId());
         em.flush();
         assertThat(turmas.detalhe(dono,id).aplicacoes().getFirst().participantes())
                 .extracting(TurmaService.Participante::situacao).contains("INICIADO");
-        provas.responder(prova,new ProvaResponderForm(List.of()),primeiro);
+        tentativas.responder(prova,new ProvaResponderForm(List.of()),primeiro.getId());
         em.flush();
         for (int i=1;i<25;i++) db.update("""
                 insert into prova_submissao(id,acertos,pontuacao,respondido_em,student_id,prova_id)

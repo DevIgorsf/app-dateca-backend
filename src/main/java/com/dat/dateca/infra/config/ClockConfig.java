@@ -14,7 +14,7 @@ import java.time.ZoneId;
 @Configuration
 public class ClockConfig {
 
-    public static final ZoneId FUSO = ZoneId.of("America/Sao_Paulo");
+    public static final ZoneId FUSO = com.dat.dateca.shared.tempo.Fuso.ALUNOS;
 
     @Bean
     public Clock clock() {

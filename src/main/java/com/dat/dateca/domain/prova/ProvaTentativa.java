@@ -78,7 +78,11 @@ public class ProvaTentativa {
         return finalizadaEm != null;
     }
 
+    /** Só aceita rascunho de tentativa aberta e dentro do prazo, com a tolerância. */
     public void salvarRascunho(Map<UUID, Character> respostas, Instant agora) {
+        if (isFinalizada() || !prazoResposta().aceitaRespostas(agora)) {
+            throw new ProvaConflitoException("O tempo desta prova acabou");
+        }
         rascunho.clear();
         respostas.forEach((questao, letra) -> rascunho.add(new ProvaResposta(questao, letra)));
         rascunhoSalvoEm = agora;
@@ -90,7 +94,18 @@ public class ProvaTentativa {
         return respostas;
     }
 
+    /**
+     * Encerra a tentativa uma única vez. O envio pelo aluno exige prazo aberto e o envio automático exige prazo
+     * vencido, no mesmo instante usado para decidir a correção.
+     */
     public void finalizar(Instant agora, boolean automatico) {
+        if (isFinalizada()) {
+            throw new ProvaConflitoException("Você já respondeu esta prova");
+        }
+        if (automatico != prazoResposta().expirado(agora)) {
+            throw new IllegalStateException(automatico
+                    ? "Envio automático antes do fim do tempo" : "Envio do aluno depois do fim do tempo");
+        }
         this.finalizadaEm = agora;
         this.envioAutomatico = automatico;
     }

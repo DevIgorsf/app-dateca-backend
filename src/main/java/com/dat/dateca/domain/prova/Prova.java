@@ -1,7 +1,7 @@
 package com.dat.dateca.domain.prova;
 
 import com.dat.dateca.domain.question.PointsEnum;
-import com.dat.dateca.infra.config.ClockConfig;
+import com.dat.dateca.shared.tempo.Fuso;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -25,6 +25,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 
 @Entity
 @Getter
@@ -179,7 +180,7 @@ public class Prova {
     }
 
     public String getStatusCalculado() {
-        return getStatusCalculado(Clock.system(ClockConfig.FUSO));
+        return getStatusCalculado(Clock.system(Fuso.ALUNOS));
     }
 
     /** Datas e horas da prova são de Brasília, mesmo quando a JVM roda em outro fuso. */
@@ -205,7 +206,7 @@ public class Prova {
     /** Primeiro instante em que a prova está encerrada: meia-noite do dia seguinte ao encerramento. */
     public Instant fimDoPeriodo() {
         return dataEncerramento == null ? null
-                : dataEncerramento.plusDays(1).atStartOfDay(ClockConfig.FUSO).toInstant();
+                : dataEncerramento.plusDays(1).atStartOfDay(Fuso.ALUNOS).toInstant();
     }
 
     public boolean isGabaritoDisponivel(Clock clock) {
@@ -223,5 +224,31 @@ public class Prova {
             return status.equals("Encerrado");
         }
         return status.equals("Ativo") || status.equals("Encerrado");
+    }
+
+    /**
+     * Confere se o aluno pode ver a prova. O criador sempre vê. As demais exigem publicação e, conforme a
+     * visibilidade, convocação pela turma ou amizade com o criador. As consultas só rodam quando necessárias.
+     *
+     * @param aluno perfil de aluno do usuário; nulo quando ele não tem perfil de aluno
+     */
+    public void exigirVisivelPara(UUID aluno, BooleanSupplier convocado, BooleanSupplier amigoDoCriador) {
+        if (aluno != null && aluno.equals(getCriadorId())) {
+            return;
+        }
+        if (!isPublicada()) {
+            throw new ProvaAccessDeniedException();
+        }
+        if (getVisibilidade() == VisibilidadeProva.TURMA && (aluno == null || !convocado.getAsBoolean())) {
+            throw new ProvaAccessDeniedException();
+        }
+        if (getVisibilidade() == VisibilidadeProva.AMIGOS && (aluno == null || !amigoDoCriador.getAsBoolean())) {
+            throw new ProvaAccessDeniedException();
+        }
+    }
+
+    /** Pontos de cada acerto, definidos pela dificuldade da prova. */
+    public int pesoPorAcerto() {
+        return getDificuldade().getKey();
     }
 }

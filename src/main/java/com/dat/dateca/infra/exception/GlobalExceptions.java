@@ -2,18 +2,12 @@ package com.dat.dateca.infra.exception;
 
 import com.dat.dateca.domain.caderno.CadernoConflitoException;
 import com.dat.dateca.domain.caderno.CadernoInvalidoException;
-import com.dat.dateca.domain.simulado.SimuladoConflitoException;
-import com.dat.dateca.domain.simulado.SimuladoInvalidoException;
 import com.dat.dateca.domain.friendship.BlockedUserException;
 import com.dat.dateca.domain.friendship.CannotFriendYourselfException;
 import com.dat.dateca.domain.friendship.DuplicateFriendshipException;
 import com.dat.dateca.domain.friendship.ForbiddenFriendshipActionException;
 import com.dat.dateca.domain.friendship.FriendshipNotFoundException;
 import com.dat.dateca.domain.friendship.IllegalFriendshipStateException;
-import com.dat.dateca.domain.prova.ProvaAccessDeniedException;
-import com.dat.dateca.domain.prova.ProvaConflitoException;
-import com.dat.dateca.domain.prova.ProvaInvalidaException;
-import com.dat.dateca.exam.domain.ExamNotFoundException;
 import com.dat.dateca.importacao.domain.exceptions.CorruptedPdfException;
 import com.dat.dateca.importacao.domain.exceptions.ExtractionFailedException;
 import com.dat.dateca.importacao.domain.exceptions.ImportJobNotFoundException;
@@ -133,24 +127,6 @@ public class GlobalExceptions {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(se);
     }
 
-    @ExceptionHandler(ProvaAccessDeniedException.class)
-    public ResponseEntity<StandardError> provaAccessDeniedException(ProvaAccessDeniedException e, HttpServletRequest request) {
-        StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.FORBIDDEN.value(), HttpStatus.FORBIDDEN.getReasonPhrase(), e.getMessage(), request.getRequestURI());
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(se);
-    }
-
-    @ExceptionHandler(ProvaConflitoException.class)
-    public ResponseEntity<StandardError> provaConflitoException(ProvaConflitoException e, HttpServletRequest request) {
-        StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.CONFLICT.value(), HttpStatus.CONFLICT.getReasonPhrase(), e.getMessage(), request.getRequestURI());
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(se);
-    }
-
-    @ExceptionHandler(ProvaInvalidaException.class)
-    public ResponseEntity<StandardError> provaInvalidaException(ProvaInvalidaException e, HttpServletRequest request) {
-        StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.getReasonPhrase(), e.getMessage(), request.getRequestURI());
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(se);
-    }
-
     @ExceptionHandler(CadernoConflitoException.class)
     public ResponseEntity<StandardError> cadernoConflitoException(CadernoConflitoException e, HttpServletRequest request) {
         StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.CONFLICT.value(), HttpStatus.CONFLICT.getReasonPhrase(), e.getMessage(), request.getRequestURI());
@@ -159,18 +135,6 @@ public class GlobalExceptions {
 
     @ExceptionHandler(CadernoInvalidoException.class)
     public ResponseEntity<StandardError> cadernoInvalidoException(CadernoInvalidoException e, HttpServletRequest request) {
-        StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.getReasonPhrase(), e.getMessage(), request.getRequestURI());
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(se);
-    }
-
-    @ExceptionHandler(SimuladoConflitoException.class)
-    public ResponseEntity<StandardError> simuladoConflitoException(SimuladoConflitoException e, HttpServletRequest request) {
-        StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.CONFLICT.value(), HttpStatus.CONFLICT.getReasonPhrase(), e.getMessage(), request.getRequestURI());
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(se);
-    }
-
-    @ExceptionHandler(SimuladoInvalidoException.class)
-    public ResponseEntity<StandardError> simuladoInvalidoException(SimuladoInvalidoException e, HttpServletRequest request) {
         StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.getReasonPhrase(), e.getMessage(), request.getRequestURI());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(se);
     }
@@ -209,12 +173,6 @@ public class GlobalExceptions {
     public ResponseEntity<StandardError> extractionFailedException(ExtractionFailedException e, HttpServletRequest request) {
         StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.BAD_GATEWAY.value(), HttpStatus.BAD_GATEWAY.getReasonPhrase(), e.getMessage(), request.getRequestURI());
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(se);
-    }
-
-    @ExceptionHandler(ExamNotFoundException.class)
-    public ResponseEntity<StandardError> examNotFoundException(ExamNotFoundException e, HttpServletRequest request) {
-        StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.NOT_FOUND.value(), HttpStatus.NOT_FOUND.getReasonPhrase(), e.getMessage(), request.getRequestURI());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(se);
     }
 
     /**

@@ -2,7 +2,7 @@
 
 [Mapa geral](README.md) · [Arquitetura oficial](../arquitetura/README.md)
 
-**Situação em 20/12/2026.** AR0 a AR3 concluídas. AR4 é a próxima fase. Com AR2 e AR3 concluídas, o inventário comercial B0 pode começar. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.
+**Situação em 20/12/2026.** AR0 a AR4 concluídas. AR5 é a próxima fase. Com AR2 e AR3 concluídas, o inventário comercial B0 pode começar. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.
 
 | Fase | Entrega | Evidência de conclusão |
 |---|---|---|
@@ -10,8 +10,8 @@
 | AR1 · Concluída | Testes arquiteturais e inventário de exceções | CI detecta violações novas e não falha pelo legado registrado. Prova negativa documentada. |
 | AR2 · Concluída | Formalizar módulos e contratos | Publicar mapa de dependências reais e contratos do primeiro corte. Identificar ciclos e definir sua retirada. |
 | AR3 · Concluída | Identidade e suporte | Extrair bloqueio, desbloqueio, revogação, convite e recuperação. Testar concorrência, auditoria, sessão anterior e autorização pela API. |
-| AR4 · Próxima | Avaliações e tentativas | Separar casos de uso. Testar limites de prazo, envio concorrente, nota e gabarito adiado. |
-| AR5 | Importação e banco editorial | Isolar persistência e publicação por contratos. Preservar PDF, imagens, autoria e histórico de versões. |
+| AR4 · Concluída | Avaliações e tentativas | Separar casos de uso. Testar limites de prazo, envio concorrente, nota e gabarito adiado. |
+| AR5 · Próxima | Importação e banco editorial | Isolar persistência e publicação por contratos. Preservar PDF, imagens, autoria e histórico de versões. |
 | AR6 | Turmas, aprendizado e gamificação | Exercitar isolamento de duas turmas e verificar que uma submissão não duplica pontos nem revisão. |
 | AR7 | Painel Angular | Extrair clientes e estado de Contas e Importação. Testar ADMIN e PROFESSOR em rotas e ações protegidas. |
 | AR8 | Angular do aluno | Separar Turmas, execução e retomada da prova. Testar falha de rede e continuidade da tentativa. |
@@ -38,5 +38,9 @@ O [mapa de módulos](../arquitetura/modulos.md) associa cada pacote a um de 14 m
 ## AR3 · Identidade e suporte
 
 O fluxo de [Contas e suporte](../suporte.md) foi dividido entre Identidade, Acadêmico, Auditoria e Suporte, com contratos e um caso de uso que delimita a transação. A API manteve URL, campos e mensagens. Identidade e Operação saíram do ciclo entre módulos, e o inventário passou de 830 para 816 exceções. Testes com commit real verificam concorrência com a mesma revisão, reversão quando o histórico ou o e-mail falham, e respostas 403 para ADMIN, própria conta, professor e aluno. Os testes de permissões continuam cobrindo as sessões anteriores. Detalhes em [primeiro corte](../arquitetura/modulos.md#primeiro-corte--ar3).
+
+## AR4 · Avaliações e tentativas
+
+A tentativa de prova foi separada em casos de uso de Avaliações, com API, aplicação, domínio e adaptadores próprios. A API manteve rotas, corpos e mensagens. As arestas Avaliações → Aprendizado e Plataforma → Avaliações saíram, e o inventário passou de 816 para 797 exceções. Testes de domínio cobrem o último instante do prazo, o envio único e a correção com alternativas embaralhadas. Testes com commit real verificam envio concorrente, nota e gabarito ocultos até o encerramento e respostas 403 e 404. As exceções restantes da AR4 foram reprogramadas: contratos de Questões na AR5, Acadêmico na AR6 e JPA no domínio legado na AR10. Detalhes em [segundo corte](../arquitetura/modulos.md#segundo-corte--ar4).
 
 As regras Angular serão introduzidas nos cortes AR7 e AR8. Para a validação final, cobrir os [cenários compartilhados](compartilhado.md) e a [ficha de suporte](../suporte.md).

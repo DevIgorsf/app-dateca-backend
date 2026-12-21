@@ -39,6 +39,7 @@ class CadernoIntegracaoTest {
     @Autowired CadernoService caderno;
     @Autowired CadernoItemRepository itens;
     @Autowired ProvaService provaService;
+    @Autowired com.dat.dateca.avaliacoes.application.TentativasProva tentativas;
     @Autowired ProvaRepository provas;
     @Autowired StudentRepository alunos;
     @Autowired DesempenhoQuestaoRepository desempenho;
@@ -198,9 +199,9 @@ class CadernoIntegracaoTest {
     }
 
     private void responder(Prova prova, Student aluno, char primeira, char segunda) {
-        provaService.responder(prova.getId(), new ProvaResponderForm(List.of(
+        tentativas.responder(prova.getId(), new ProvaResponderForm(List.of(
                 new ProvaRespostaForm(prova.getQuestoes().get(0).getId(), primeira),
-                new ProvaRespostaForm(prova.getQuestoes().get(1).getId(), segunda))), aluno);
+                new ProvaRespostaForm(prova.getQuestoes().get(1).getId(), segunda))), aluno.getId());
     }
 
     /** Gabarito: A, B. Respondendo B, B, erra só a primeira. */

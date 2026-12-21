@@ -1,6 +1,6 @@
 package com.dat.dateca.domain.notificacao;
 
-import com.dat.dateca.infra.config.ClockConfig;
+import com.dat.dateca.shared.tempo.Fuso;
 import com.dat.dateca.domain.desempenho.ContagemAluno;
 import com.dat.dateca.domain.desempenho.DesempenhoQuestao;
 import com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository;
@@ -219,7 +219,7 @@ public class AvisosService {
 
     private static Instant abertura(Prova prova) {
         LocalTime hora = prova.getHoraAbertura() == null ? LocalTime.MIDNIGHT : prova.getHoraAbertura();
-        return prova.getDataAbertura().atTime(hora).atZone(ClockConfig.FUSO).toInstant();
+        return prova.getDataAbertura().atTime(hora).atZone(Fuso.ALUNOS).toInstant();
     }
 
     private static String linkResponder(Prova prova) {

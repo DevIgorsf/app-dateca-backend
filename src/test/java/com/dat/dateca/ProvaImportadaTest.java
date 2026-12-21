@@ -36,6 +36,7 @@ class ProvaImportadaTest {
     @Autowired com.dat.dateca.importacao.application.EdicaoProvaService edicao;
     @Autowired ImportJobRepository jobs;
     @Autowired ProvaService provas;
+    @Autowired com.dat.dateca.avaliacoes.application.TentativasProva tentativas;
     @Autowired StudentRepository alunos;
     @Autowired UserRepository usuarios;
     @Autowired FileStoragePort storage;
@@ -113,7 +114,7 @@ class ProvaImportadaTest {
         var id = importacao.publish(job.getId(), autor.getId(), true).provaId();
         em.flush();
         em.clear();
-        var aluno = provas.buscarParaAluno(id, null);
+        var aluno = tentativas.abrir(id, null);
         assertThat(aluno.questoes()).allMatch(q -> base.equals(q.sharedText()));
         assertThat(aluno.questoes().getFirst().statement()).isEqualTo("Caso clínico\n\nPrimeira");
         assertThat(edicao.abrir(id).draft().questions().getFirst().statement()).isEqualTo("Primeira");
@@ -124,7 +125,7 @@ class ProvaImportadaTest {
         assertThat(edicao.abrir(id).draft().questions().getFirst().sharedText()).isNull();
         assertThat(edicao.abrir(id).publicada().questions().getFirst().statement()).isEqualTo("Primeira");
         assertThat(edicao.abrir(id).publicada().questions().getFirst().sharedText()).isEqualTo(base);
-        assertThat(provas.buscarParaAluno(id, null).questoes().getFirst().sharedText()).isEqualTo(base);
+        assertThat(tentativas.abrir(id, null).questoes().getFirst().sharedText()).isEqualTo(base);
     }
 
     @Test
@@ -157,10 +158,10 @@ class ProvaImportadaTest {
             assertThat(referencia.images()).isEqualTo(original.images());
             assertThat(provas.buscarDetalheAdmin(id).questoes()).hasSize(1);
             var outro = alunos.save(new Student(new StudentCadastro(987654329L, "Outro", "123", "outro@example.org")));
-            var antiga = provas.buscarParaAluno(id, aluno);
+            var antiga = tentativas.abrir(id, aluno.getId());
             var marcadas = List.of(new ProvaRespostaForm(antiga.questoes().getFirst().id(), 'A'));
-            provas.salvarRascunho(id, new ProvaRascunhoForm(marcadas), aluno);
-            var anterior = provas.responder(id, new ProvaResponderForm(marcadas), outro);
+            tentativas.salvarRascunho(id, new ProvaRascunhoForm(marcadas), aluno.getId());
+            var anterior = tentativas.responder(id, new ProvaResponderForm(marcadas), outro.getId());
             var atual = edicao.salvar(id, comando, true).provaId();
             em.flush();
             em.clear();
@@ -171,21 +172,21 @@ class ProvaImportadaTest {
             assertThat(edicao.abrir(atual).versao()).isEqualTo(2);
             assertThat(edicao.abrir(atual).publicada().questions()).extracting(q -> q.statement())
                     .containsExactly("Corrigida", "Adicionada");
-            assertThat(provas.buscarParaAluno(id, aluno).tentativa().respostas()).isEqualTo(marcadas);
-            assertThat(provas.resultado(id, outro)).isEqualTo(anterior);
+            assertThat(tentativas.abrir(id, aluno.getId()).tentativa().respostas()).isEqualTo(marcadas);
+            assertThat(tentativas.resultado(id, outro.getId())).isEqualTo(anterior);
             assertThat(provas.listarPublicas(aluno)).extracting(ProvaResumoDTO::id).contains(id, atual);
             assertThat(provas.listarPublicas(null)).extracting(ProvaResumoDTO::id).contains(atual).doesNotContain(id);
-            assertThat(provas.responder(id, new ProvaResponderForm(marcadas), aluno).acertos()).isOne();
+            assertThat(tentativas.responder(id, new ProvaResponderForm(marcadas), aluno.getId()).acertos()).isOne();
             assertThat(provas.ranking(id, aluno)).hasSize(2);
             assertThat(provas.ranking(atual, aluno)).isEmpty();
 
-            var prova = provas.buscarParaAluno(atual, aluno);
+            var prova = tentativas.abrir(atual, aluno.getId());
             assertThat(prova.titulo()).isEqualTo("Título editado · Versão 2");
             assertThat(prova.questoes()).extracting(ProvaQuestaoAlunoDTO::statement).containsExactly("Corrigida", "Adicionada");
             assertThat(prova.questoes().getFirst().imagens()).containsExactly("data:image/png;base64,AQID");
             var resposta = new ProvaRespostaForm(prova.questoes().getFirst().id(), 'B');
-            assertThat(provas.responder(atual, new ProvaResponderForm(List.of(resposta)), aluno).acertos()).isOne();
-            assertThat(provas.resultado(id, aluno).totalQuestoes()).isOne();
+            assertThat(tentativas.responder(atual, new ProvaResponderForm(List.of(resposta)), aluno.getId()).acertos()).isOne();
+            assertThat(tentativas.resultado(id, aluno.getId()).totalQuestoes()).isOne();
             var terceira = edicao.salvar(atual, comando, true).provaId();
             em.flush();
             em.clear();
@@ -194,7 +195,7 @@ class ProvaImportadaTest {
             assertThat(provas.ranking(atual, aluno)).hasSize(1);
             var novo = alunos.save(new Student(new StudentCadastro(987654330L, "Novo", "123", "novo@example.org")));
             assertThat(provas.listarPublicas(novo)).extracting(ProvaResumoDTO::id).contains(terceira).doesNotContain(atual, id);
-            assertThatThrownBy(() -> provas.buscarParaAluno(id, novo)).isInstanceOf(ProvaConflitoException.class);
+            assertThatThrownBy(() -> tentativas.abrir(id, novo.getId())).isInstanceOf(ProvaConflitoException.class);
             assertThatThrownBy(() -> edicao.salvar(id, comando, true)).isInstanceOf(ProvaConflitoException.class);
         } finally {
             storage.delete(imagem);
@@ -220,11 +221,11 @@ class ProvaImportadaTest {
             em.flush();
             em.clear();
             var aluno = alunos.save(new Student(new StudentCadastro(987654325L, "Teste", "123", "figura@example.org")));
-            var item = provas.buscarParaAluno(resultado.provaId(), aluno).questoes().getFirst();
+            var item = tentativas.abrir(resultado.provaId(), aluno.getId()).questoes().getFirst();
             assertThat(item.imagens()).isEmpty();
             assertThat(item.imagensAlternativas().get('B')).containsExactly("data:image/png;base64,AQID");
             var respostas = new ProvaResponderForm(List.of(new ProvaRespostaForm(item.id(), 'B')));
-            assertThat(provas.responder(resultado.provaId(), respostas, aluno).acertos()).isOne();
+            assertThat(tentativas.responder(resultado.provaId(), respostas, aluno.getId()).acertos()).isOne();
         } finally {
             storage.delete(chave);
         }
@@ -246,13 +247,13 @@ class ProvaImportadaTest {
             em.clear();
             var prova = resultado.provaId();
             assertThat(provas.listarPublicas(aluno)).extracting(ProvaResumoDTO::id).contains(prova);
-            var item = provas.buscarParaAluno(prova, aluno).questoes().getFirst();
+            var item = tentativas.abrir(prova, aluno.getId()).questoes().getFirst();
             assertThat(item.statement()).isEqualTo("Revisada");
             assertThat(item.imagens()).containsExactly("data:image/png;base64,AQID");
             var respostas = new ProvaResponderForm(List.of(new ProvaRespostaForm(item.id(), 'B')));
-            assertThat(provas.responder(prova, respostas, aluno).acertos()).isOne();
+            assertThat(tentativas.responder(prova, respostas, aluno.getId()).acertos()).isOne();
             assertThat(provas.ranking(prova, aluno)).extracting(ProvaRankingDTO::studentId).containsExactly(aluno.getId());
-            assertThatThrownBy(() -> provas.responder(prova, respostas, aluno)).isInstanceOf(ProvaConflitoException.class);
+            assertThatThrownBy(() -> tentativas.responder(prova, respostas, aluno.getId())).isInstanceOf(ProvaConflitoException.class);
         } finally {
             storage.delete(imagem);
         }

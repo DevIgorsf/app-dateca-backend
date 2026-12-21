@@ -2,7 +2,7 @@
 
 [Arquitetura](README.md) · [Contextos](contextos.md) · [Testes](testes.md) · [Roadmap](../roadmap/arquitetura.md) · [Arestas](../../src/test/resources/arquitetura/contextos.tsv)
 
-**AR2 · 20/12/2026.** Este documento registra três decisões. Primeiro, a qual módulo pertence cada pacote. Segundo, quais dependências entre módulos existem no bytecode e quais devem permanecer. Terceiro, quais contratos o primeiro corte implementa. O [teste de arquitetura](../../src/test/java/com/dat/dateca/arquitetura/ArquiteturaTest.java) verifica esse mapa em cada build. A AR2 não moveu classes. A AR3 implementou o primeiro corte, descrito ao final.
+**AR2 · 20/12/2026.** Este documento registra três decisões. Primeiro, a qual módulo pertence cada pacote. Segundo, quais dependências entre módulos existem no bytecode e quais devem permanecer. Terceiro, quais contratos o primeiro corte implementa. O [teste de arquitetura](../../src/test/java/com/dat/dateca/arquitetura/ArquiteturaTest.java) verifica esse mapa em cada build. A AR2 não moveu classes. A AR3 implementou o primeiro corte e a AR4 o segundo, ambos descritos ao final.
 
 ## Mapa de módulos
 
@@ -31,7 +31,7 @@ A AR2 divide dois contextos do [mapa de negócio](contextos.md) em módulos sepa
 
 O teste conta pares distintos de classe de origem e tipo de destino entre módulos diferentes. Dependências da Plataforma para um módulo de negócio entram na contagem. Dependências de um módulo para a Plataforma não entram. Os relatórios `target/arquitetura-contextos.tsv` e `target/arquitetura-contextos-detalhe.tsv` são gerados em cada execução.
 
-Na linha de base da AR2, havia 296 referências, partindo de 81 classes e formando 41 arestas. Todas atingiam tipos internos. A tabela mostra essa fotografia. Depois da AR3, há 287 referências a tipos internos. Duas arestas saíram: Identidade → Acadêmico e Operação → Identidade. Duas entraram, ambas por contrato: Suporte → Acadêmico e Suporte → Auditoria. A fase indica quando a aresta deve deixar de existir. Uma célula sem fase indica uma direção aceita.
+Na linha de base da AR2, havia 296 referências, partindo de 81 classes e formando 41 arestas. Todas atingiam tipos internos. A tabela mostra essa fotografia. Depois da AR3, há 287 referências a tipos internos. Duas arestas saíram: Identidade → Acadêmico e Operação → Identidade. Duas entraram, ambas por contrato: Suporte → Acadêmico e Suporte → Auditoria. A AR4 retirou Avaliações → Aprendizado e Plataforma → Avaliações. Restam 39 arestas e 273 referências a tipos internos. A fase indica quando a aresta deve deixar de existir. Uma célula sem fase indica uma direção aceita.
 
 | Origem ↓ · Destino → | Identidade | Acadêmico | Social | Questões | Avaliações | Importação | Aprendizado | Avisos | Comunicação | Operação |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -57,7 +57,7 @@ Na linha de base da AR2, havia 296 referências, partindo de 81 classes e forman
 | Avaliações ↔ Importação | ExamPublicationService implementa a porta da Importação. EdicaoProvaService altera Exam e Prova diretamente. |
 | Avaliações ↔ Questões | BancoEditorialService, CorrecaoBanco e RevisaoAplicacaoService alteram provas e submissões. |
 | Avaliações ↔ Acadêmico | TurmaService publica provas. ProvaService consulta Convocacoes. |
-| Avaliações ↔ Aprendizado | Simulados e ProvaRepository leem desempenho. Desempenho consome os fatos da prova. |
+| Avaliações ↔ Aprendizado · retirado na AR4 | Simulados e ProvaRepository liam desempenho. Desempenho consome os fatos da prova. |
 | Avisos ↔ Acadêmico, Avaliações, Aprendizado e Social | Convocações criam avisos. AvisosService lê os dados de origem para montar o texto. |
 | Questões ↔ Acadêmico | Course mapeia a coleção de questões. Question referencia a disciplina e o professor. |
 
@@ -105,7 +105,7 @@ A seta indica dependência de compilação. Fatos publicados, como ProvaRespondi
 | Fase | Arestas retiradas | Como retirar | Ciclo restante após a fase |
 |---|---|---|---|
 | AR3 · Concluída | Identidade → Acadêmico. Operação → Identidade | A recuperação consulta o e-mail por DestinosDeRecuperacao. A sonda usa tipo próprio para a resposta do login. O filtro HTTP usa RegistroOperacao. | Identidade e Operação saíram do ciclo. Restam sete módulos. |
-| AR4 | Avaliações → Aprendizado. Plataforma → Avaliações | Definir em Avaliações a porta de desempenho que o simulado consulta. Implementá-la em Aprendizado. Traduzir erros de prova na própria API. | Sete módulos. |
+| AR4 · Concluída | Avaliações → Aprendizado. Plataforma → Avaliações | O tópico da questão passou a `ProvaQuestao`. A consulta de provas da turma devolve `ProvaPublicada`. Os erros de prova são traduzidos na própria API. | Sete módulos, sem o ciclo Avaliações ↔ Aprendizado. |
 | AR5 | Avaliações → Importação. Questões → Avaliações, Importação e Aprendizado. Acadêmico → Questões. Plataforma → Importação | Avaliações publica `PublicarProva` em `avaliacoes.contracts` e a Importação o consome. Reaplicar revisão e correção passa a ser caso de uso de Avaliações. Importação publica no banco por contrato de Questões. Course deixa de mapear questões. | Importação fica fora de ciclos. Os outros seis permanecem. |
 | AR6 | Acadêmico → Avaliações. Avisos → Acadêmico, Aprendizado, Avaliações e Social. Plataforma → Aprendizado e Social | A aplicação para a turma passa a Avaliações. Avisos recebem destinatário e conteúdo prontos. | Nenhum ciclo entre módulos. |
 
@@ -177,7 +177,33 @@ A ficha agora devolve restrição nula quando uma conta bloqueada não tem event
 
 **Leitura temporária.** A busca e a ficha usam a projeção `suporte.infrastructure.BuscaContasSql`. Ela lê `usuarios`, `student` e `professors` para listar contas com dados mascarados. O consumidor é a tela Contas e suporte. A projeção será retirada na AR6, quando Acadêmico publicar a busca de vínculos. O histórico é lido somente por HistoricoSuporte.
 
-**Adiado.** `ContaAutenticada`, que substituirá `User` como autor nos demais módulos, será publicada na AR4 com o primeiro consumidor. `ProfessorService` ainda chama SessionService para enviar o convite do cadastro. Essa referência é retirada na AR6.
+**Adiado.** `ContaAutenticada`, que substituirá `User` como autor nos demais módulos, foi publicada na AR4 com o primeiro consumidor. `ProfessorService` ainda chama SessionService para enviar o convite do cadastro. Essa referência é retirada na AR6.
+
+## Segundo corte · AR4
+
+A AR4 separou os casos de uso da tentativa de prova. Antes, `ProvaService` reunia edição, listagem, ranking, abertura, rascunho, envio, correção, resultado e envio automático. As rotas, os corpos e as mensagens foram mantidos.
+
+| Camada | Classe | Responsabilidade |
+|---|---|---|
+| API | `avaliacoes.api.TentativaProvaController` | Abrir, iniciar, salvar rascunho, enviar e consultar o resultado. Recebe `ContaAutenticada` e resolve o aluno por `AlunosDaConta`. |
+| API | `avaliacoes.api.ErrosAvaliacoes` | Traduz os erros de prova e simulado: 400, 403, 404 e 409. A Plataforma deixou de conhecer esses tipos. |
+| Aplicação | `avaliacoes.application.TentativasProva` | Delimita a transação, bloqueia a prova, confere visibilidade, versão e prazo e publica `ProvaRespondidaEvent`. A porta `RegistroTentativas` isola a persistência. |
+| Domínio | `ProvaTentativa`, `CorrecaoProva`, `Prova.exigirVisivelPara` | A tentativa recusa rascunho depois do prazo e um segundo envio. O envio automático só ocorre depois do prazo. A correção traduz a ordem embaralhada e aplica o peso da prova. |
+| Infraestrutura | `RegistroTentativasJpa`, `ProvasPublicadasJpa`, `TentativasVencidasJob` | Adaptadores JPA e a tarefa agendada. |
+
+| Contrato novo | Publicado por | Consumidores |
+|---|---|---|
+| `ContaAutenticada(contaId, papel)` | Identidade. `ContaAutenticadaResolver` o injeta em parâmetros de controller. | Avaliações |
+| `AlunosDaConta`, `ConvocacoesDoAluno` | Acadêmico | Avaliações |
+| `Amizades` | Social | Avaliações |
+| `ComentariosEditoriais` | Questões | Avaliações |
+| `ProvasPublicadas`, `ProvaPublicada` | Avaliações | Aprendizado, no filtro de provas da turma |
+
+**Arestas retiradas.** Avaliações → Aprendizado saiu sem a porta prevista na AR2. O simulado consultava `DesempenhoQuestao` apenas para obter o tópico da questão. Essa regra pertence a `ProvaQuestao.topico()`, e Desempenho passa a delegar a ela. A consulta de provas da turma devolvia um DTO de Desempenho. Agora devolve `ProvaPublicada`, e Aprendizado faz a conversão. Plataforma → Avaliações saiu com a tradução dos erros na própria API. O fuso dos alunos passou para `shared.tempo.Fuso`, e o domínio deixou de ler `ClockConfig`.
+
+**Verificação.** [ProvaTentativaTest](../../src/test/java/com/dat/dateca/domain/prova/ProvaTentativaTest.java) cobre os limites do prazo. Um rascunho no último instante da tolerância é aceito. Um nanossegundo depois, é recusado. Também verifica que o envio ocorre uma única vez e que o envio automático exige prazo vencido. [CorrecaoProvaTest](../../src/test/java/com/dat/dateca/domain/prova/CorrecaoProvaTest.java) cobre alternativas embaralhadas, peso, respostas inválidas e filtragem do rascunho. [TentativaProvaIntegracaoTest](../../src/test/java/com/dat/dateca/avaliacoes/TentativaProvaIntegracaoTest.java) usa commits reais. Dois envios simultâneos produzem um 200, um 409 e uma única submissão. No modo prova, a nota e o gabarito ficam ocultos até o encerramento e aparecem depois dele. Professor recebe 403 ao enviar. Outro aluno recebe 404 ao consultar o resultado. Os testes de integração anteriores de prova e simulado passaram a chamar os novos casos de uso. Como prova negativa, a leitura da prova sem bloqueio de escrita em RegistroTentativasJpa fez o teste de envio concorrente falhar. Com o bloqueio restaurado, ele voltou a passar.
+
+**Reprogramado.** O inventário ainda tinha 41 referências CONTEXTO marcadas para a AR4. As 4 de visibilidade em ProvaService foram retiradas com `Amizades` e `ConvocacoesDoAluno`. As 27 que dependem de `PointsEnum`, do banco editorial ou da importação passaram para a AR5, que publica os contratos de Questões. As 10 que usam `Student`, `StudentService` e `User` na edição de provas e no simulado passaram para a AR6, com a migração de Acadêmico. As regras DOM_BANCO, DOM_SPRING e DOM_CAMADA de AR3 e AR4 tratam do mapeamento JPA e das anotações Spring no domínio legado. Nenhuma fase de módulo prevê separar o modelo de persistência. Essas 158 ocorrências foram reprogramadas para a AR10, que revisa as exceções. A referência de ProfessorService a SessionService segue para a AR6, como já previsto.
 
 ## Manter o mapa
 
