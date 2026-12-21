@@ -2,7 +2,7 @@
 
 [Mapa geral](README.md) · [Arquitetura oficial](../arquitetura/README.md)
 
-**Situação em 21/12/2026.** AR0 a AR6 concluídas. AR7 é a próxima fase. Com AR2 e AR3 concluídas, o inventário comercial B0 pode começar. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.
+**Situação em 21/12/2026.** AR0 a AR7 concluídas. AR8 é a próxima fase. Com AR2 e AR3 concluídas, o inventário comercial B0 pode começar. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.
 
 | Fase | Entrega | Evidência de conclusão |
 |---|---|---|
@@ -13,8 +13,8 @@
 | AR4 · Concluída | Avaliações e tentativas | Separar casos de uso. Testar limites de prazo, envio concorrente, nota e gabarito adiado. |
 | AR5 · Concluída | Importação e banco editorial | Isolar persistência e publicação por contratos. Preservar PDF, imagens, autoria e histórico de versões. |
 | AR6 · Concluída | Turmas, aprendizado e gamificação | Exercitar isolamento de duas turmas e verificar que uma submissão não duplica pontos nem revisão. |
-| AR7 · Próxima | Painel Angular | Extrair clientes e estado de Contas e Importação. Testar ADMIN e PROFESSOR em rotas e ações protegidas. |
-| AR8 | Angular do aluno | Separar Turmas, execução e retomada da prova. Testar falha de rede e continuidade da tentativa. |
+| AR7 · Concluída | Painel Angular | Extrair clientes e estado de Contas e Importação. Testar ADMIN e PROFESSOR em rotas e ações protegidas. |
+| AR8 · Próxima | Angular do aluno | Separar Turmas, execução e retomada da prova. Testar falha de rede e continuidade da tentativa. |
 | AR9 | Compartilhamento | Comparar autenticação, contratos e telemetria. Validar a extração em ambos os aplicativos ou registrar por que mantê-los separados. |
 | AR10 | Verificação contínua | Executar testes arquiteturais, integração e jornadas críticas no CI. Revisar exceções e atualizar os guias. |
 
@@ -51,4 +51,8 @@ Importação, Questões e Avaliações passaram a se comunicar por contratos, se
 
 Turma, aplicação, desempenho, gamificação e avisos passaram a se comunicar por contratos, sem mudar rotas ou corpos. Oito arestas saíram e quatro entraram por contrato. Não há mais ciclo entre módulos, e o inventário passou de 664 para 470 exceções. Um teste com duas turmas verifica que docente e aluno de uma não veem nem alteram a outra. Outro envia a mesma prova quatro vezes ao mesmo tempo e reprocessa o evento: a entrega, a pontuação, o desempenho, o caderno, as conquistas e os avisos contam uma única vez. Contas sem perfil de aluno passaram a receber 403, e não 500, em amizades, ranking e criação de prova pela rota do aluno. As 470 exceções restantes estão na AR10. Detalhes em [quarto corte](../arquitetura/modulos.md#quarto-corte--ar6).
 
-As regras Angular serão introduzidas nos cortes AR7 e AR8. Para a validação final, cobrir os [cenários compartilhados](compartilhado.md) e a [ficha de suporte](../suporte.md).
+## AR7 · Painel Angular
+
+O painel separou Contas e Importação em `src/app/features`, com cliente HTTP, fachada de estado, regras puras e tela. Rotas, pedidos à API e textos não mudaram. Regras no ESLint impedem que a tela use o cliente HTTP e que o domínio dependa do Angular, e o CI as executa. Os testes foram escritos contra o código anterior e repetidos sem alteração depois da extração. Eles percorrem 19 rotas com ADMIN e PROFESSOR, usando as guardas e o interceptor reais: 12 são exclusivas do ADMIN e 7 abrem para os dois perfis. Também cobrem conflito de revisão, confirmação única, salvamento durante a edição, falha de rede e publicação por perfil. O CI ainda não executa esses testes de navegador, o que cabe à AR10. Detalhes nas [convenções Angular](../arquitetura/convencoes.md#angular).
+
+As regras Angular do aplicativo do aluno serão introduzidas na AR8. Para a validação final, cobrir os [cenários compartilhados](compartilhado.md) e a [ficha de suporte](../suporte.md).

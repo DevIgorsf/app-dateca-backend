@@ -42,7 +42,7 @@ A referência anterior à AR0 é o backend `a31efd4`, o painel `094ba22` e o alu
 | [PrazoResposta](../../src/main/java/com/dat/dateca/domain/prova/PrazoResposta.java) é um objeto de valor independente. [TentativasProva](../../src/main/java/com/dat/dateca/avaliacoes/application/TentativasProva.java) valida o estado e [ProvaTentativa](../../src/main/java/com/dat/dateca/domain/prova/ProvaTentativa.java) recusa rascunho fora do prazo e segundo envio. | Separado na AR4. Ver [segundo corte](modulos.md#segundo-corte--ar4). |
 | ContasController reunia HTTP, SQL, bloqueio de linha e auditoria. [User](../../src/main/java/com/dat/dateca/domain/user/User.java) implementa UserDetails. | Extraído na AR3 em Identidade, Acadêmico, Auditoria e Suporte. Ver [primeiro corte](modulos.md#primeiro-corte--ar3). A AR4 publicou `ContaAutenticada`. Desde a AR6, os demais módulos recebem `ContaAutenticada` e `User` fica restrito a Identidade. |
 | TurmaService reunia turma, convocação e publicação de prova. AvisosService lia provas, desempenho e amizades para montar mensagens. | Separados na AR6. Ver [quarto corte](modulos.md#quarto-corte--ar6). |
-| O painel usa HttpClient em Contas e na estação de importação. O app do aluno o usa em Turmas e Revisões. | Migrar uma funcionalidade de cada vez em AR7 e AR8. |
+| O painel usava HttpClient nas telas de Contas e da estação de importação. O app do aluno o usa em Turmas e Revisões. | Contas e a estação de importação foram separadas na AR7. Turmas e a execução da prova no app do aluno ficam para a AR8. |
 
 ## Como manter as decisões
 
