@@ -119,6 +119,8 @@ public class QuestionController {
 
     @PutMapping("/imagens/{id}")
     public ResponseEntity<QuestionMultipleAllDTO> updated(
+            ContaAutenticada conta,
+            @PathVariable Long id,
             @RequestParam("imageFile") MultipartFile[] files,
             @RequestParam("statement") String statement,
             @RequestParam("pointsEnum") String pointsEnum,
@@ -128,11 +130,12 @@ public class QuestionController {
             @RequestParam("alternativeB") String alternativeB,
             @RequestParam("alternativeC") String alternativeC,
             @RequestParam("alternativeD") String alternativeD,
-            @RequestParam("alternativeE") String alternativeE,
-            long id) {
+            @RequestParam("alternativeE") String alternativeE) {
         try {
 
             return ResponseEntity.ok(questionService.updateImagens(
+                    conta,
+                    id,
                     files,
                     statement,
                     pointsEnum,
@@ -142,8 +145,7 @@ public class QuestionController {
                     alternativeB,
                     alternativeC,
                     alternativeD,
-                    alternativeE,
-                    id));
+                    alternativeE));
         } catch (IOException e) {
             e.printStackTrace();
             return ResponseEntity.badRequest().build();

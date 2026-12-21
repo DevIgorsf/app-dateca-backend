@@ -16,11 +16,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
@@ -33,6 +35,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
@@ -261,6 +264,49 @@ class PermissoesIntegracaoTest {
     }
 
     @Test
+    void edicaoComImagemExigeAutoriaEUsaAQuestaoDaUrl() throws Exception {
+        long numero = matricula();
+        var usuario = usuarios.save(new User(null, Long.toString(numero), "hash", RoleEnum.PROFESSOR));
+        var autor = new Professor(new ProfessorCreate(numero, "Autor", null, null));
+        autor.vincular(usuario.getId());
+        em.persist(autor);
+        var curso = new Course(new CourseForm(null, "C" + numero, "Curso", 1, List.of()));
+        em.persist(curso);
+        var alheia = new com.dat.dateca.domain.question.QuestionMultipleChoice("Alheia",
+                com.dat.dateca.questoes.contracts.PointsEnum.EASY, curso, null, 'A', "A", "B", "C", "D", "E");
+        var propria = new com.dat.dateca.domain.question.QuestionMultipleChoice("Própria",
+                com.dat.dateca.questoes.contracts.PointsEnum.EASY, curso, autor, 'A', "A", "B", "C", "D", "E");
+        em.persist(alheia);
+        em.persist(propria);
+        em.flush();
+        String doAutor = tokens.gerarToken(usuario);
+
+        assertThat(status(comImagem(alheia.getId(), alheia.getId(), curso), doAutor)).isEqualTo(PROIBIDO);
+        assertThat(status(comImagem(propria.getId(), propria.getId(), curso), aluno)).isEqualTo(PROIBIDO);
+        // O id do formulário, que o painel também envia, não escolhe a questão.
+        assertThat(status(comImagem(alheia.getId(), propria.getId(), curso), doAutor)).isEqualTo(PROIBIDO);
+        assertThat(alheia.getStatement()).isEqualTo("Alheia");
+        assertThat(propria.getStatement()).isEqualTo("Própria");
+        assertThat(alheia.getImages()).isEmpty();
+
+        assertThat(status(comImagem(propria.getId(), alheia.getId(), curso), doAutor)).isEqualTo(200);
+        assertThat(propria.getStatement()).isEqualTo("Editada");
+        assertThat(propria.getImages()).hasSize(1);
+        assertThat(alheia.getStatement()).isEqualTo("Alheia");
+        assertThat(status(comImagem(alheia.getId(), alheia.getId(), curso), admin)).isEqualTo(200);
+        assertThat(status(comImagem(999_999_999L, 999_999_999L, curso), admin)).isEqualTo(404);
+    }
+
+    private static AbstractMockHttpServletRequestBuilder<?> comImagem(long url, long formulario, Course curso) {
+        var pedido = multipart(HttpMethod.PUT, "/questao/imagens/" + url)
+                .file(new MockMultipartFile("imageFile", "figura.png", "image/png", new byte[]{1, 2, 3}));
+        pedido.param("id", String.valueOf(formulario)).param("statement", "Editada").param("pointsEnum", "Fácil")
+                .param("course", String.valueOf(curso.getId())).param("correctAnswer", "B");
+        for (String letra : List.of("A", "B", "C", "D", "E")) pedido.param("alternative" + letra, letra);
+        return pedido;
+    }
+
+    @Test
     void alunoNaoExcluiQuestao() throws Exception {
         assertThat(status(delete("/questao/999999"), aluno)).isEqualTo(PROIBIDO);
         assertLiberado(status(delete("/questao/999999"), professor));
@@ -404,7 +450,7 @@ class PermissoesIntegracaoTest {
                 org.mockito.ArgumentMatchers.anyString(),org.mockito.ArgumentMatchers.contains("#token="));
     }
 
-    private int status(MockHttpServletRequestBuilder requisicao, String token) throws Exception {
+    private int status(AbstractMockHttpServletRequestBuilder<?> requisicao, String token) throws Exception {
         if (token != null) {
             requisicao.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
         }

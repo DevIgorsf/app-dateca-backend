@@ -239,7 +239,10 @@ public class QuestionService {
         return questionMultipleChoice;
     }
 
+    @Transactional(rollbackFor = IOException.class)
     public QuestionMultipleAllDTO updateImagens(
+            ContaAutenticada usuario,
+            Long id,
             MultipartFile[] files,
             String statement,
             String pointsEnum,
@@ -249,14 +252,9 @@ public class QuestionService {
             String alternativeB,
             String alternativeC,
             String alternativeD,
-            String alternativeE,
-            long id) throws IOException {
+            String alternativeE) throws IOException {
 
-        QuestionMultipleChoice questionMultipleChoice = questionMultipleChoiceRepository.findById(id).orElse(null);
-
-        if (questionMultipleChoice == null) {
-            throw new RuntimeException("Pergunta não encontrada com ID: " + id);
-        }
+        QuestionMultipleChoice questionMultipleChoice = editavel(usuario, id);
 
         Course courseSaved = courseRepository.findById(course).orElse(null);
 
