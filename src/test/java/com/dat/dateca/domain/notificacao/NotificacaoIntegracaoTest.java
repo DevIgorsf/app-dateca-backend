@@ -1,10 +1,14 @@
 package com.dat.dateca.domain.notificacao;
 
 import com.dat.dateca.domain.desempenho.DesempenhoQuestao;
+import com.dat.dateca.aprendizado.contracts.DesempenhoRegistrado;
+import com.dat.dateca.avaliacoes.application.AvisosDeProva;
+import com.dat.dateca.domain.desempenho.FonteDesempenho;
 import com.dat.dateca.domain.friendship.Friendship;
+import com.dat.dateca.domain.gamificacao.SuperacaoSemanal;
+import com.dat.dateca.shared.erro.AcessoNegadoException;
 import com.dat.dateca.domain.friendship.FriendshipRepository;
 import com.dat.dateca.domain.prova.Prova;
-import com.dat.dateca.domain.prova.ProvaAccessDeniedException;
 import com.dat.dateca.domain.prova.ProvaForm;
 import com.dat.dateca.domain.prova.ProvaQuestaoForm;
 import com.dat.dateca.domain.prova.ProvaRepository;
@@ -34,14 +38,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Usa o MySQL do perfil dev; cada teste é desfeito no fim. Os avisos são chamados direto no {@link AvisosService}:
+ * Usa o MySQL do perfil dev; cada teste é desfeito no fim. Os avisos são chamados direto no serviço que decide cada um:
  * dentro da transação do teste o listener ({@code AFTER_COMMIT}) nunca roda.
  */
 @SpringBootTest
 @Transactional
 class NotificacaoIntegracaoTest {
 
-    @Autowired AvisosService avisos;
+    @Autowired AvisosDeProva avisos;
+    @Autowired SuperacaoSemanal superacao;
     @Autowired NotificacaoService notificacoes;
     @Autowired NotificacaoRepository repository;
     @Autowired ProvaService provaService;
@@ -148,7 +153,7 @@ class NotificacaoIntegracaoTest {
         responder(prova, ana, 'A');
 
         assertThat(avisos.avisarSuperacaoNaProva(prova.getId(), ana.getId())).isZero();
-        assertThat(avisos.avisarSuperacaoNaSemana(ana.getId(), linhas(ana))).isZero();
+        assertThat(superacao.avisar(ana.getId(), linhas(ana))).isZero();
     }
 
     @Test
@@ -161,8 +166,8 @@ class NotificacaoIntegracaoTest {
         responder(prova(UUID.randomUUID(), VisibilidadeProva.TODOS, null, null, 3, false, null), bia, 'A');
         responder(prova(UUID.randomUUID(), VisibilidadeProva.TODOS, null, null, 5, false, null), ana, 'A');
 
-        assertThat(avisos.avisarSuperacaoNaSemana(ana.getId(), linhas(ana))).isEqualTo(1);
-        assertThat(avisos.avisarSuperacaoNaSemana(ana.getId(), linhas(ana))).isZero();
+        assertThat(superacao.avisar(ana.getId(), linhas(ana))).isEqualTo(1);
+        assertThat(superacao.avisar(ana.getId(), linhas(ana))).isZero();
 
         assertThat(doAluno(bia)).filteredOn(n -> n.getTipo() == TipoNotificacao.AMIGO_SUPEROU_SEMANA)
                 .singleElement().satisfies(n -> assertThat(n.getChaveDedup()).startsWith("SUPEROU:" + ana.getId()));
@@ -177,23 +182,23 @@ class NotificacaoIntegracaoTest {
         amizade(autora, ana);
         avisos.avisarPublicacao(prova(autora, VisibilidadeProva.AMIGOS, null, null, 3, false, null).getId());
         avisos.avisarPublicacao(prova(autora, VisibilidadeProva.AMIGOS, null, null, 3, false, null).getId());
-        List<NotificacaoDTO> lista = notificacoes.listar(ana, null);
+        List<NotificacaoDTO> lista = notificacoes.listar(ana.getId(), null);
         assertThat(lista).hasSize(2);
-        assertThat(notificacoes.contarNaoLidas(ana)).isEqualTo(2);
+        assertThat(notificacoes.contarNaoLidas(ana.getId())).isEqualTo(2);
 
-        notificacoes.marcarLida(lista.getFirst().id(), bia);
-        assertThat(notificacoes.contarNaoLidas(ana)).as("o id de outra aluna não altera nada").isEqualTo(2);
-        assertThat(notificacoes.listar(bia, null)).isEmpty();
+        notificacoes.marcarLida(lista.getFirst().id(), bia.getId());
+        assertThat(notificacoes.contarNaoLidas(ana.getId())).as("o id de outra aluna não altera nada").isEqualTo(2);
+        assertThat(notificacoes.listar(bia.getId(), null)).isEmpty();
 
-        notificacoes.marcarLida(lista.getFirst().id(), ana);
+        notificacoes.marcarLida(lista.getFirst().id(), ana.getId());
         em.clear();
-        assertThat(notificacoes.contarNaoLidas(ana)).isEqualTo(1);
-        assertThat(notificacoes.listar(ana, 1)).hasSize(1);
+        assertThat(notificacoes.contarNaoLidas(ana.getId())).isEqualTo(1);
+        assertThat(notificacoes.listar(ana.getId(), 1)).hasSize(1);
 
-        notificacoes.marcarTodasLidas(ana);
+        notificacoes.marcarTodasLidas(ana.getId());
         em.clear();
-        assertThat(notificacoes.contarNaoLidas(ana)).isZero();
-        assertThatThrownBy(() -> notificacoes.listar(null, null)).isInstanceOf(ProvaAccessDeniedException.class);
+        assertThat(notificacoes.contarNaoLidas(ana.getId())).isZero();
+        assertThatThrownBy(() -> notificacoes.listar(null, null)).isInstanceOf(AcessoNegadoException.class);
     }
 
     private List<Notificacao> doAluno(Student aluno) {
@@ -201,9 +206,11 @@ class NotificacaoIntegracaoTest {
                 org.springframework.data.domain.PageRequest.of(0, 50));
     }
 
-    private List<DesempenhoQuestao> linhas(Student aluno) {
+    private List<DesempenhoRegistrado.Resposta> linhas(Student aluno) {
         return em.createQuery("select d from DesempenhoQuestao d where d.studentId = :a", DesempenhoQuestao.class)
-                .setParameter("a", aluno.getId()).getResultList();
+                .setParameter("a", aluno.getId()).getResultStream()
+                .map(d -> new DesempenhoRegistrado.Resposta(d.getId(), d.getStudentId(), d.getDia(), d.isAcertou(),
+                        d.isRespondida(), d.getFonte() == FonteDesempenho.REVISAO)).toList();
     }
 
     private void amizade(Student de, Student para) {

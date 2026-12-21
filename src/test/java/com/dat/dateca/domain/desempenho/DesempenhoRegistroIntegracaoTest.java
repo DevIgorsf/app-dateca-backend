@@ -1,5 +1,6 @@
 package com.dat.dateca.domain.desempenho;
 
+import com.dat.dateca.Contas;
 import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.dat.dateca.domain.prova.Prova;
 import com.dat.dateca.domain.prova.ProvaForm;
@@ -42,6 +43,7 @@ class DesempenhoRegistroIntegracaoTest {
     @Autowired ProvaSubmissaoRepository submissoes;
     @Autowired StudentRepository alunos;
     @Autowired DesempenhoService desempenhoService;
+    @Autowired com.dat.dateca.avaliacoes.contracts.EntregasDeProva entregas;
     @Autowired DesempenhoQuestaoRepository desempenho;
     @Autowired EntityManager em;
     @Autowired QuestionService quiz;
@@ -61,7 +63,7 @@ class DesempenhoRegistroIntegracaoTest {
                 null,null,null,null,VisibilidadeProva.TODOS,null);
         var prova=provas.saveAndFlush(new Prova(form,UUID.randomUUID(),true));
         var id=prova.getQuestoes().getFirst().getId().toString();
-        editorial.salvar(admin,List.of(id),new BancoEditorialService.Ficha("Medicina","Clínica","HAS",null,null),false);
+        editorial.salvar(Contas.de(admin),List.of(id),new BancoEditorialService.Ficha("Medicina","Clínica","HAS",null,null),false);
         tentativas.responder(prova.getId(),new ProvaResponderForm(List.of()),aluno.getId());
         em.flush();
         em.clear();
@@ -71,22 +73,22 @@ class DesempenhoRegistroIntegracaoTest {
         assertThat(linha.getTopico()).isEqualTo("HAS");
         assertThat(linha.getDisciplina()).isEqualTo("Medicina");
         long origem=linha.getAssuntoId();
-        taxonomia.criar(admin,new TaxonomiaService.Cadastro(TaxonomiaService.Nivel.ASSUNTO,"Hipertensão"));
-        long destino=taxonomia.catalogo(admin).termos().stream().filter(t->t.nome().equals("Hipertensão")).findFirst().orElseThrow().id();
-        var previa=taxonomia.simular(admin,origem,destino);
+        taxonomia.criar(Contas.de(admin),new TaxonomiaService.Cadastro(TaxonomiaService.Nivel.ASSUNTO,"Hipertensão"));
+        long destino=taxonomia.catalogo(Contas.de(admin)).termos().stream().filter(t->t.nome().equals("Hipertensão")).findFirst().orElseThrow().id();
+        var previa=taxonomia.simular(Contas.de(admin),origem,destino);
         assertThat(previa.respostas()).isOne();
-        taxonomia.nome(admin,destino,"Hipertensão arterial",true);
-        assertThatThrownBy(()->taxonomia.mesclar(admin,previa)).isInstanceOf(com.dat.dateca.domain.question.QuestaoConflitoException.class);
-        taxonomia.mesclar(admin,taxonomia.simular(admin,origem,destino));
+        taxonomia.nome(Contas.de(admin),destino,"Hipertensão arterial",true);
+        assertThatThrownBy(()->taxonomia.mesclar(Contas.de(admin),previa)).isInstanceOf(com.dat.dateca.domain.question.QuestaoConflitoException.class);
+        taxonomia.mesclar(Contas.de(admin),taxonomia.simular(Contas.de(admin),origem,destino));
         em.clear();
-        assertThat(banco.listar(admin,0,10,"padrao,desc","HAS","Medicina","","PROVA").content())
+        assertThat(banco.listar(Contas.de(admin),0,10,"padrao,desc","HAS","Medicina","","PROVA").content())
                 .anyMatch(q->q.id().equals(id) && q.ficha().assunto().equals("Hipertensão arterial"));
-        assertThat(simulados.opcoes(aluno,"Medicina").topicos()).anyMatch(t->t.nome().equals("Hipertensão arterial"));
-        assertThat(caderno.listar(aluno,"Hipertensão arterial").ativos()).isOne();
-        assertThat(consulta.evolucaoDoAluno(aluno,4).topicos().getFirst().topico()).isEqualTo("HAS");
-        assertThat(consulta.evolucaoDoAluno(aluno,4,true).topicos().getFirst().topico()).isEqualTo("Hipertensão arterial");
-        assertThat(consulta.evolucaoDaTurma(admin,4,prova.getId(),"Medicina",true).totais().respondidas()).isOne();
-        assertThatThrownBy(()->taxonomia.catalogo(new User(2L,"docente","teste",RoleEnum.PROFESSOR)))
+        assertThat(simulados.opcoes(aluno.getId(),"Medicina").topicos()).anyMatch(t->t.nome().equals("Hipertensão arterial"));
+        assertThat(caderno.listar(aluno.getId(),"Hipertensão arterial").ativos()).isOne();
+        assertThat(consulta.evolucaoDoAluno(aluno.getId(),4).topicos().getFirst().topico()).isEqualTo("HAS");
+        assertThat(consulta.evolucaoDoAluno(aluno.getId(),4,true).topicos().getFirst().topico()).isEqualTo("Hipertensão arterial");
+        assertThat(consulta.evolucaoDaTurma(Contas.de(admin),4,prova.getId(),"Medicina",true).totais().respondidas()).isOne();
+        assertThatThrownBy(()->taxonomia.catalogo(Contas.de(new User(2L,"docente","teste",RoleEnum.PROFESSOR))))
                 .isInstanceOf(com.dat.dateca.domain.question.QuestaoAcessoNegadoException.class);
     }
 
@@ -114,7 +116,7 @@ class DesempenhoRegistroIntegracaoTest {
                 .extracting(DesempenhoQuestao::getProvaQuestaoId).isEqualTo(q1);
         assertThat(linhas).allMatch(l -> l.getTopico().equals("Álgebra"));
 
-        assertThat(desempenhoService.registrarSubmissao(submissao)).isZero();
+        assertThat(desempenhoService.registrarEntrega(entregas.entrega(submissao.getId()).orElseThrow())).isZero();
         em.flush();
         assertThat(desempenho.findByFonteAndReferenciaId(FonteDesempenho.PROVA, submissao.getId())).hasSize(2);
     }
@@ -125,15 +127,15 @@ class DesempenhoRegistroIntegracaoTest {
         var conta = new com.dat.dateca.domain.user.User(null, aluno.getRegistrationNumber().toString(), "teste",
                 com.dat.dateca.domain.user.RoleEnum.STUDENT);
         em.persist(conta);
-        aluno.vincular(conta);
+        aluno.vincular(conta.getId());
         var form = new ProvaForm("Prova", null, "Geometria", PointsEnum.EASY, null,
                 List.of(new ProvaQuestaoForm("Q1", "a", "b", "c", "d", "e", 'C', null)),
                 null, null, null, null, VisibilidadeProva.TODOS, null);
         UUID questao = provas.saveAndFlush(new Prova(form, UUID.randomUUID(), true)).getQuestoes().getFirst().getId();
 
-        quiz.answerQuestion(questao.toString(), "c", "990000502");
-        quiz.answerQuestion(questao.toString(), "A", "990000502");
-        quiz.answerQuestion(questao.toString(), "C", "admin@dateca.com");
+        quiz.answerQuestion(questao.toString(), "c", Contas.de(conta));
+        quiz.answerQuestion(questao.toString(), "A", Contas.de(conta));
+        quiz.answerQuestion(questao.toString(), "C", new com.dat.dateca.identidade.contracts.ContaAutenticada(1L, com.dat.dateca.identidade.contracts.Papel.ADMIN));
         em.flush();
 
         var linhas = desempenho.findAll().stream()

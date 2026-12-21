@@ -1,7 +1,8 @@
 # Notificações do aluno
 
 As notificações são geradas a partir de eventos de domínio, depois do commit
-(`@TransactionalEventListener` em `NotificacaoListener`). Assim, um rollback não deixa aviso de algo que não
+(`@TransactionalEventListener` em `AvisosDeProvaListener`, de Avaliações, e `SuperacaoSemanalListener`, de
+Gamificação). Assim, um rollback não deixa aviso de algo que não
 aconteceu, e uma falha ao gerar o aviso só vai para o log, sem desfazer a ação do aluno.
 
 O app consulta a contagem por **polling**: a cada 60 s, e só com a aba visível. Não há WebSocket.
@@ -36,7 +37,7 @@ O texto já vem pronto do servidor. `link` é uma rota do app do aluno.
 | `PROVA_AGENDADA` | `ProvaPublicadaEvent`, com a prova abrindo depois | público da prova | `AGENDADA:{prova}` |
 | `PROVA_INICIADA` | `ProvaAberturaJob`, quando a prova agendada abre | público da prova | `ABERTA:{prova}` |
 | `AMIGO_SUPEROU_PROVA` | `ProvaRespondidaEvent` | amigos com pontuação menor na prova | `SUPEROU:{aluno}:PROVA:{prova}` |
-| `AMIGO_SUPEROU_SEMANA` | `DesempenhoRegistradoEvent` | amigos que o aluno passou nos acertos da semana | `SUPEROU:{aluno}:SEMANA:{2026-W51}` |
+| `AMIGO_SUPEROU_SEMANA` | `DesempenhoRegistrado` | amigos que o aluno passou nos acertos da semana | `SUPEROU:{aluno}:SEMANA:{2026-W51}` |
 
 **Público da prova (`VisibilidadeProva`):**
 - `TODOS` e `GRUPO`: todos os alunos, menos o autor.

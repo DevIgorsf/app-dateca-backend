@@ -6,7 +6,8 @@ import com.dat.dateca.domain.gamificacao.MetaSemanalDTO;
 import com.dat.dateca.domain.gamificacao.MetaSemanalForm;
 import com.dat.dateca.domain.gamificacao.ProgressoDTO;
 import com.dat.dateca.domain.gamificacao.RankingSemanalDTO;
-import com.dat.dateca.domain.student.StudentService;
+import com.dat.dateca.academico.contracts.AlunosDaConta;
+import com.dat.dateca.identidade.contracts.ContaAutenticada;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,25 +25,25 @@ import java.util.List;
 public class GamificacaoController {
 
     private final GamificacaoService gamificacaoService;
-    private final StudentService studentService;
+    private final AlunosDaConta alunos;
 
     @GetMapping
-    public ProgressoDTO progresso() {
-        return gamificacaoService.progresso(studentService.getAuthenticatedStudent());
+    public ProgressoDTO progresso(ContaAutenticada conta) {
+        return gamificacaoService.progresso(alunos.idDoAluno(conta));
     }
 
     @GetMapping("/conquistas")
-    public List<ConquistaDTO> conquistas() {
-        return gamificacaoService.conquistas(studentService.getAuthenticatedStudent());
+    public List<ConquistaDTO> conquistas(ContaAutenticada conta) {
+        return gamificacaoService.conquistas(alunos.idDoAluno(conta));
     }
 
     @PutMapping("/meta")
-    public MetaSemanalDTO definirMeta(@RequestBody @Valid MetaSemanalForm form) {
-        return gamificacaoService.definirMeta(form, studentService.getAuthenticatedStudent());
+    public MetaSemanalDTO definirMeta(ContaAutenticada conta, @RequestBody @Valid MetaSemanalForm form) {
+        return gamificacaoService.definirMeta(form, alunos.idDoAluno(conta));
     }
 
     @GetMapping("/ranking-semanal")
-    public RankingSemanalDTO rankingSemanal() {
-        return gamificacaoService.rankingSemanal(studentService.getAuthenticatedStudent());
+    public RankingSemanalDTO rankingSemanal(ContaAutenticada conta) {
+        return gamificacaoService.rankingSemanal(alunos.idDoAluno(conta));
     }
 }

@@ -1,4 +1,4 @@
-package com.dat.dateca.domain.simulado;
+package com.dat.dateca.avaliacoes.contracts;
 
 import java.time.Instant;
 import java.util.Map;

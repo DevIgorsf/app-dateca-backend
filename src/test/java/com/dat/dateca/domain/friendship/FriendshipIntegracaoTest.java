@@ -37,90 +37,90 @@ class FriendshipIntegracaoTest {
 
     @Test
     void pedidoAceitoViraAmizadeParaOsDoisLados() {
-        var pedido = amizades.sendRequest(ana, bruno.getId());
+        var pedido = amizades.sendRequest(ana.getId(), bruno.getId());
         assertThat(pedido.status()).isEqualTo(FriendshipStatus.PENDING);
-        assertThat(amizades.listSent(ana, PAGINA).getContent()).extracting(FriendshipResponseDTO::id).containsExactly(pedido.id());
-        assertThat(amizades.listReceived(bruno, PAGINA).getContent()).extracting(FriendshipResponseDTO::id).containsExactly(pedido.id());
+        assertThat(amizades.listSent(ana.getId(), PAGINA).getContent()).extracting(FriendshipResponseDTO::id).containsExactly(pedido.id());
+        assertThat(amizades.listReceived(bruno.getId(), PAGINA).getContent()).extracting(FriendshipResponseDTO::id).containsExactly(pedido.id());
 
-        var aceito = amizades.accept(bruno, pedido.id());
+        var aceito = amizades.accept(bruno.getId(), pedido.id());
 
         assertThat(aceito.status()).isEqualTo(FriendshipStatus.ACCEPTED);
-        assertThat(amizades.countFriends(ana)).isEqualTo(1);
-        assertThat(amizades.countFriends(bruno)).isEqualTo(1);
-        assertThat(amizades.listFriends(ana, PAGINA).getContent()).extracting(FriendDTO::id).containsExactly(bruno.getId());
-        assertThat(amizades.listReceived(bruno, PAGINA).getContent()).isEmpty();
+        assertThat(amizades.countFriends(ana.getId())).isEqualTo(1);
+        assertThat(amizades.countFriends(bruno.getId())).isEqualTo(1);
+        assertThat(amizades.listFriends(ana.getId(), PAGINA).getContent()).extracting(FriendDTO::id).containsExactly(bruno.getId());
+        assertThat(amizades.listReceived(bruno.getId(), PAGINA).getContent()).isEmpty();
     }
 
     @Test
     void soQuemRecebeuAceitaOuRecusaESoQuemEnviouCancela() {
-        var pedido = amizades.sendRequest(ana, bruno.getId());
+        var pedido = amizades.sendRequest(ana.getId(), bruno.getId());
 
-        assertThatThrownBy(() -> amizades.accept(ana, pedido.id())).isInstanceOf(ForbiddenFriendshipActionException.class);
-        assertThatThrownBy(() -> amizades.decline(ana, pedido.id())).isInstanceOf(ForbiddenFriendshipActionException.class);
-        assertThatThrownBy(() -> amizades.cancel(bruno, pedido.id())).isInstanceOf(ForbiddenFriendshipActionException.class);
+        assertThatThrownBy(() -> amizades.accept(ana.getId(), pedido.id())).isInstanceOf(ForbiddenFriendshipActionException.class);
+        assertThatThrownBy(() -> amizades.decline(ana.getId(), pedido.id())).isInstanceOf(ForbiddenFriendshipActionException.class);
+        assertThatThrownBy(() -> amizades.cancel(bruno.getId(), pedido.id())).isInstanceOf(ForbiddenFriendshipActionException.class);
         // Quem não participa nem enxerga a amizade.
-        assertThatThrownBy(() -> amizades.accept(carla, pedido.id())).isInstanceOf(ForbiddenFriendshipActionException.class);
+        assertThatThrownBy(() -> amizades.accept(carla.getId(), pedido.id())).isInstanceOf(ForbiddenFriendshipActionException.class);
 
-        assertThat(amizades.cancel(ana, pedido.id()).status()).isEqualTo(FriendshipStatus.CANCELLED);
+        assertThat(amizades.cancel(ana.getId(), pedido.id()).status()).isEqualTo(FriendshipStatus.CANCELLED);
     }
 
     @Test
     void naoDuplicaPedidoNemAmizadeEmNenhumaDirecao() {
-        var pedido = amizades.sendRequest(ana, bruno.getId());
+        var pedido = amizades.sendRequest(ana.getId(), bruno.getId());
 
-        assertThatThrownBy(() -> amizades.sendRequest(ana, bruno.getId())).isInstanceOf(DuplicateFriendshipException.class);
-        assertThatThrownBy(() -> amizades.sendRequest(bruno, ana.getId())).isInstanceOf(DuplicateFriendshipException.class);
+        assertThatThrownBy(() -> amizades.sendRequest(ana.getId(), bruno.getId())).isInstanceOf(DuplicateFriendshipException.class);
+        assertThatThrownBy(() -> amizades.sendRequest(bruno.getId(), ana.getId())).isInstanceOf(DuplicateFriendshipException.class);
 
-        amizades.accept(bruno, pedido.id());
-        assertThatThrownBy(() -> amizades.sendRequest(bruno, ana.getId()))
+        amizades.accept(bruno.getId(), pedido.id());
+        assertThatThrownBy(() -> amizades.sendRequest(bruno.getId(), ana.getId()))
                 .isInstanceOf(DuplicateFriendshipException.class).hasMessageContaining("já são amigos");
     }
 
     @Test
     void depoisDeRecusadoOuRemovidoDaParaPedirDeNovoReaproveitandoORegistro() {
-        var pedido = amizades.sendRequest(ana, bruno.getId());
-        assertThat(amizades.decline(bruno, pedido.id()).status()).isEqualTo(FriendshipStatus.DECLINED);
+        var pedido = amizades.sendRequest(ana.getId(), bruno.getId());
+        assertThat(amizades.decline(bruno.getId(), pedido.id()).status()).isEqualTo(FriendshipStatus.DECLINED);
 
         // Bruno agora pede: o registro é o mesmo, com a direção invertida.
-        var novo = amizades.sendRequest(bruno, ana.getId());
+        var novo = amizades.sendRequest(bruno.getId(), ana.getId());
         assertThat(novo.id()).isEqualTo(pedido.id());
         assertThat(novo.requesterId()).isEqualTo(bruno.getId());
         assertThat(novo.status()).isEqualTo(FriendshipStatus.PENDING);
 
-        amizades.accept(ana, novo.id());
-        amizades.remove(ana, novo.id());
-        assertThat(amizades.countFriends(bruno)).isZero();
-        assertThat(amizades.sendRequest(ana, bruno.getId()).status()).isEqualTo(FriendshipStatus.PENDING);
+        amizades.accept(ana.getId(), novo.id());
+        amizades.remove(ana.getId(), novo.id());
+        assertThat(amizades.countFriends(bruno.getId())).isZero();
+        assertThat(amizades.sendRequest(ana.getId(), bruno.getId()).status()).isEqualTo(FriendshipStatus.PENDING);
     }
 
     @Test
     void bloqueioImpedeNovosPedidosESoQuemBloqueouDesbloqueia() {
-        var pedido = amizades.sendRequest(ana, bruno.getId());
-        amizades.block(bruno, pedido.id());
+        var pedido = amizades.sendRequest(ana.getId(), bruno.getId());
+        amizades.block(bruno.getId(), pedido.id());
 
-        assertThatThrownBy(() -> amizades.sendRequest(ana, bruno.getId())).isInstanceOf(BlockedUserException.class);
-        assertThatThrownBy(() -> amizades.block(ana, pedido.id())).isInstanceOf(IllegalFriendshipStateException.class);
-        assertThatThrownBy(() -> amizades.unblock(ana, pedido.id())).isInstanceOf(ForbiddenFriendshipActionException.class);
+        assertThatThrownBy(() -> amizades.sendRequest(ana.getId(), bruno.getId())).isInstanceOf(BlockedUserException.class);
+        assertThatThrownBy(() -> amizades.block(ana.getId(), pedido.id())).isInstanceOf(IllegalFriendshipStateException.class);
+        assertThatThrownBy(() -> amizades.unblock(ana.getId(), pedido.id())).isInstanceOf(ForbiddenFriendshipActionException.class);
 
-        amizades.unblock(bruno, pedido.id());
-        assertThat(amizades.sendRequest(ana, bruno.getId()).status()).isEqualTo(FriendshipStatus.PENDING);
+        amizades.unblock(bruno.getId(), pedido.id());
+        assertThat(amizades.sendRequest(ana.getId(), bruno.getId()).status()).isEqualTo(FriendshipStatus.PENDING);
     }
 
     @Test
     void acoesForaDoStatusCertoSaoRecusadas() {
-        var pedido = amizades.sendRequest(ana, bruno.getId());
+        var pedido = amizades.sendRequest(ana.getId(), bruno.getId());
 
-        assertThatThrownBy(() -> amizades.remove(ana, pedido.id())).isInstanceOf(IllegalFriendshipStateException.class);
-        amizades.accept(bruno, pedido.id());
-        assertThatThrownBy(() -> amizades.accept(bruno, pedido.id())).isInstanceOf(IllegalFriendshipStateException.class);
-        assertThatThrownBy(() -> amizades.cancel(ana, pedido.id())).isInstanceOf(IllegalFriendshipStateException.class);
+        assertThatThrownBy(() -> amizades.remove(ana.getId(), pedido.id())).isInstanceOf(IllegalFriendshipStateException.class);
+        amizades.accept(bruno.getId(), pedido.id());
+        assertThatThrownBy(() -> amizades.accept(bruno.getId(), pedido.id())).isInstanceOf(IllegalFriendshipStateException.class);
+        assertThatThrownBy(() -> amizades.cancel(ana.getId(), pedido.id())).isInstanceOf(IllegalFriendshipStateException.class);
     }
 
     @Test
     void pedidosInvalidos() {
-        assertThatThrownBy(() -> amizades.sendRequest(ana, ana.getId())).isInstanceOf(CannotFriendYourselfException.class);
-        assertThatThrownBy(() -> amizades.sendRequest(ana, UUID.randomUUID())).isInstanceOf(EntityNotFoundException.class);
-        assertThatThrownBy(() -> amizades.accept(ana, UUID.randomUUID())).isInstanceOf(FriendshipNotFoundException.class);
+        assertThatThrownBy(() -> amizades.sendRequest(ana.getId(), ana.getId())).isInstanceOf(CannotFriendYourselfException.class);
+        assertThatThrownBy(() -> amizades.sendRequest(ana.getId(), UUID.randomUUID())).isInstanceOf(EntityNotFoundException.class);
+        assertThatThrownBy(() -> amizades.accept(ana.getId(), UUID.randomUUID())).isInstanceOf(FriendshipNotFoundException.class);
     }
 
     @Test
@@ -129,15 +129,15 @@ class FriendshipIntegracaoTest {
         var amigo = aluno(nome + " Amigo");
         var pendente = aluno(nome + " Pendente");
         var estranho = aluno(nome + " Estranho");
-        amizades.accept(amigo, amizades.sendRequest(ana, amigo.getId()).id());
-        amizades.sendRequest(ana, pendente.getId());
+        amizades.accept(amigo.getId(), amizades.sendRequest(ana.getId(), amigo.getId()).id());
+        amizades.sendRequest(ana.getId(), pendente.getId());
 
-        var resultado = amizades.searchUsers(ana, nome, PAGINA).getContent();
+        var resultado = amizades.searchUsers(ana.getId(), nome, PAGINA).getContent();
 
         assertThat(relacao(resultado, amigo)).isEqualTo(RelationshipStatus.FRIEND);
         assertThat(relacao(resultado, pendente)).isEqualTo(RelationshipStatus.PENDING_SENT);
         assertThat(relacao(resultado, estranho)).isEqualTo(RelationshipStatus.NONE);
-        assertThat(relacao(amizades.searchUsers(pendente, nome + " Pendente", PAGINA).getContent(), pendente))
+        assertThat(relacao(amizades.searchUsers(pendente.getId(), nome + " Pendente", PAGINA).getContent(), pendente))
                 .isEqualTo(RelationshipStatus.SELF);
     }
 

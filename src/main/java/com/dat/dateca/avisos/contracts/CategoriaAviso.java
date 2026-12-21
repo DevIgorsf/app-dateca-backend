@@ -1,3 +1,12 @@
 package com.dat.dateca.avisos.contracts;
 
-public enum CategoriaAviso { REVISAO_PUBLICADA }
+/** Os nomes são gravados com a notificação e lidos pelo aplicativo do aluno. */
+public enum CategoriaAviso {
+    PROVA_PUBLICADA,
+    PROVA_AGENDADA,
+    PROVA_INICIADA,
+    PROVA_PRAZO,
+    REVISAO_PUBLICADA,
+    AMIGO_SUPEROU_PROVA,
+    AMIGO_SUPEROU_SEMANA
+}

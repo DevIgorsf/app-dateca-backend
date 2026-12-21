@@ -7,7 +7,8 @@ import com.dat.dateca.domain.simulado.SimuladoOpcoesDTO;
 import com.dat.dateca.domain.simulado.SimuladoRascunhoDTO;
 import com.dat.dateca.domain.simulado.SimuladoResumoDTO;
 import com.dat.dateca.domain.simulado.SimuladoService;
-import com.dat.dateca.domain.student.StudentService;
+import com.dat.dateca.academico.contracts.AlunosDaConta;
+import com.dat.dateca.identidade.contracts.ContaAutenticada;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -31,42 +32,42 @@ import java.util.UUID;
 public class SimuladoController {
 
     private final SimuladoService simuladoService;
-    private final StudentService studentService;
+    private final AlunosDaConta alunos;
 
     @GetMapping
-    public List<SimuladoResumoDTO> listar() {
-        return simuladoService.listar(studentService.getAuthenticatedStudent());
+    public List<SimuladoResumoDTO> listar(ContaAutenticada conta) {
+        return simuladoService.listar(alunos.idDoAluno(conta));
     }
 
     @GetMapping("/opcoes")
-    public SimuladoOpcoesDTO opcoes(@RequestParam(required = false) String disciplina) {
-        return simuladoService.opcoes(studentService.getAuthenticatedStudent(), disciplina);
+    public SimuladoOpcoesDTO opcoes(ContaAutenticada conta, @RequestParam(required = false) String disciplina) {
+        return simuladoService.opcoes(alunos.idDoAluno(conta), disciplina);
     }
 
     @PostMapping
-    public ResponseEntity<SimuladoDTO> criar(@RequestBody @Valid SimuladoForm form) {
+    public ResponseEntity<SimuladoDTO> criar(ContaAutenticada conta, @RequestBody @Valid SimuladoForm form) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(simuladoService.criar(form, studentService.getAuthenticatedStudent()));
+                .body(simuladoService.criar(form, alunos.idDoAluno(conta)));
     }
 
     @GetMapping("/{id}")
-    public SimuladoDTO buscar(@PathVariable UUID id) {
-        return simuladoService.buscar(id, studentService.getAuthenticatedStudent());
+    public SimuladoDTO buscar(ContaAutenticada conta, @PathVariable UUID id) {
+        return simuladoService.buscar(id, alunos.idDoAluno(conta));
     }
 
     @PutMapping("/{id}/respostas")
-    public SimuladoRascunhoDTO salvarRascunho(@PathVariable UUID id, @RequestBody @Valid ProvaRascunhoForm form) {
-        return simuladoService.salvarRascunho(id, form, studentService.getAuthenticatedStudent());
+    public SimuladoRascunhoDTO salvarRascunho(ContaAutenticada conta, @PathVariable UUID id, @RequestBody @Valid ProvaRascunhoForm form) {
+        return simuladoService.salvarRascunho(id, form, alunos.idDoAluno(conta));
     }
 
     @PostMapping("/{id}/finalizar")
-    public SimuladoDTO finalizar(@PathVariable UUID id, @RequestBody @Valid ProvaRascunhoForm form) {
-        return simuladoService.finalizar(id, form, studentService.getAuthenticatedStudent());
+    public SimuladoDTO finalizar(ContaAutenticada conta, @PathVariable UUID id, @RequestBody @Valid ProvaRascunhoForm form) {
+        return simuladoService.finalizar(id, form, alunos.idDoAluno(conta));
     }
 
     @PostMapping("/{id}/refazer")
-    public ResponseEntity<SimuladoDTO> refazer(@PathVariable UUID id) {
+    public ResponseEntity<SimuladoDTO> refazer(ContaAutenticada conta, @PathVariable UUID id) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(simuladoService.refazer(id, studentService.getAuthenticatedStudent()));
+                .body(simuladoService.refazer(id, alunos.idDoAluno(conta)));
     }
 }

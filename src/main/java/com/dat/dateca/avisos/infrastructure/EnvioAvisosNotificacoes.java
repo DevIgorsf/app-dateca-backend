@@ -17,10 +17,17 @@ class EnvioAvisosNotificacoes implements EnvioAvisos {
     private final Notificacoes notificacoes;
 
     @Override
-    public void enviar(Collection<UUID> alunos, Aviso aviso) {
-        var tipo = switch (aviso.categoria()) {
-            case REVISAO_PUBLICADA -> TipoNotificacao.REVISAO_PUBLICADA;
-        };
-        notificacoes.enviar(alunos, new NovaNotificacao(tipo, aviso.titulo(), aviso.mensagem(), aviso.link(), aviso.chave()));
+    public int enviar(Collection<UUID> alunos, Aviso aviso) {
+        return notificacoes.enviar(alunos, converter(aviso));
+    }
+
+    @Override
+    public int enviarATodos(UUID exceto, Aviso aviso) {
+        return notificacoes.enviarATodos(exceto, converter(aviso));
+    }
+
+    private static NovaNotificacao converter(Aviso aviso) {
+        return new NovaNotificacao(TipoNotificacao.valueOf(aviso.categoria().name()), aviso.titulo(),
+                aviso.mensagem(), aviso.link(), aviso.chave());
     }
 }

@@ -1,6 +1,8 @@
 package com.dat.dateca.domain.caderno;
 
-public class CadernoConflitoException extends RuntimeException {
+import com.dat.dateca.shared.erro.ConflitoException;
+
+public class CadernoConflitoException extends ConflitoException {
     public CadernoConflitoException(String message) {
         super(message);
     }

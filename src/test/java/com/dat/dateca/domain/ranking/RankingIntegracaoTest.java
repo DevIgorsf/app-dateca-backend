@@ -38,9 +38,9 @@ class RankingIntegracaoTest {
         var dani = aluno(4, "Dani", 50);
         amizade(ana, bruno);
         amizade(dani, ana);
-        amizades.sendRequest(ana, carla.getId()); // pendente: não entra
+        amizades.sendRequest(ana.getId(), carla.getId()); // pendente: não entra
 
-        var resposta = ranking.getFriendsRanking(ana, PageRequest.of(0, 20));
+        var resposta = ranking.getFriendsRanking(ana.getId(), PageRequest.of(0, 20));
 
         assertThat(resposta.content().getContent()).extracting(RankingItemDTO::name).containsExactly("Bruno", "Ana", "Dani");
         assertThat(resposta.content().getContent()).extracting(RankingItemDTO::position).containsExactly(1, 2, 3);
@@ -55,7 +55,7 @@ class RankingIntegracaoTest {
         amizade(ana, aluno(2, "Bruno", 30));
         amizade(ana, aluno(3, "Carla", 20));
 
-        var segunda = ranking.getFriendsRanking(ana, PageRequest.of(1, 2));
+        var segunda = ranking.getFriendsRanking(ana.getId(), PageRequest.of(1, 2));
 
         assertThat(segunda.content().getTotalElements()).isEqualTo(3);
         assertThat(segunda.content().getContent()).extracting(RankingItemDTO::position).containsExactly(3);
@@ -66,7 +66,7 @@ class RankingIntegracaoTest {
     void semAmigosOAlunoEPrimeiroDeSiMesmo() {
         var ana = aluno(1, "Ana", 0);
 
-        var resposta = ranking.getFriendsRanking(ana, PageRequest.of(0, 20));
+        var resposta = ranking.getFriendsRanking(ana.getId(), PageRequest.of(0, 20));
 
         assertThat(resposta.content().getContent()).extracting(RankingItemDTO::name).containsExactly("Ana");
         assertThat(resposta.currentUser().position()).isEqualTo(1);
@@ -86,26 +86,28 @@ class RankingIntegracaoTest {
 
     @Test
     void rankingDoAlunoMostraDoisAcimaEDoisAbaixoComAMesmaNumeracaoDoGeral() {
+        long quarto = 0;
         for (int i = 1; i <= 6; i++) {
-            aluno(i, "Aluno " + i, BASE + 100 - i);
+            var criado = aluno(i, "Aluno " + i, BASE + 100 - i);
+            if (i == 4) quarto = criado.getUsuarioId();
         }
 
-        List<StudentWithIndex> vizinhanca = estudantes.rankingStudent(String.valueOf(matriculaBase + 4));
+        List<StudentWithIndex> vizinhanca = estudantes.rankingStudent(quarto);
 
         assertThat(vizinhanca).extracting(s -> s.student().name())
                 .containsExactly("Aluno 2", "Aluno 3", "Aluno 4", "Aluno 5", "Aluno 6");
         assertThat(vizinhanca).extracting(StudentWithIndex::index).containsExactly(2, 3, 4, 5, 6);
-        assertThat(estudantes.rankingStudent("1")).isNull();
+        assertThat(estudantes.rankingStudent(-1L)).isNull();
     }
 
     private Student aluno(int ordem, String nome, int pontos) {
         var aluno = new Student(null, matriculaBase + ordem, nome, null, null, 1, pontos);
         aluno.vincular(usuarios.save(new com.dat.dateca.domain.user.User(null, String.valueOf(matriculaBase + ordem),
-                "teste", com.dat.dateca.domain.user.RoleEnum.STUDENT)));
+                "teste", com.dat.dateca.domain.user.RoleEnum.STUDENT)).getId());
         return alunos.save(aluno);
     }
 
     private void amizade(Student quemPede, Student quemAceita) {
-        amizades.accept(quemAceita, amizades.sendRequest(quemPede, quemAceita.getId()).id());
+        amizades.accept(quemAceita.getId(), amizades.sendRequest(quemPede.getId(), quemAceita.getId()).id());
     }
 }

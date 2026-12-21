@@ -1,4 +1,4 @@
-package com.dat.dateca.academico.contracts;
+package com.dat.dateca.domain.prova;
 
 import java.util.Set;
 import java.util.UUID;

@@ -1,8 +1,6 @@
 package com.dat.dateca.domain.question;
 
-import com.dat.dateca.domain.student.StudentRepository;
-import com.dat.dateca.domain.user.RoleEnum;
-import com.dat.dateca.domain.user.User;
+import com.dat.dateca.academico.contracts.AlunosDaConta;
 import com.dat.dateca.identidade.contracts.ContaAutenticada;
 import com.dat.dateca.identidade.contracts.Papel;
 import com.dat.dateca.questoes.contracts.QuestoesDeProva;
@@ -24,7 +22,7 @@ public class BancoEditorialService {
     private final NamedParameterJdbcTemplate jdbc;
     private final QuestoesDeProva deProvas;
     private final QuestionMultipleChoiceRepository avulsas;
-    private final StudentRepository alunos;
+    private final AlunosDaConta alunos;
     private final TaxonomiaService taxonomia;
 
     public record Ficha(@NotNull @Size(max=100) String disciplina, @NotNull @Size(max=100) String especialidade,
@@ -38,18 +36,10 @@ public class BancoEditorialService {
                            Integer entregas, Integer aumentos, Integer reducoes, LocalDateTime publicadaEm, Long aprovador) {}
     public record Candidato(String id, String titulo, String provaId, int numero, String enunciado, int percentual) {}
 
-    private static Map<String, Object> escopo(User user) {
-        return escopo(new ContaAutenticada(user.getId(), Papel.valueOf(user.getRoles().name())));
-    }
-
     private static Map<String, Object> escopo(ContaAutenticada conta) {
         if (conta.papel() != Papel.ADMIN && conta.papel() != Papel.PROFESSOR)
             throw new AccessDeniedException("Acesso restrito ao painel");
         return new HashMap<>(Map.of("admin", conta.papel() == Papel.ADMIN, "usuario", conta.contaId()));
-    }
-
-    private void autorizar(User user, Collection<String> ids) {
-        autorizar(escopo(user), ids);
     }
 
     /** Recusa o pedido se alguma questão estiver fora do banco visível à conta. */
@@ -63,7 +53,7 @@ public class BancoEditorialService {
         if (total == null || total != ids.size()) throw new AccessDeniedException("Questão fora do seu banco.");
     }
 
-    public void salvar(User user, List<String> ids, Ficha f, boolean lote) {
+    public void salvar(ContaAutenticada user, List<String> ids, Ficha f, boolean lote) {
         autorizar(user, ids);
         if (!lote && ids.size() != 1) throw new QuestaoInvalidaException("Edite uma resolução de cada vez.");
         if (!f.especialidade().isBlank() && f.disciplina().isBlank())
@@ -73,9 +63,8 @@ public class BancoEditorialService {
         String especialidade=taxonomia.registrar(TaxonomiaService.Nivel.ESPECIALIDADE,f.especialidade());
         String assunto=taxonomia.registrar(TaxonomiaService.Nivel.ASSUNTO,f.assunto());
         for (String id : ids) {
-            if (user.getRoles() != RoleEnum.ADMIN && id.matches("[0-9]+")) {
-                var professor = avulsas.findById(Long.valueOf(id)).orElseThrow().getProfessorCreate();
-                if (professor == null || !user.getId().equals(professor.getUsuarioId()))
+            if (user.papel() != Papel.ADMIN && id.matches("[0-9]+")) {
+                if (!Long.valueOf(user.contaId()).equals(avulsas.findById(Long.valueOf(id)).orElseThrow().getContaDoAutor()))
                     throw new AccessDeniedException("A questão avulsa pertence a outro professor.");
             }
             var params = new HashMap<String,Object>();
@@ -106,29 +95,29 @@ public class BancoEditorialService {
         return textos;
     }
 
-    public void relatar(User user, String id, Relato relato) {
-        if (user.getRoles() != RoleEnum.STUDENT) throw new AccessDeniedException("Apenas alunos.");
+    public void relatar(ContaAutenticada user, String id, Relato relato) {
+        if (user.papel() != Papel.STUDENT) throw new AccessDeniedException("Apenas alunos.");
         if (!List.of("Gabarito","Enunciado","Alternativas","Imagem","Outro").contains(relato.motivo()))
             throw new QuestaoInvalidaException("Motivo inválido.");
-        var aluno = alunos.findByUserLogin(user.getLogin());
-        if (aluno == null) throw new AccessDeniedException("Aluno não encontrado.");
+        var aluno = alunos.alunoDaConta(user)
+                .orElseThrow(() -> new AccessDeniedException("Aluno não encontrado."));
         if (id.matches("[1-9][0-9]{0,17}")) {
             if (!avulsas.existsById(Long.valueOf(id))) throw new EntityNotFoundException();
         } else {
             UUID chave = uuid(id);
             var agora = LocalDateTime.now();
             if (deProvas.abertaAoQuiz(chave, agora).isEmpty()
-                    && !deProvas.respondidaPor(chave, aluno.getId()).orElseThrow(EntityNotFoundException::new))
+                    && !deProvas.respondidaPor(chave, aluno).orElseThrow(EntityNotFoundException::new))
                 throw new AccessDeniedException("Prova indisponível.");
         }
         jdbc.update("""
             insert into questao_revisao(questao,usuario_id,motivo,descricao) values (:id,:user,:tipo,:texto)
             on duplicate key update rodada=rodada+1, motivo=:tipo, descricao=:texto, estado='ABERTA', parecer=null
-            """, Map.of("id",id,"user",user.getId(),"tipo",relato.motivo(),"texto",relato.descricao().strip()));
+            """, Map.of("id",id,"user",user.contaId(),"tipo",relato.motivo(),"texto",relato.descricao().strip()));
     }
 
 
-    public List<Registro> fila(User user, String estado) {
+    public List<Registro> fila(ContaAutenticada user, String estado) {
         var params = escopo(user);
         params.put("estado", estado);
         return jdbc.query(QuestaoBancoService.BASE + """
@@ -149,8 +138,8 @@ public class BancoEditorialService {
                 rs.getObject(23,Integer.class),rs.getObject(24,LocalDateTime.class),rs.getObject(25,Long.class)));
     }
 
-    public void decidir(User user, long id, Decisao d) {
-        if (user.getRoles() != RoleEnum.ADMIN) throw new AccessDeniedException("Somente administradores podem concluir a revisão.");
+    public void decidir(ContaAutenticada user, long id, Decisao d) {
+        if (user.papel() != Papel.ADMIN) throw new AccessDeniedException("Somente administradores podem concluir a revisão.");
         if (!List.of("EM_ANALISE","RESOLVIDA","DESCARTADA","ABERTA").contains(d.estado()))
             throw new QuestaoInvalidaException("Estado inválido.");
         if (jdbc.queryForObject("select count(*) from questao_revisao where id=:id and length(questao)=36",
@@ -160,7 +149,7 @@ public class BancoEditorialService {
                 Map.of("e",d.estado(),"p",d.parecer().strip(),"id",id)) == 0) throw new EntityNotFoundException();
     }
 
-    public List<Candidato> semelhantes(User user, String texto, String ignorar) {
+    public List<Candidato> semelhantes(ContaAutenticada user, String texto, String ignorar) {
         var params = escopo(user);
         var alvo = Semelhanca.de(texto);
         var melhores = new PriorityQueue<Candidato>(Comparator.comparingInt(Candidato::percentual));

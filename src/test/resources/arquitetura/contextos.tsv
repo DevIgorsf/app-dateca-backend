@@ -1,35 +1,31 @@
 origem	destino	situacao	motivo
-academico	avaliacoes	AR6	TurmaService monta e publica prova. A aplicação para a turma pertence a Avaliações, que consulta o vínculo em Acadêmico.
-academico	avisos	ALVO	Convocações solicitam entrega de aviso.
+academico	avisos	ALVO	Implementa a porta que traduz a conta no aluno destinatário.
 academico	identidade	ALVO	Perfil vinculado à conta por usuario_id.
 aprendizado	academico	ALVO	Desempenho e caderno são do aluno.
 aprendizado	avaliacoes	ALVO	Consome fatos de submissão e lê a versão aplicada.
 aprendizado	identidade	ALVO	Autorização pelo autor autenticado.
 aprendizado	questoes	ALVO	Classificação e taxonomia da questão.
-avaliacoes	academico	ALVO	Confere aluno, turma e destinatários.
-avaliacoes	avisos	ALVO	Solicita o aviso de revisão publicada com conteúdo e destinatários prontos.
+avaliacoes	academico	ALVO	Confere aluno, vínculo e turma antes de aplicar prova.
+avaliacoes	avisos	ALVO	Solicita avisos de prova, prazo, convocação e revisão com conteúdo e destinatários prontos.
 avaliacoes	identidade	ALVO	Autorização pelo autor autenticado.
 avaliacoes	operacao	ALVO	Tarefa agendada registra execução para as sondas.
 avaliacoes	questoes	ALVO	Consulta versão editorial e correção da questão.
 avaliacoes	social	ALVO	Visibilidade de resultados entre amigos.
-avisos	academico	AR6	AvisosService e NotificacaoService leem aluno e turma. Endereçar a entrega pela conta.
-avisos	aprendizado	AR6	Avisos montados a partir do desempenho. O conteúdo deve vir do contexto que publica o fato.
-avisos	avaliacoes	AR6	Avisos e listeners leem provas e submissões. Avaliações solicita a entrega após a confirmação.
-avisos	social	AR6	Avisos leem amizades. O conteúdo deve vir do contexto que publica o fato.
+avisos	identidade	ALVO	Conta autenticada localiza o destinatário dos avisos.
 gamificacao	academico	ALVO	Pontos e ranking por aluno.
 gamificacao	aprendizado	ALVO	Consome fatos de desempenho.
-gamificacao	avaliacoes	ALVO	Erro de acesso compartilhado. O destino permanece aceitável.
+gamificacao	avisos	ALVO	Solicita o aviso de superação no ranking semanal.
+gamificacao	identidade	ALVO	Autorização pela conta autenticada.
 gamificacao	social	ALVO	Ranking entre amigos.
 identidade	comunicacao	ALVO	Convite e recuperação solicitam envio de e-mail.
 identidade	operacao	ALVO	Filtro HTTP registra métricas da API.
 importacao	avaliacoes	ALVO	Solicita publicação da prova revisada.
 importacao	identidade	ALVO	Autor autenticado da importação.
 importacao	questoes	ALVO	Copia questões do banco para o rascunho pelo contrato de reuso.
-plataforma	aprendizado	AR6	GlobalExceptions conhece exceções do caderno. Cada contexto traduz seus erros na borda HTTP ou usa erros da plataforma.
-plataforma	social	AR6	GlobalExceptions conhece exceções de amizade.
-questoes	academico	ALVO	Autoria por professor e disciplina.
+questoes	academico	ALVO	Autoria, disciplina e pontuação do quiz.
 questoes	identidade	ALVO	Autorização pelo autor autenticado.
 social	academico	ALVO	Relações entre perfis de aluno.
+social	identidade	ALVO	Autorização pela conta autenticada.
 suporte	academico	ALVO	Atendimento confere vínculo e e-mail do perfil pelo contrato de Acadêmico.
 suporte	auditoria	ALVO	Atendimento registra e consulta o histórico pelo contrato de Auditoria.
 suporte	identidade	ALVO	Atendimento solicita ações de acesso ao dono da conta.

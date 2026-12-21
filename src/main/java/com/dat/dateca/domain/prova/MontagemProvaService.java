@@ -1,8 +1,8 @@
 package com.dat.dateca.domain.prova;
 
+import com.dat.dateca.identidade.contracts.ContaAutenticada;
+import com.dat.dateca.identidade.contracts.Papel;
 import com.dat.dateca.questoes.contracts.PointsEnum;
-import com.dat.dateca.domain.user.RoleEnum;
-import com.dat.dateca.domain.user.User;
 import com.dat.dateca.questoes.contracts.Classificacoes;
 import com.dat.dateca.questoes.contracts.OrigemQuestao;
 import com.dat.dateca.questoes.contracts.QuestoesAvulsas;
@@ -43,20 +43,20 @@ public class MontagemProvaService {
     public record Publicada(UUID id, String titulo, int totalQuestoes) {}
 
     @Transactional
-    public Publicada publicar(Pedido pedido, User usuario) {
+    public Publicada publicar(Pedido pedido, ContaAutenticada usuario) {
         var prova = montar(pedido,usuario,VisibilidadeProva.TODOS);
         eventos.publishEvent(new ProvaPublicadaEvent(prova.getId()));
         return new Publicada(prova.getId(), prova.getTitulo(), prova.getQuestoes().size());
     }
 
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
-    public Prova montarParaTurma(Pedido pedido, User usuario) {
+    public Prova montarParaTurma(Pedido pedido, ContaAutenticada usuario) {
         return montar(pedido,usuario,VisibilidadeProva.TURMA);
     }
 
-    private Prova montar(Pedido pedido, User usuario, VisibilidadeProva visibilidade) {
-        boolean admin = usuario.getRoles() == RoleEnum.ADMIN;
-        if (!admin && usuario.getRoles() != RoleEnum.PROFESSOR) throw new ProvaAccessDeniedException();
+    private Prova montar(Pedido pedido, ContaAutenticada usuario, VisibilidadeProva visibilidade) {
+        boolean admin = usuario.papel() == Papel.ADMIN;
+        if (!admin && usuario.papel() != Papel.PROFESSOR) throw new ProvaAccessDeniedException();
         var fim = pedido.dataEncerramento();
         if (pedido.gabaritoAoFinal() && fim == null) throw new ProvaInvalidaException("Informe o encerramento do modo prova.");
         if (fim != null && (fim.isBefore(LocalDate.now(clock))
@@ -81,15 +81,15 @@ public class MontagemProvaService {
         var form = new ProvaForm(pedido.titulo().trim(), null, pedido.disciplina().trim(), pedido.dificuldade(),
                 null, List.of(), pedido.dataAbertura(), null, fim, null, visibilidade, null,
                 pedido.duracaoMinutos(), pedido.gabaritoAoFinal());
-        var criador = UUID.nameUUIDFromBytes(("dateca:usuario:" + usuario.getId()).getBytes(StandardCharsets.UTF_8));
+        var criador = UUID.nameUUIDFromBytes(("dateca:usuario:" + usuario.contaId()).getBytes(StandardCharsets.UTF_8));
         var prova = new Prova(form, criador, true);
-        prova.registrarMontagem(usuario.getId(), pedido.embaralharAlternativas());
+        prova.registrarMontagem(usuario.contaId(), pedido.embaralharAlternativas());
         for (Item item : pedido.questoes()) {
             int ordem = prova.getQuestoes().size();
             ProvaQuestao copia;
             if (item.origem() == OrigemQuestao.PROVA) {
                 var q = deProvas.get(UUID.fromString(item.id()));
-                if (q == null || (!admin && !usuario.getId().equals(q.getProva().getUsuarioImportadorId()))) {
+                if (q == null || (!admin && !Long.valueOf(usuario.contaId()).equals(q.getProva().getUsuarioImportadorId()))) {
                     throw new ProvaAccessDeniedException();
                 }
                 var dados = correcoes.paraCopia(q);

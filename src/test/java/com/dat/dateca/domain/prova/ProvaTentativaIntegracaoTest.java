@@ -1,5 +1,6 @@
 package com.dat.dateca.domain.prova;
 
+import com.dat.dateca.Contas;
 import com.dat.dateca.questoes.contracts.OrigemQuestao;
 import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.dat.dateca.infra.config.ClockConfig;
@@ -42,9 +43,9 @@ class ProvaTentativaIntegracaoTest {
         var item = new MontagemProvaService.Item(OrigemQuestao.PROVA, original.getId().toString());
         var pedido = new MontagemProvaService.Pedido("Montada", "Geral", PointsEnum.EASY, 30,
                 null, null, false, true, List.of(item));
-        assertThatThrownBy(() -> montagem.publicar(pedido, professor)).isInstanceOf(ProvaAccessDeniedException.class);
+        assertThatThrownBy(() -> montagem.publicar(pedido, Contas.de(professor))).isInstanceOf(ProvaAccessDeniedException.class);
         fonte.registrarImportador(81L);
-        UUID id = montagem.publicar(pedido, professor).id();
+        UUID id = montagem.publicar(pedido, Contas.de(professor)).id();
         em.flush();
         em.clear();
         var aluno = aluno(990000779L);
@@ -181,7 +182,7 @@ class ProvaTentativaIntegracaoTest {
         assertThat(resultado.totalQuestoes()).isEqualTo(2);
         assertThat(resultado.gabaritoLiberadoEm()).isEqualTo(prova.getDataEncerramento().plusDays(1).atStartOfDay());
         assertThat(tentativas.resultado(prova.getId(), aluno.getId()).gabarito()).isEmpty();
-        assertThatThrownBy(() -> provaService.ranking(prova.getId(), aluno))
+        assertThatThrownBy(() -> provaService.ranking(prova.getId(), aluno.getId()))
                 .isInstanceOf(ProvaConflitoException.class);
     }
 
@@ -191,7 +192,7 @@ class ProvaTentativaIntegracaoTest {
         var form = new ProvaForm("Modo prova", null, "Geral", PointsEnum.EASY, null, questoes(), null, null, null,
                 null, VisibilidadeProva.TODOS, null, null, true);
 
-        assertThatThrownBy(() -> provaService.criar(form, criador))
+        assertThatThrownBy(() -> provaService.criar(form, criador.getId()))
                 .isInstanceOf(ProvaInvalidaException.class).hasMessageContaining("encerramento");
     }
 

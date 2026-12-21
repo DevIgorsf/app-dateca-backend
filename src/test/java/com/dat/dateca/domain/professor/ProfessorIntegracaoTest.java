@@ -74,7 +74,8 @@ class ProfessorIntegracaoTest {
         long matricula = matricula();
         professores.createProfessor(new ProfessorCreate(matricula, "Maria", null, "maria@example.org"));
 
-        professores.updatePassword(String.valueOf(matricula), "nova-senha-segura");
+        long conta = ((User) usuarios.findByLogin(String.valueOf(matricula))).getId();
+        professores.updatePassword(conta, "nova-senha-segura");
 
         var usuario = (User) usuarios.findByLogin(String.valueOf(matricula));
         assertThat(BCRYPT.matches("nova-senha-segura", usuario.getPassword())).isTrue();

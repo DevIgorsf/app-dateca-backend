@@ -2,11 +2,10 @@ package com.dat.dateca.controller;
 
 import com.dat.dateca.domain.question.BancoEditorialService;
 import com.dat.dateca.domain.question.BancoEditorialService.*;
-import com.dat.dateca.domain.user.User;
+import com.dat.dateca.identidade.contracts.ContaAutenticada;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,27 +21,27 @@ public class BancoEditorialController {
     public record Consulta(@NotBlank @Size(max=65535) String texto, String ignorar) {}
 
     @PutMapping
-    public void editar(@AuthenticationPrincipal User user, @Valid @RequestBody Edicao edicao) {
+    public void editar(ContaAutenticada user, @Valid @RequestBody Edicao edicao) {
         service.salvar(user,edicao.ids(),edicao.ficha(),edicao.lote());
     }
 
     @PostMapping("/semelhantes")
-    public List<Candidato> semelhantes(@AuthenticationPrincipal User user, @Valid @RequestBody Consulta busca) {
+    public List<Candidato> semelhantes(ContaAutenticada user, @Valid @RequestBody Consulta busca) {
         return service.semelhantes(user,busca.texto(),busca.ignorar() == null ? "" : busca.ignorar());
     }
 
     @PostMapping("/{id}/relatar")
-    public void relatar(@AuthenticationPrincipal User user, @PathVariable String id, @RequestBody @Valid Relato relato) {
+    public void relatar(ContaAutenticada user, @PathVariable String id, @RequestBody @Valid Relato relato) {
         service.relatar(user,id,relato);
     }
 
     @GetMapping("/revisoes")
-    public List<Registro> listar(@AuthenticationPrincipal User user, @RequestParam String estado) {
+    public List<Registro> listar(ContaAutenticada user, @RequestParam String estado) {
         return service.fila(user,estado);
     }
 
     @PutMapping("/revisoes/{id}")
-    public void decidir(@AuthenticationPrincipal User user, @PathVariable long id, @RequestBody @Valid Decisao decisao) {
+    public void decidir(ContaAutenticada user, @PathVariable long id, @RequestBody @Valid Decisao decisao) {
         service.decidir(user,id,decisao);
     }
 }

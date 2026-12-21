@@ -24,7 +24,7 @@ public class TentativaProvaController {
     private final AlunosDaConta alunos;
 
     private UUID aluno(ContaAutenticada conta) {
-        return alunos.alunoDaConta(conta).orElse(null);
+        return alunos.idDoAluno(conta);
     }
 
     @GetMapping("/{id}/questoes/aluno")

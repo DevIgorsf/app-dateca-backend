@@ -1,6 +1,8 @@
 package com.dat.dateca.domain.friendship;
 
-public class IllegalFriendshipStateException extends RuntimeException {
+import com.dat.dateca.shared.erro.ConflitoException;
+
+public class IllegalFriendshipStateException extends ConflitoException {
     public IllegalFriendshipStateException(String message) {
         super(message);
     }

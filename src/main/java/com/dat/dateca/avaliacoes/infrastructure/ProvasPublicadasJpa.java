@@ -1,5 +1,6 @@
 package com.dat.dateca.avaliacoes.infrastructure;
 
+import java.util.UUID;
 import com.dat.dateca.avaliacoes.contracts.ProvaPublicada;
 import com.dat.dateca.avaliacoes.contracts.ProvasPublicadas;
 import com.dat.dateca.domain.prova.ProvaRepository;
@@ -24,5 +25,11 @@ class ProvasPublicadasJpa implements ProvasPublicadas {
     @Transactional(readOnly = true)
     public List<ProvaPublicada> importadasPor(long contaId) {
         return provas.listarPublicadas(contaId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<UUID> idsImportadasPor(long contaId) {
+        return provas.idsImportadasPor(contaId);
     }
 }

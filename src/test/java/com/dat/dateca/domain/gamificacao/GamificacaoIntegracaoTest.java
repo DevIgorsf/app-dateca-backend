@@ -4,7 +4,7 @@ import com.dat.dateca.domain.desempenho.DesempenhoConsultaService;
 import com.dat.dateca.domain.friendship.Friendship;
 import com.dat.dateca.domain.friendship.FriendshipRepository;
 import com.dat.dateca.domain.prova.Prova;
-import com.dat.dateca.domain.prova.ProvaAccessDeniedException;
+import com.dat.dateca.shared.erro.AcessoNegadoException;
 import com.dat.dateca.domain.prova.ProvaForm;
 import com.dat.dateca.domain.prova.ProvaQuestaoForm;
 import com.dat.dateca.domain.prova.ProvaRepository;
@@ -79,9 +79,9 @@ class GamificacaoIntegracaoTest {
 
         assertThat(conquistas.findByStudentId(aluno.getId())).extracting(ConquistaAluno::getCodigo)
                 .contains(Conquista.PRIMEIRA_QUESTAO).doesNotContain(Conquista.PROVA_GABARITADA);
-        assertThat(gamificacao.rankingSemanal(aluno).linhas().getFirst().acertos()).isZero();
-        assertThat(consulta.evolucaoDoAluno(aluno, 4).totais().respondidas()).isZero();
-        assertThat(gamificacao.progresso(aluno).meta().feitas())
+        assertThat(gamificacao.rankingSemanal(aluno.getId()).linhas().getFirst().acertos()).isZero();
+        assertThat(consulta.evolucaoDoAluno(aluno.getId(), 4).totais().respondidas()).isZero();
+        assertThat(gamificacao.progresso(aluno.getId()).meta().feitas())
                 .as("a meta conta questões respondidas, sem revelar acertos").isEqualTo(5);
     }
 
@@ -90,8 +90,8 @@ class GamificacaoIntegracaoTest {
         Student aluno = aluno(990001003L);
         responder(prova(5, false, null), aluno, 'B');
 
-        gamificacao.definirMeta(new MetaSemanalForm(5), aluno);
-        ProgressoDTO progresso = gamificacao.progresso(aluno);
+        gamificacao.definirMeta(new MetaSemanalForm(5), aluno.getId());
+        ProgressoDTO progresso = gamificacao.progresso(aluno.getId());
 
         assertThat(progresso.sequencia().atual()).isEqualTo(1);
         assertThat(progresso.sequencia().estudouHoje()).isTrue();
@@ -102,7 +102,7 @@ class GamificacaoIntegracaoTest {
             assertThat(m.semanaInicio().getDayOfWeek()).isEqualTo(java.time.DayOfWeek.MONDAY);
             assertThat(m.semanaFim()).isEqualTo(m.semanaInicio().plusDays(6));
         });
-        assertThat(gamificacao.conquistas(aluno)).filteredOn(c -> c.codigo().equals("META_SEMANAL"))
+        assertThat(gamificacao.conquistas(aluno.getId())).filteredOn(c -> c.codigo().equals("META_SEMANAL"))
                 .singleElement().satisfies(c -> assertThat(c.desbloqueadaEm()).isNotNull());
     }
 
@@ -119,7 +119,7 @@ class GamificacaoIntegracaoTest {
         responder(prova, bia, 'B');
         responder(prova, estranho, 'A');
 
-        RankingSemanalDTO ranking = gamificacao.rankingSemanal(ana);
+        RankingSemanalDTO ranking = gamificacao.rankingSemanal(ana.getId());
 
         assertThat(ranking.linhas()).extracting(RankingSemanalDTO.Linha::studentId)
                 .containsExactly(ana.getId(), bia.getId());
@@ -129,7 +129,7 @@ class GamificacaoIntegracaoTest {
             assertThat(l.voce()).isTrue();
         });
         assertThat(ranking.linhas().get(1).acertos()).isZero();
-        assertThatThrownBy(() -> gamificacao.rankingSemanal(null)).isInstanceOf(ProvaAccessDeniedException.class);
+        assertThatThrownBy(() -> gamificacao.rankingSemanal(null)).isInstanceOf(AcessoNegadoException.class);
     }
 
     private void amizade(Student de, Student para, boolean aceita) {

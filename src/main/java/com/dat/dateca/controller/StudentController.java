@@ -6,14 +6,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import com.dat.dateca.domain.professor.ProfessorCreate;
 import com.dat.dateca.domain.professor.ProfessorDTO;
 import com.dat.dateca.domain.student.*;
-import com.dat.dateca.domain.user.User;
-import com.dat.dateca.domain.user.UserService;
-import jakarta.servlet.http.HttpServletRequest;
+import com.dat.dateca.identidade.contracts.ContaAutenticada;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,8 +20,6 @@ import java.util.List;
 @RequestMapping("/aluno")
 public class StudentController {
 
-    @Autowired
-    private UserService userService;
     @Autowired
     private StudentService studentService;
 
@@ -42,10 +37,8 @@ public class StudentController {
     }
 
     @GetMapping("/ranking")
-    public ResponseEntity<List<StudentWithIndex>> rankingStudent(HttpServletRequest request) {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        String registrationNumber = ((User)principal).getLogin();
-        return ResponseEntity.status(HttpStatus.CREATED).body(studentService.rankingStudent(registrationNumber));
+    public ResponseEntity<List<StudentWithIndex>> rankingStudent(ContaAutenticada conta) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(studentService.rankingStudent(conta.contaId()));
     }
 
     @GetMapping("/ranking-geral")
@@ -54,17 +47,13 @@ public class StudentController {
     }
 
     @GetMapping("/perfil")
-    public ResponseEntity<Student> getPerfil() {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        String registrationNumber = ((User)principal).getLogin();
-        return ResponseEntity.status(HttpStatus.OK).body(studentService.getPerfil(registrationNumber));
+    public ResponseEntity<Student> getPerfil(ContaAutenticada conta) {
+        return ResponseEntity.status(HttpStatus.OK).body(studentService.getPerfil(conta.contaId()));
     }
 
     @PutMapping("/perfil")
-    public ResponseEntity<StudentDTO> updatePerfil(@RequestBody @Valid StudentCadastro studentCadastro) {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        String registrationNumber = ((User)principal).getLogin();
-        return ResponseEntity.status(HttpStatus.CREATED).body(studentService.updatePerfil(registrationNumber, studentCadastro));
+    public ResponseEntity<StudentDTO> updatePerfil(ContaAutenticada conta, @RequestBody @Valid StudentCadastro studentCadastro) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(studentService.updatePerfil(conta.contaId(), studentCadastro));
     }
 
     @GetMapping("/dados")

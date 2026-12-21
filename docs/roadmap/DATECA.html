@@ -4,7 +4,7 @@
 </style><nav aria-label="Seções"><b>DATECA</b><a href="#README">Visão geral</a><a href="#professores">Professores</a><a href="#alunos">Alunos</a><a href="#compartilhado">Compartilhado</a><a href="#administracao">Administração</a><a href="#cobranca">Cobrança</a><a href="#arquitetura">Arquitetura</a></nav><main><section id="README"><small>00 / VISÃO GERAL</small><h1>DATECA | Roadmap de produto e operação</h1>
 <p><strong>Decisão de produto.</strong> Aluno e professor terão ofertas independentes, gratuitas e pagas. Um aluno poderá responder a uma avaliação atribuída sem contratar um plano, mesmo que seu professor seja assinante. Essa última regra é uma recomendação para preservar a atividade acadêmica.</p>
 <p><strong>Prioridade recomendada.</strong> Primeiro permitir que o professor publique para a turma certa e que o aluno encontre a atividade. Em paralelo, identificar o titular de cada conta e calcular os acessos sem restringir ninguém. Cobrar somente depois de validar suspensão, reativação e suporte em ambiente de teste.</p>
-<p><strong>Arquitetura.</strong> A <a href="#arquitetura">AR0</a> registra o desenho atual e a direção de evolução. A AR1 protege as dependências Java. A AR2 mapeia módulos, ciclos e contratos. A AR3 separou identidade e suporte, liberando o início de B0. A AR4 separou a tentativa de prova. A AR5 separou importação e banco editorial.</p>
+<p><strong>Arquitetura.</strong> A <a href="#arquitetura">AR0</a> registra o desenho atual e a direção de evolução. A AR1 protege as dependências Java. A AR2 mapeia módulos, ciclos e contratos. A AR3 separou identidade e suporte, liberando o início de B0. A AR4 separou a tentativa de prova. A AR5 separou importação e banco editorial. A AR6 separou turmas, aprendizado, gamificação e avisos.</p>
 <h2>Onde decidir e executar</h2>
 <div><table>
 <thead>
@@ -811,7 +811,7 @@
 </ol>
 </section><section id="arquitetura"><small>06 / ARQUITETURA</small><h1>Arquitetura | Evolução incremental</h1>
 <p><a href="#README">Mapa geral</a> · <a href="../arquitetura/README.md">Arquitetura oficial</a></p>
-<p><strong>Situação em 20/12/2026.</strong> AR0 a AR5 concluídas. AR6 é a próxima fase. Com AR2 e AR3 concluídas, o inventário comercial B0 pode começar. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.</p>
+<p><strong>Situação em 21/12/2026.</strong> AR0 a AR6 concluídas. AR7 é a próxima fase. Com AR2 e AR3 concluídas, o inventário comercial B0 pode começar. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.</p>
 <div><table>
 <thead>
 <tr>
@@ -852,12 +852,12 @@
 <td>Isolar persistência e publicação por contratos. Preservar PDF, imagens, autoria e histórico de versões.</td>
 </tr>
 <tr>
-<td>AR6 · Próxima</td>
+<td>AR6 · Concluída</td>
 <td>Turmas, aprendizado e gamificação</td>
 <td>Exercitar isolamento de duas turmas e verificar que uma submissão não duplica pontos nem revisão.</td>
 </tr>
 <tr>
-<td>AR7</td>
+<td>AR7 · Próxima</td>
 <td>Painel Angular</td>
 <td>Extrair clientes e estado de Contas e Importação. Testar ADMIN e PROFESSOR em rotas e ações protegidas.</td>
 </tr>
@@ -920,5 +920,7 @@
 <p>A tentativa de prova foi separada em casos de uso de Avaliações, com API, aplicação, domínio e adaptadores próprios. A API manteve rotas, corpos e mensagens. As arestas Avaliações → Aprendizado e Plataforma → Avaliações saíram, e o inventário passou de 816 para 797 exceções. Testes de domínio cobrem o último instante do prazo, o envio único e a correção com alternativas embaralhadas. Testes com commit real verificam envio concorrente, nota e gabarito ocultos até o encerramento e respostas 403 e 404. As exceções restantes da AR4 foram reprogramadas: contratos de Questões na AR5, Acadêmico na AR6 e JPA no domínio legado na AR10.</p>
 <h2>AR5 · Importação e banco editorial</h2>
 <p>Importação, Questões e Avaliações passaram a se comunicar por contratos, sem mudar rotas, corpos ou códigos de resposta. Sete arestas saíram, Importação ficou fora de ciclos e o inventário passou de 797 para 664 exceções. Testes de integração verificam que PDF, imagens, autoria e histórico de versões são preservados na publicação, na edição e no reuso de questões. A reaplicação da revisão passou para Avaliações e continua corrigindo notas, desempenho e caderno na mesma transação. As consultas SQL do banco editorial a tabelas de outros módulos permanecem e serão avaliadas na AR10.</p>
+<h2>AR6 · Turmas, aprendizado e gamificação</h2>
+<p>Turma, aplicação, desempenho, gamificação e avisos passaram a se comunicar por contratos, sem mudar rotas ou corpos. Oito arestas saíram e quatro entraram por contrato. Não há mais ciclo entre módulos, e o inventário passou de 664 para 470 exceções. Um teste com duas turmas verifica que docente e aluno de uma não veem nem alteram a outra. Outro envia a mesma prova quatro vezes ao mesmo tempo e reprocessa o evento: a entrega, a pontuação, o desempenho, o caderno, as conquistas e os avisos contam uma única vez. Contas sem perfil de aluno passaram a receber 403, e não 500, em amizades, ranking e criação de prova pela rota do aluno. As 470 exceções restantes estão na AR10.</p>
 <p>As regras Angular serão introduzidas nos cortes AR7 e AR8. Para a validação final, cobrir os <a href="#compartilhado">cenários compartilhados</a> e a ficha de suporte.</p>
 </section></main></html>

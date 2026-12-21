@@ -7,7 +7,7 @@ O mapa define limites de responsabilidade. Cada linha identifica o dono da escri
 | Contexto de destino | Origem atual | Dados e decisões sob sua responsabilidade | Contrato de saída ou consulta |
 |---|---|---|---|
 | Identidade e acesso | domain/user, infra/security | Conta, papel, bloqueio administrativo, sessão e convite | Consultar identidade, bloquear, revogar sessões |
-| Acadêmico | domain/student, professor, course, turma | Perfil, matrícula, disciplina, turma e destinatários | Conferir vínculo e listar destinatários elegíveis |
+| Acadêmico | academico, domain/student, professor, course | Perfil, matrícula, disciplina, turma e destinatários | Conferir vínculo e listar destinatários elegíveis |
 | Banco de questões | domain/question | Conteúdo editorial, alternativas, correção e taxonomia | Obter questão e classificação na versão solicitada |
 | Importação | importacao | Arquivo, processamento e rascunho revisável | Solicitar publicação com conteúdo validado |
 | Avaliações | exam, domain/prova, domain/simulado | Publicação versionada, aplicação, tentativa, respostas, nota e liberação de gabarito | Iniciar, salvar, enviar, liberar resultado e emitir eventos |
@@ -33,15 +33,15 @@ O mapa define limites de responsabilidade. Cada linha identifica o dono da escri
 flowchart LR
     I[Importação] -->|Solicita publicação| V[Avaliações]
     V -->|Consulta versão editorial| Q[Banco de questões]
-    T[Acadêmico] -->|Solicita aplicação para a turma| V
+    V -->|Confere turma e matrícula| T[Acadêmico]
     V -->|ProvaRespondidaEvent| A[Aprendizado]
-    V -->|ProvaRespondidaEvent| G[Gamificação]
+    A -->|DesempenhoRegistrado| G[Gamificação]
     V -->|Evento após confirmação| C[Comunicação]
 ~~~
 
 As setas mostram pedidos ou entrega de fatos. O diagrama não representa imports Java. O caso de uso de aplicação confere o vínculo em Acadêmico e encaminha identificadores à avaliação. Uma edição posterior preserva o conteúdo e a nota da submissão anterior.
 
-Hoje [ProvaRespondidaEvent](../../src/main/java/com/dat/dateca/domain/prova/ProvaRespondidaEvent.java) transporta identificadores. Desempenho, caderno e gamificação têm listeners síncronos. Notificações usam listeners transacionais. Preservar essas garantias ao extrair casos de uso. Um listener local após o commit pode perder a entrega em caso de queda. Para entrega externa obrigatória, registrar a pendência na transação e reprocessar com uma chave idempotente.
+Hoje [ProvaRespondidaEvent](../../src/main/java/com/dat/dateca/avaliacoes/contracts/ProvaRespondidaEvent.java) transporta identificadores. Desempenho, caderno e gamificação têm listeners síncronos. Notificações usam listeners transacionais. Preservar essas garantias ao extrair casos de uso. Um listener local após o commit pode perder a entrega em caso de queda. Para entrega externa obrigatória, registrar a pendência na transação e reprocessar com uma chave idempotente.
 
 ## Primeiro corte de migração em AR3
 

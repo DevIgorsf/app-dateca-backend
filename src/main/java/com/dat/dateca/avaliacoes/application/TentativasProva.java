@@ -1,6 +1,6 @@
 package com.dat.dateca.avaliacoes.application;
 
-import com.dat.dateca.academico.contracts.ConvocacoesDoAluno;
+import com.dat.dateca.avaliacoes.contracts.ProvaRespondidaEvent;
 import com.dat.dateca.domain.prova.*;
 import com.dat.dateca.questoes.contracts.ComentariosEditoriais;
 import com.dat.dateca.shared.storage.FileStoragePort;

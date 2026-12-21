@@ -25,15 +25,15 @@ class ProvaRelatorioAcessoTest {
     void professorSoConsultaRelatorioDaProvaQueImportou() {
         var prova = salvar("Publicada", true, "Questão");
         var professor = new User(42L, "prof", "senha", RoleEnum.PROFESSOR);
-        assertThatThrownBy(() -> service.relatorio(prova.getId(), professor))
+        assertThatThrownBy(() -> service.relatorio(prova.getId(), Contas.de(professor)))
                 .isInstanceOf(ProvaAccessDeniedException.class);
         prova.registrarImportador(42L);
         repository.saveAndFlush(prova);
-        assertThat(service.relatorio(prova.getId(), professor)).isNotNull();
+        assertThat(service.relatorio(prova.getId(), Contas.de(professor))).isNotNull();
         var outro = new User(43L, "outro", "senha", RoleEnum.PROFESSOR);
-        assertThatThrownBy(() -> service.relatorio(prova.getId(), outro))
+        assertThatThrownBy(() -> service.relatorio(prova.getId(), Contas.de(outro)))
                 .isInstanceOf(ProvaAccessDeniedException.class);
-        assertThat(service.relatorio(prova.getId(), new User(44L, "admin", "senha", RoleEnum.ADMIN))).isNotNull();
+        assertThat(service.relatorio(prova.getId(), Contas.de(new User(44L, "admin", "senha", RoleEnum.ADMIN)))).isNotNull();
     }
 
     @Test
@@ -43,13 +43,13 @@ class ProvaRelatorioAcessoTest {
         repository.saveAndFlush(prova);
         var professor = new User(42L, "prof", "senha", RoleEnum.PROFESSOR);
         var outro = new User(43L, "outro", "senha", RoleEnum.PROFESSOR);
-        assertThatThrownBy(() -> service.impressao(prova.getId(), outro))
+        assertThatThrownBy(() -> service.impressao(prova.getId(), Contas.de(outro)))
                 .isInstanceOf(ProvaAccessDeniedException.class);
-        var impressao = service.impressao(prova.getId(), professor);
+        var impressao = service.impressao(prova.getId(), Contas.de(professor));
         assertThat(impressao.tentativa()).isNull();
         assertThat(impressao.questoes()).extracting(ProvaQuestaoAlunoDTO::statement)
                 .containsExactly("Primeira", "Segunda");
-        assertThat(service.impressao(prova.getId(), new User(44L, "admin", "senha", RoleEnum.ADMIN)))
+        assertThat(service.impressao(prova.getId(), Contas.de(new User(44L, "admin", "senha", RoleEnum.ADMIN))))
                 .isEqualTo(impressao);
     }
 

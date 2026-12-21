@@ -4,32 +4,13 @@ import com.dat.dateca.domain.prova.ProvaForm;
 import com.dat.dateca.domain.prova.ProvaQuestaoForm;
 import com.dat.dateca.domain.prova.ProvaService;
 import com.dat.dateca.domain.prova.VisibilidadeProva;
-import com.dat.dateca.domain.professor.Professor;
-import com.dat.dateca.domain.professor.ProfessorCreate;
 import com.dat.dateca.questoes.contracts.PointsEnum;
-import com.dat.dateca.domain.student.Student;
-import com.dat.dateca.domain.user.RoleEnum;
-import com.dat.dateca.domain.user.User;
 import com.dat.dateca.infra.config.ClockConfig;
-import com.dat.dateca.infra.security.TokenService;
-import jakarta.persistence.EntityManager;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.jdbc.core.ConnectionCallback;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.web.context.WebApplicationContext;
-
-import java.sql.Connection;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,76 +18,18 @@ import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.concurrent.ThreadLocalRandom;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
  * AR4. Tentativa pela API, sem {@code @Transactional}: cada requisição confirma a própria transação. Os listeners
- * de ProvaRespondidaEvent gravam desempenho, caderno, pontos e avisos; a limpeza apaga as linhas que referenciam
- * os alunos e as provas criados aqui.
+ * de ProvaRespondidaEvent gravam desempenho, caderno, pontos e avisos.
  */
 @SpringBootTest
-class TentativaProvaIntegracaoTest {
-    @Autowired WebApplicationContext contexto;
-    @Autowired TokenService tokens;
-    @Autowired TransactionTemplate transacao;
-    @Autowired EntityManager em;
-    @Autowired JdbcTemplate db;
+class TentativaProvaIntegracaoTest extends CenarioHttp {
     @Autowired ProvaService provas;
-
-    private MockMvc mvc;
-    private final List<Long> contas = new ArrayList<>();
-    private final List<UUID> perfis = new ArrayList<>();
-    private final List<UUID> provasCriadas = new ArrayList<>();
-
-    @BeforeEach
-    void preparar() {
-        mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
-    }
-
-    @AfterEach
-    void limpar() {
-        db.execute((ConnectionCallback<Void>) conexao -> {
-            try (var sql = conexao.createStatement()) {
-                sql.execute("set foreign_key_checks=0");
-            }
-            try {
-                for (UUID prova : provasCriadas) {
-                    apagar(conexao, "delete from prova_submissao_respostas where submissao_id in "
-                            + "(select id from prova_submissao where prova_id=uuid_to_bin(?))", prova);
-                    apagar(conexao, "delete from prova_tentativa_resposta where tentativa_id in "
-                            + "(select id from prova_tentativa where prova_id=uuid_to_bin(?))", prova);
-                    apagarPorColuna(conexao, "prova_id", prova);
-                    apagar(conexao, "delete from prova where id=uuid_to_bin(?)", prova);
-                }
-                for (UUID perfil : perfis) {
-                    for (String coluna : List.of("student_id", "aluno_id", "destinatario_id", "remetente_id")) {
-                        apagarPorColuna(conexao, coluna, perfil);
-                    }
-                    apagar(conexao, "delete from student where id=uuid_to_bin(?)", perfil);
-                }
-                for (long conta : contas) {
-                    try (var sql = conexao.prepareStatement("delete from professors where usuario_id=?")) {
-                        sql.setLong(1, conta);
-                        sql.executeUpdate();
-                    }
-                    try (var sql = conexao.prepareStatement("delete from usuarios where id=?")) {
-                        sql.setLong(1, conta);
-                        sql.executeUpdate();
-                    }
-                }
-            } finally {
-                try (var sql = conexao.createStatement()) {
-                    sql.execute("set foreign_key_checks=1");
-                }
-            }
-            return null;
-        });
-    }
 
     @Test
     void doisEnviosSimultaneosDoMesmoAlunoGravamUmaSubmissao() throws Exception {
@@ -163,7 +86,7 @@ class TentativaProvaIntegracaoTest {
         var aluno = aluno();
         var outro = aluno();
         UUID prova = prova(aluno.perfil(), false, null);
-        String professor = professor();
+        String professor = docente().token();
 
         var negado = responder(prova, professor);
         assertThat(negado.getStatus()).isEqualTo(403);
@@ -180,8 +103,6 @@ class TentativaProvaIntegracaoTest {
                 .andReturn().getResponse().getStatus()).isEqualTo(404);
     }
 
-    private record Aluno(UUID perfil, String token) {}
-
     private MockHttpServletResponse responder(UUID prova, String token) throws Exception {
         var questoes = db.queryForList("select bin_to_uuid(id) from prova_questao where prova_id=uuid_to_bin(?) "
                 + "order by ordem", String.class, prova.toString());
@@ -192,10 +113,6 @@ class TentativaProvaIntegracaoTest {
                 .content(corpo), token)).andReturn().getResponse();
     }
 
-    private static MockHttpServletRequestBuilder autenticado(MockHttpServletRequestBuilder requisicao, String token) {
-        return requisicao.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
-    }
-
     /** Prova pública de duas questões com gabarito A, criada por um aluno à parte. */
     private UUID prova(UUID respondente, boolean modoProva, LocalDate encerramento) {
         var criador = aluno();
@@ -203,62 +120,8 @@ class TentativaProvaIntegracaoTest {
                 new ProvaQuestaoForm("Q2", "a", "b", null, null, null, 'A', null));
         var form = new ProvaForm("AR4 " + respondente, null, "Arquitetura", PointsEnum.EASY, null, questoes, null, null,
                 encerramento, null, VisibilidadeProva.TODOS, null, null, modoProva);
-        UUID id = transacao.execute(s -> provas.criar(form, em.find(Student.class, criador.perfil())).id());
+        UUID id = transacao.execute(s -> provas.criar(form, criador.perfil()).id());
         provasCriadas.add(id);
         return id;
-    }
-
-    private Aluno aluno() {
-        long matricula = ThreadLocalRandom.current().nextLong(100_000_000L, 999_999_999L);
-        var perfil = transacao.execute(s -> {
-            var conta = new User(null, String.valueOf(matricula), "senha-nao-usada", RoleEnum.STUDENT);
-            em.persist(conta);
-            contas.add(conta.getId());
-            var aluno = new Student(null, matricula, "Aluno " + matricula, null, null, 1, 0);
-            aluno.vincular(conta);
-            em.persist(aluno);
-            return aluno;
-        });
-        perfis.add(perfil.getId());
-        var conta = transacao.execute(s -> em.find(User.class, contas.getLast()));
-        return new Aluno(perfil.getId(), tokens.gerarToken(conta));
-    }
-
-    private String professor() {
-        long matricula = ThreadLocalRandom.current().nextLong(100_000_000L, 999_999_999L);
-        var conta = transacao.execute(s -> {
-            var usuario = new User(null, String.valueOf(matricula), "senha-nao-usada", RoleEnum.PROFESSOR);
-            em.persist(usuario);
-            var perfil = new Professor(new ProfessorCreate(matricula, "Docente", null, "ar4@example.org"));
-            perfil.vincular(usuario);
-            em.persist(perfil);
-            return usuario;
-        });
-        contas.add(conta.getId());
-        return tokens.gerarToken(conta);
-    }
-
-    private static void apagar(Connection conexao, String sql, UUID id) throws java.sql.SQLException {
-        try (var comando = conexao.prepareStatement(sql)) {
-            comando.setString(1, id.toString());
-            comando.executeUpdate();
-        }
-    }
-
-    /** Apaga de toda tabela do esquema com a coluna, guardada como binário ou como texto. */
-    private static void apagarPorColuna(Connection conexao, String coluna, UUID id) throws java.sql.SQLException {
-        var tabelas = new ArrayList<String[]>();
-        try (var consulta = conexao.prepareStatement("select table_name, data_type from information_schema.columns "
-                + "where table_schema=database() and column_name=?")) {
-            consulta.setString(1, coluna);
-            try (var linhas = consulta.executeQuery()) {
-                while (linhas.next()) tabelas.add(new String[]{linhas.getString(1), linhas.getString(2)});
-            }
-        }
-        for (String[] tabela : tabelas) {
-            boolean binario = tabela[1].contains("binary");
-            apagar(conexao, "delete from `" + tabela[0] + "` where `" + coluna + "`="
-                    + (binario ? "uuid_to_bin(?)" : "?"), id);
-        }
     }
 }

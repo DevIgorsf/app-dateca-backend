@@ -3,13 +3,10 @@ package com.dat.dateca.domain.caderno;
 import com.dat.dateca.domain.desempenho.DesempenhoQuestao;
 import com.dat.dateca.domain.desempenho.DesempenhoRegistradoEvent;
 import com.dat.dateca.domain.desempenho.FonteDesempenho;
-import com.dat.dateca.domain.prova.Prova;
-import com.dat.dateca.domain.prova.ProvaAccessDeniedException;
-import com.dat.dateca.domain.prova.ProvaQuestao;
-import com.dat.dateca.domain.prova.ProvaQuestaoAlunoDTO;
-import com.dat.dateca.domain.prova.ProvaQuestaoRepository;
-import com.dat.dateca.domain.student.Student;
-import com.dat.dateca.shared.storage.FileStoragePort;
+import com.dat.dateca.shared.erro.AcessoNegadoException;
+import com.dat.dateca.avaliacoes.contracts.QuestaoAplicada;
+import com.dat.dateca.avaliacoes.contracts.QuestoesAplicadas;
+import com.dat.dateca.questoes.contracts.Classificacoes;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -21,14 +18,11 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 /** Caderno de erros com revisão espaçada (ver {@link Leitner}). */
 @Service
@@ -39,11 +33,10 @@ public class CadernoService {
     private static final int TAMANHO_ENUNCIADO = 160;
 
     private final CadernoItemRepository itens;
-    private final ProvaQuestaoRepository provaQuestoes;
-    private final FileStoragePort storage;
+    private final QuestoesAplicadas questoesAplicadas;
     private final ApplicationEventPublisher eventos;
     private final Clock clock;
-    private final com.dat.dateca.domain.question.TaxonomiaService taxonomia;
+    private final Classificacoes classificacoes;
 
     /**
      * Toda resposta errada (prova, quiz ou simulado) entra no caderno ou volta para a caixa 1. Síncrono, na
@@ -51,15 +44,16 @@ public class CadernoService {
      */
     @EventListener
     public void aoRegistrarDesempenho(DesempenhoRegistradoEvent evento) {
-        Map<UUID, ProvaQuestao> questoes = new HashMap<>();
-        for (DesempenhoQuestao linha : evento.linhas()) {
-            if (linha.isAcertou() || linha.getFonte() == FonteDesempenho.REVISAO) {
-                continue;
-            }
-            ProvaQuestao questao = questoes.computeIfAbsent(linha.getProvaQuestaoId(),
-                    id -> provaQuestoes.findById(id).orElse(null));
+        List<DesempenhoQuestao> erros = evento.linhas().stream()
+                .filter(l -> !l.isAcertou() && l.getFonte() != FonteDesempenho.REVISAO).toList();
+        if (erros.isEmpty()) {
+            return;
+        }
+        var questoes = questoesAplicadas.porIds(erros.stream().map(DesempenhoQuestao::getProvaQuestaoId).toList());
+        for (DesempenhoQuestao linha : erros) {
+            QuestaoAplicada questao = questoes.get(linha.getProvaQuestaoId());
             if (questao != null) {
-                registrarErro(linha, visivelAPartir(questao.getProva()));
+                registrarErro(linha, questao.gabaritoVisivelEm());
             }
         }
     }
@@ -80,7 +74,7 @@ public class CadernoService {
     }
 
     /** Cria o item ou devolve o existente para a caixa 1. */
-    void registrarErro(DesempenhoQuestao linha, LocalDate visivelAPartir) {
+    public void registrarErro(DesempenhoQuestao linha, LocalDate visivelAPartir) {
         UUID chave = CadernoItem.chave(linha.getProvaQuestaoId(), linha.getOrigemId());
         Optional<CadernoItem> existente = itens.findByStudentIdAndChaveQuestao(linha.getStudentId(), chave);
         if (existente.isPresent()) {
@@ -92,34 +86,35 @@ public class CadernoService {
     }
 
     @Transactional(readOnly = true)
-    public CadernoResumoDTO resumo(Student current) {
+    public CadernoResumoDTO resumo(UUID current) {
         return new CadernoResumoDTO(itens.contarParaRevisar(exigirAluno(current), hoje()));
     }
 
     @Transactional
-    public RevisoesHojeDTO revisoesDeHoje(Student current) {
+    public RevisoesHojeDTO revisoesDeHoje(UUID current) {
         UUID aluno = exigirAluno(current);
         List<RevisaoDTO> lista = new ArrayList<>();
         long total = 0;
         var itensHoje=itens.paraRevisar(aluno, hoje());
-        var atuais=taxonomia.atuais(itensHoje.stream().map(CadernoItem::getProvaQuestaoId).toList());
+        var atuais=classificacoes.atuais(itensHoje.stream().map(CadernoItem::getProvaQuestaoId).toList());
+        var questoes = questoesAplicadas.porIds(itensHoje.stream().map(CadernoItem::getProvaQuestaoId).toList());
         for (CadernoItem item : itensHoje) {
-            ProvaQuestao questao = questaoAtual(item);
+            QuestaoAplicada questao = questaoAtual(item, questoes);
             if (questao == null) {
                 continue;
             }
             total++;
             if (lista.size() < LIMITE_REVISOES_POR_CHAMADA) {
-                lista.add(new RevisaoDTO(item.getId(), ProvaQuestaoAlunoDTO.de(questao, storage),
-                        atuais.containsKey(questao.getId()) ? atuais.get(questao.getId()).getTopico() : item.getTopico(),
-                        questao.getProva().getTitulo(), item.getCaixa(), item.getErros()));
+                lista.add(new RevisaoDTO(item.getId(), questoesAplicadas.paraAluno(questao.id()).orElseThrow(),
+                        atuais.containsKey(questao.id()) ? atuais.get(questao.id()).topico() : item.getTopico(),
+                        questao.provaTitulo(), item.getCaixa(), item.getErros()));
             }
         }
         return new RevisoesHojeDTO(total, lista);
     }
 
     @Transactional
-    public RevisaoResultadoDTO revisar(UUID itemId, RevisaoForm form, Student current) {
+    public RevisaoResultadoDTO revisar(UUID itemId, RevisaoForm form, UUID current) {
         UUID aluno = exigirAluno(current);
         CadernoItem item = itens.travarDoAluno(itemId, aluno)
                 .orElseThrow(() -> new EntityNotFoundException("Item do caderno não encontrado: " + itemId));
@@ -127,7 +122,7 @@ public class CadernoService {
         if (!item.paraRevisar(hoje)) {
             throw new CadernoConflitoException("Esta questão não está para revisão hoje");
         }
-        ProvaQuestao questao = questaoAtual(item);
+        QuestaoAplicada questao = questaoAtual(item, questoesAplicadas.porIds(List.of(item.getProvaQuestaoId())));
         if (questao == null) {
             throw new CadernoConflitoException("Esta questão não existe mais");
         }
@@ -137,34 +132,33 @@ public class CadernoService {
 
         Instant agora = clock.instant();
         boolean correta = item.revisar(questao.acertou(form.respostaEscolhida()), hoje, agora);
-        eventos.publishEvent(new QuestaoRevisadaEvent(aluno, questao.getId(), form.respostaEscolhida(), agora));
+        eventos.publishEvent(new QuestaoRevisadaEvent(aluno, questao.id(), form.respostaEscolhida(), agora));
 
-        return new RevisaoResultadoDTO(correta, questao.getCorrectAnswer(), questao.getComment(), item.getCaixa(),
+        return new RevisaoResultadoDTO(correta, questao.gabarito(), questao.comentario(), item.getCaixa(),
                 item.getAcertosSeguidos(), item.getProximaRevisao(), item.getConcluidoEm() != null,
                 itens.contarParaRevisar(aluno, hoje));
     }
 
     @Transactional
-    public CadernoDTO listar(Student current, String topico) {
+    public CadernoDTO listar(UUID current, String topico) {
         UUID aluno = exigirAluno(current);
         LocalDate hoje = hoje();
         List<CadernoItem> ativos = itens.ativos(aluno, hoje, null);
-        var atuais=taxonomia.atuais(ativos.stream().map(CadernoItem::getProvaQuestaoId).toList());
-        Map<UUID, ProvaQuestao> questoes = provaQuestoes
-                .findAllById(ativos.stream().map(CadernoItem::getProvaQuestaoId).toList()).stream()
-                .collect(Collectors.toMap(ProvaQuestao::getId, Function.identity()));
+        var atuais=classificacoes.atuais(ativos.stream().map(CadernoItem::getProvaQuestaoId).toList());
+        Map<UUID, QuestaoAplicada> questoes = questoesAplicadas
+                .porIds(ativos.stream().map(CadernoItem::getProvaQuestaoId).toList());
 
         Map<String, List<CadernoItem>> porTopico = new LinkedHashMap<>();
         for (CadernoItem item : ativos) {
             if (!questoes.containsKey(item.getProvaQuestaoId())) {
-                ProvaQuestao substituta = questaoAtual(item);
+                QuestaoAplicada substituta = questaoAtual(item, questoes);
                 if (substituta == null) {
                     continue;
                 }
-                questoes.put(substituta.getId(), substituta);
+                questoes.put(substituta.id(), substituta);
             }
             var ficha=atuais.get(item.getProvaQuestaoId());
-            String nome=ficha==null ? item.getTopico() : ficha.getTopico();
+            String nome=ficha==null ? item.getTopico() : ficha.topico();
             if (topico==null || topico.isBlank() || nome.equals(topico))
                 porTopico.computeIfAbsent(nome, k -> new ArrayList<>()).add(item);
         }
@@ -181,9 +175,9 @@ public class CadernoService {
                 if (item.paraRevisar(hoje)) {
                     paraHoje++;
                 }
-                ProvaQuestao questao = questoes.get(item.getProvaQuestaoId());
-                lista.add(new CadernoDTO.Item(item.getId(), resumir(questao.getStatement()),
-                        questao.getProva().getTitulo(), item.getCaixa(), item.getAcertosSeguidos(),
+                QuestaoAplicada questao = questoes.get(item.getProvaQuestaoId());
+                lista.add(new CadernoDTO.Item(item.getId(), resumir(questao.enunciado()),
+                        questao.provaTitulo(), item.getCaixa(), item.getAcertosSeguidos(),
                         item.getProximaRevisao(), item.getErros()));
             }
             totalHoje += paraHoje;
@@ -198,22 +192,18 @@ public class CadernoService {
      * Questão a mostrar. Se a prova foi editada (ids novos) ou excluída, procura outra questão com a mesma origem;
      * sem origem, o item sai do caderno.
      */
-    private ProvaQuestao questaoAtual(CadernoItem item) {
-        Optional<ProvaQuestao> questao = provaQuestoes.findById(item.getProvaQuestaoId());
-        if (questao.isEmpty() && item.getOrigemId() != null) {
-            questao = provaQuestoes.findFirstByOrigem_Id(item.getOrigemId());
-            questao.ifPresent(q -> item.trocarQuestao(q.getId()));
+    private QuestaoAplicada questaoAtual(CadernoItem item, Map<UUID, QuestaoAplicada> questoes) {
+        QuestaoAplicada questao = questoes.get(item.getProvaQuestaoId());
+        if (questao == null && item.getOrigemId() != null) {
+            questao = questoesAplicadas.porOrigem(item.getOrigemId()).orElse(null);
+            if (questao != null) {
+                item.trocarQuestao(questao.id());
+            }
         }
-        if (questao.isEmpty()) {
+        if (questao == null) {
             itens.delete(item);
-            return null;
         }
-        return questao.get();
-    }
-
-    /** No modo prova, o erro só aparece no dia em que o gabarito é liberado. */
-    private LocalDate visivelAPartir(Prova prova) {
-        return prova.gabaritoVisivelAPartir(clock);
+        return questao;
     }
 
     private LocalDate hoje() {
@@ -228,10 +218,10 @@ public class CadernoService {
         return limpo.length() <= TAMANHO_ENUNCIADO ? limpo : limpo.substring(0, TAMANHO_ENUNCIADO - 1) + "…";
     }
 
-    private static UUID exigirAluno(Student current) {
+    private static UUID exigirAluno(UUID current) {
         if (current == null) {
-            throw new ProvaAccessDeniedException("Apenas alunos têm caderno de erros");
+            throw new AcessoNegadoException("Apenas alunos têm caderno de erros");
         }
-        return current.getId();
+        return current;
     }
 }

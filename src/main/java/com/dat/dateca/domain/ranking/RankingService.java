@@ -1,10 +1,10 @@
 package com.dat.dateca.domain.ranking;
 
-import com.dat.dateca.domain.friendship.FriendshipRepository;
-import com.dat.dateca.domain.friendship.FriendshipStatus;
-import com.dat.dateca.domain.student.Student;
-import com.dat.dateca.domain.student.StudentRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.dat.dateca.academico.contracts.PerfisDeAlunos;
+import com.dat.dateca.academico.contracts.PontuacaoDeAlunos;
+import com.dat.dateca.shared.erro.AcessoNegadoException;
+import com.dat.dateca.social.contracts.Amizades;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -15,35 +15,27 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class RankingService {
+    private final PerfisDeAlunos perfis;
+    private final PontuacaoDeAlunos pontuacao;
+    private final Amizades amizades;
 
-    @Autowired
-    private StudentRepository studentRepository;
+    public RankingResponseDTO getFriendsRanking(UUID aluno, Pageable pageable) {
+        if (aluno == null) throw new AcessoNegadoException("Apenas alunos participam do ranking");
+        List<UUID> participantes = new ArrayList<>(amizades.amigosDe(aluno));
+        participantes.add(aluno);
 
-    @Autowired
-    private FriendshipRepository friendshipRepository;
-
-    public RankingResponseDTO getFriendsRanking(Student current, Pageable pageable) {
-        List<UUID> participantIds = new ArrayList<>(
-                friendshipRepository.findFriendIds(current.getId(), FriendshipStatus.ACCEPTED));
-        participantIds.add(current.getId());
-
-        Page<StudentRepository.RankingProjection> page = studentRepository.findRankingByIds(participantIds, pageable);
-
-        long offset = pageable.getOffset();
-        List<StudentRepository.RankingProjection> projections = page.getContent();
-        List<RankingItemDTO> items = new ArrayList<>(projections.size());
-        for (int i = 0; i < projections.size(); i++) {
-            StudentRepository.RankingProjection projection = projections.get(i);
-            items.add(new RankingItemDTO((int) (offset + i + 1), projection.getId(), projection.getName(), projection.getPoints()));
+        var pagina = pontuacao.ranking(participantes, pageable.getPageNumber(), pageable.getPageSize());
+        List<RankingItemDTO> itens = new ArrayList<>(pagina.alunos().size());
+        for (var perfil : pagina.alunos()) {
+            itens.add(new RankingItemDTO((int) (pageable.getOffset() + itens.size() + 1), perfil.id(), perfil.nome(),
+                    perfil.pontos()));
         }
-        Page<RankingItemDTO> rankingPage = new PageImpl<>(items, pageable, page.getTotalElements());
+        Page<RankingItemDTO> ranking = new PageImpl<>(itens, pageable, pagina.total());
 
-        long higherRanked = studentRepository.countHigherRankedAmong(
-                participantIds, current.getPoints(), current.getRegistrationNumber());
-        CurrentUserRankingDTO currentUserRanking = new CurrentUserRankingDTO(
-                current.getId(), (int) (higherRanked + 1), current.getPoints());
-
-        return new RankingResponseDTO(currentUserRanking, rankingPage);
+        var atual = perfis.perfil(aluno).orElseThrow();
+        return new RankingResponseDTO(new CurrentUserRankingDTO(aluno, pontuacao.posicao(atual, participantes),
+                atual.pontos()), ranking);
     }
 }

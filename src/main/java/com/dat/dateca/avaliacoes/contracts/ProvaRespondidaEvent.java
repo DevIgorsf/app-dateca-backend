@@ -1,9 +1,9 @@
-package com.dat.dateca.domain.prova;
+package com.dat.dateca.avaliacoes.contracts;
 
 import java.util.UUID;
 
 /**
- * Publicado por {@link ProvaService#responder} depois de salvar a submissão, ainda dentro da transação.
+ * Publicado depois de salvar a submissão, ainda dentro da transação que a gravou.
  * Listeners síncronos ({@code @EventListener}) gravam dados derivados de forma atômica; os que só reagem
  * (notificações) usam {@code @TransactionalEventListener} e rodam após o commit.
  */

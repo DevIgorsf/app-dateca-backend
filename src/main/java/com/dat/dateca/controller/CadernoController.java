@@ -6,7 +6,8 @@ import com.dat.dateca.domain.caderno.CadernoService;
 import com.dat.dateca.domain.caderno.RevisaoForm;
 import com.dat.dateca.domain.caderno.RevisaoResultadoDTO;
 import com.dat.dateca.domain.caderno.RevisoesHojeDTO;
-import com.dat.dateca.domain.student.StudentService;
+import com.dat.dateca.academico.contracts.AlunosDaConta;
+import com.dat.dateca.identidade.contracts.ContaAutenticada;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,26 +27,26 @@ import java.util.UUID;
 public class CadernoController {
 
     private final CadernoService cadernoService;
-    private final StudentService studentService;
+    private final AlunosDaConta alunos;
 
     @GetMapping
-    public CadernoDTO listar(@RequestParam(required = false) String topico) {
-        return cadernoService.listar(studentService.getAuthenticatedStudent(), topico);
+    public CadernoDTO listar(ContaAutenticada conta, @RequestParam(required = false) String topico) {
+        return cadernoService.listar(alunos.idDoAluno(conta), topico);
     }
 
     /** Leve, para o contador do painel. */
     @GetMapping("/resumo")
-    public CadernoResumoDTO resumo() {
-        return cadernoService.resumo(studentService.getAuthenticatedStudent());
+    public CadernoResumoDTO resumo(ContaAutenticada conta) {
+        return cadernoService.resumo(alunos.idDoAluno(conta));
     }
 
     @GetMapping("/revisoes")
-    public RevisoesHojeDTO revisoesDeHoje() {
-        return cadernoService.revisoesDeHoje(studentService.getAuthenticatedStudent());
+    public RevisoesHojeDTO revisoesDeHoje(ContaAutenticada conta) {
+        return cadernoService.revisoesDeHoje(alunos.idDoAluno(conta));
     }
 
     @PostMapping("/{itemId}/revisao")
-    public RevisaoResultadoDTO revisar(@PathVariable UUID itemId, @RequestBody @Valid RevisaoForm form) {
-        return cadernoService.revisar(itemId, form, studentService.getAuthenticatedStudent());
+    public RevisaoResultadoDTO revisar(ContaAutenticada conta, @PathVariable UUID itemId, @RequestBody @Valid RevisaoForm form) {
+        return cadernoService.revisar(itemId, form, alunos.idDoAluno(conta));
     }
 }

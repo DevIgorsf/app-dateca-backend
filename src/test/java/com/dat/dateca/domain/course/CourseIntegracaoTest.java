@@ -61,13 +61,13 @@ class CourseIntegracaoTest {
         var conta = new com.dat.dateca.domain.user.User(null, maria.getRegistrationNumber().toString(), "teste",
                 com.dat.dateca.domain.user.RoleEnum.PROFESSOR);
         em.persist(conta);
-        maria.vincular(conta);
+        maria.vincular(conta.getId());
         materias.createCourse(new CourseForm(null, codigo(), "Redes", 3, List.of(maria)));
         materias.createCourse(new CourseForm(null, codigo(), "Algoritmos", 1, List.of(professor("João"))));
         em.flush();
         em.clear();
 
-        var daMaria = materias.getCourseByProfessor(String.valueOf(maria.getRegistrationNumber()));
+        var daMaria = materias.getCourseByProfessor(conta.getId());
 
         assertThat(daMaria).extracting(CourseDTO::name).containsExactly("Redes");
     }

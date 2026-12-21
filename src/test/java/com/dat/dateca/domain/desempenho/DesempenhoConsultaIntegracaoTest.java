@@ -1,9 +1,10 @@
 package com.dat.dateca.domain.desempenho;
 
+import com.dat.dateca.Contas;
 import com.dat.dateca.domain.prova.Prova;
-import com.dat.dateca.domain.prova.ProvaAccessDeniedException;
+import com.dat.dateca.shared.erro.AcessoNegadoException;
 import com.dat.dateca.domain.prova.ProvaForm;
-import com.dat.dateca.domain.prova.ProvaInvalidaException;
+import com.dat.dateca.shared.erro.RequisicaoInvalidaException;
 import com.dat.dateca.domain.prova.ProvaQuestaoForm;
 import com.dat.dateca.domain.prova.ProvaRepository;
 import com.dat.dateca.domain.prova.ProvaResponderForm;
@@ -50,12 +51,12 @@ class DesempenhoConsultaIntegracaoTest {
         responder(prova, ana, 'A');
         responder(prova, bia, 'B');
 
-        var daAna = topico(consulta.evolucaoDoAluno(ana, 4), "Álgebra " + sufixo);
+        var daAna = topico(consulta.evolucaoDoAluno(ana.getId(), 4), "Álgebra " + sufixo);
         assertThat(daAna.total()).isEqualTo(1);
         assertThat(daAna.taxa()).isEqualTo(1.0);
         assertThat(daAna.alunos()).isEqualTo(1);
 
-        var daTurma = topico(consulta.evolucaoDaTurma(usuario(RoleEnum.ADMIN, 1L), 4, prova.getId(), null),
+        var daTurma = topico(consulta.evolucaoDaTurma(com.dat.dateca.Contas.de(usuario(RoleEnum.ADMIN, 1L)), 4, prova.getId(), null),
                 "Álgebra " + sufixo);
         assertThat(daTurma.total()).isEqualTo(2);
         assertThat(daTurma.taxa()).isEqualTo(0.5);
@@ -72,30 +73,30 @@ class DesempenhoConsultaIntegracaoTest {
         responder(deOutro, ana, 'A');
         User professor = usuario(RoleEnum.PROFESSOR, 777001L);
 
-        var evolucao = consulta.evolucaoDaTurma(professor, 4, null, null);
+        var evolucao = consulta.evolucaoDaTurma(Contas.de(professor), 4, null, null);
 
         assertThat(evolucao.topicos()).extracting(EvolucaoDTO.Topico::topico)
                 .contains("Física " + sufixo).doesNotContain("Química " + sufixo);
-        assertThat(consulta.provasDaTurma(professor)).extracting(ProvaFiltroDTO::id)
+        assertThat(consulta.provasDaTurma(Contas.de(professor))).extracting(ProvaFiltroDTO::id)
                 .contains(dele.getId()).doesNotContain(deOutro.getId());
-        assertThatThrownBy(() -> consulta.evolucaoDaTurma(professor, 4, deOutro.getId(), null))
-                .isInstanceOf(ProvaAccessDeniedException.class);
+        assertThatThrownBy(() -> consulta.evolucaoDaTurma(Contas.de(professor), 4, deOutro.getId(), null))
+                .isInstanceOf(AcessoNegadoException.class);
     }
 
     @Test
     void professorSemProvasImportadasRecebeEvolucaoVazia() {
-        var evolucao = consulta.evolucaoDaTurma(usuario(RoleEnum.PROFESSOR, 777999L), 4, null, null);
+        var evolucao = consulta.evolucaoDaTurma(com.dat.dateca.Contas.de(usuario(RoleEnum.PROFESSOR, 777999L)), 4, null, null);
 
         assertThat(evolucao.topicos()).isEmpty();
     }
 
     @Test
     void recusaQuemNaoEhAlunoEPeriodoInvalido() {
-        assertThatThrownBy(() -> consulta.evolucaoDoAluno(null, 4)).isInstanceOf(ProvaAccessDeniedException.class);
-        assertThatThrownBy(() -> consulta.evolucaoDaTurma(usuario(RoleEnum.STUDENT, 1L), 4, null, null))
-                .isInstanceOf(ProvaAccessDeniedException.class);
-        assertThatThrownBy(() -> consulta.evolucaoDoAluno(aluno(990000604L), 53))
-                .isInstanceOf(ProvaInvalidaException.class);
+        assertThatThrownBy(() -> consulta.evolucaoDoAluno(null, 4)).isInstanceOf(AcessoNegadoException.class);
+        assertThatThrownBy(() -> consulta.evolucaoDaTurma(com.dat.dateca.Contas.de(usuario(RoleEnum.STUDENT, 1L)), 4, null, null))
+                .isInstanceOf(AcessoNegadoException.class);
+        assertThatThrownBy(() -> consulta.evolucaoDoAluno(aluno(990000604L).getId(), 53))
+                .isInstanceOf(RequisicaoInvalidaException.class);
     }
 
     private Student aluno(long matricula) {

@@ -1,6 +1,6 @@
 package com.dat.dateca.domain.friendship;
 
-import com.dat.dateca.domain.student.Student;
+import com.dat.dateca.academico.contracts.PerfilAluno;
 
 import java.util.UUID;
 
@@ -11,11 +11,11 @@ public record UserSearchDTO(
         long friendsCount,
         RelationshipStatus relationshipStatus
 ) {
-    public UserSearchDTO(Student student, long friendsCount, RelationshipStatus relationshipStatus) {
+    public UserSearchDTO(PerfilAluno student, long friendsCount, RelationshipStatus relationshipStatus) {
         this(
-                student.getId(),
-                student.getRegistrationNumber(),
-                student.getName(),
+                student.id(),
+                student.matricula(),
+                student.nome(),
                 friendsCount,
                 relationshipStatus
         );

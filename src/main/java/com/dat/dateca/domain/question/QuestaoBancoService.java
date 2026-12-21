@@ -1,9 +1,9 @@
 package com.dat.dateca.domain.question;
 
+import com.dat.dateca.identidade.contracts.ContaAutenticada;
 import com.dat.dateca.questoes.contracts.OrigemQuestao;
 import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.dat.dateca.domain.Pagina;
-import com.dat.dateca.domain.user.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -69,9 +69,9 @@ public class QuestaoBancoService {
             """;
 
     @Transactional(readOnly = true)
-    public Resultado listar(User usuario, int page, int size, String sort, String busca, String materia,
+    public Resultado listar(ContaAutenticada usuario, int page, int size, String sort, String busca, String materia,
                             String dificuldade, String origem) {
-        boolean admin = switch (usuario.getRoles()) {
+        boolean admin = switch (usuario.papel()) {
             case ADMIN -> true;
             case PROFESSOR -> false;
             default -> throw new AccessDeniedException("Acesso restrito ao painel");
@@ -94,7 +94,7 @@ public class QuestaoBancoService {
             default -> ordem.getProperty();
         };
         var params = new MapSqlParameterSource()
-                .addValue("admin", admin).addValue("usuario", usuario.getId())
+                .addValue("admin", admin).addValue("usuario", usuario.contaId())
                 .addValue("minimo", CalibracaoDificuldade.MINIMO_RESPOSTAS)
                 .addValue("facil", CalibracaoDificuldade.LIMITE_FACIL)
                 .addValue("media", CalibracaoDificuldade.LIMITE_DIFICIL)

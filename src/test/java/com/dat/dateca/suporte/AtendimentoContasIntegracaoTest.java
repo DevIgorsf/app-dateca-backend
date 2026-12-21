@@ -194,11 +194,11 @@ class AtendimentoContasIntegracaoTest {
             em.persist(usuario);
             if (papel == RoleEnum.STUDENT) {
                 var perfil = new Student(null, matricula, "Aluno " + matricula, null, contato, 1, 0);
-                perfil.vincular(usuario);
+                perfil.vincular(usuario.getId());
                 em.persist(perfil);
             } else if (papel == RoleEnum.PROFESSOR) {
                 var perfil = new Professor(new ProfessorCreate(matricula, "Docente", null, contato));
-                perfil.vincular(usuario);
+                perfil.vincular(usuario.getId());
                 em.persist(perfil);
             }
             return usuario;

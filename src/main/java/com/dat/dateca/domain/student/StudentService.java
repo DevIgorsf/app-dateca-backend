@@ -1,14 +1,10 @@
 package com.dat.dateca.domain.student;
 
 import com.dat.dateca.domain.Pagina;
+import com.dat.dateca.identidade.contracts.CadastroDeContas;
 
 
-import com.dat.dateca.domain.user.RoleEnum;
-import com.dat.dateca.domain.user.User;
-import com.dat.dateca.domain.user.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,10 +18,7 @@ public class StudentService {
     private StudentRepository studentRepository;
 
     @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private PasswordEncoder encoder;
+    private CadastroDeContas contas;
 
     @org.springframework.transaction.annotation.Transactional
     public StudentDTO cadastroAluno(StudentRegistration cadastro) {
@@ -33,12 +26,7 @@ public class StudentService {
         var student = new Student(studentCadastro);
         studentRepository.save(student);
 
-        User usuario = new User();
-        usuario.setLogin(studentCadastro.registrationNumber().toString());
-        usuario.setPassword(encoder.encode(cadastro.password()));
-        usuario.setRoles(RoleEnum.STUDENT);
-        userRepository.save(usuario);
-        student.vincular(usuario);
+        student.vincular(contas.criarAluno(studentCadastro.registrationNumber().toString(), cadastro.password()));
 
         return new StudentDTO(student);
     }
@@ -50,9 +38,9 @@ public class StudentService {
         return new Pagina<>(resultado.map(StudentDTO::new));
     }
 
-    public List<StudentWithIndex> rankingStudent(String registrationNumber) {
+    public List<StudentWithIndex> rankingStudent(long contaId) {
         List<Student> allStudents = studentRepository.findAllByOrderByPointsDesc();
-        Student student = studentRepository.findByUserLogin(registrationNumber);
+        Student student = studentRepository.findByUsuarioId(contaId);
 
         if (student == null) {
             return null;
@@ -83,14 +71,14 @@ public class StudentService {
     }
 
 
-    public Student getPerfil(String registrationNumber) {
-        Student student = studentRepository.findByUserLogin(registrationNumber);
+    public Student getPerfil(long contaId) {
+        Student student = studentRepository.findByUsuarioId(contaId);
         if (student == null) throw new jakarta.persistence.EntityNotFoundException("Aluno sem vínculo acadêmico.");
         return student;
     }
 
-    public StudentDTO updatePerfil(String registrationNumber,StudentCadastro studentCadastro) {
-        Student student = getPerfil(registrationNumber);
+    public StudentDTO updatePerfil(long contaId, StudentCadastro studentCadastro) {
+        Student student = getPerfil(contaId);
 
         student.update(studentCadastro);
         studentRepository.save(student);
@@ -100,15 +88,5 @@ public class StudentService {
 
     public Long getStudentData() {
         return studentRepository.count();
-    }
-
-    /** Aluno logado, ou {@code null} quando o usuário é administrador ou professor. */
-    public Student getAuthenticatedStudent() {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        User user = (User) principal;
-        if (user.getRoles() != RoleEnum.STUDENT) {
-            return null;
-        }
-        return studentRepository.findByUserLogin(user.getLogin());
     }
 }

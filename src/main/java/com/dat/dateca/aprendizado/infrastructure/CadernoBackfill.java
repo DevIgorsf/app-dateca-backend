@@ -1,10 +1,12 @@
-package com.dat.dateca.domain.caderno;
+package com.dat.dateca.aprendizado.infrastructure;
 
+import com.dat.dateca.avaliacoes.contracts.QuestoesAplicadas;
+import com.dat.dateca.domain.caderno.CadernoItem;
+import com.dat.dateca.domain.caderno.CadernoItemRepository;
+import com.dat.dateca.domain.caderno.CadernoService;
 import com.dat.dateca.domain.desempenho.DesempenhoQuestao;
 import com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository;
 import com.dat.dateca.domain.desempenho.FonteDesempenho;
-import com.dat.dateca.domain.prova.Prova;
-import com.dat.dateca.domain.prova.ProvaQuestaoRepository;
 import com.dat.dateca.infra.job.ExecucaoUnica;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -19,8 +21,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.time.Clock;
-import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -43,10 +43,9 @@ class CadernoBackfill implements ApplicationRunner {
     private final ExecucaoUnica execucaoUnica;
     private final DesempenhoQuestaoRepository desempenho;
     private final CadernoItemRepository itens;
-    private final ProvaQuestaoRepository provaQuestoes;
+    private final QuestoesAplicadas questoes;
     private final CadernoService cadernoService;
     private final TransactionTemplate transacao;
-    private final Clock clock;
 
     @Override
     public void run(ApplicationArguments args) {
@@ -72,18 +71,13 @@ class CadernoBackfill implements ApplicationRunner {
             if (linha.isAcertou() || itens.findByStudentIdAndChaveQuestao(linha.getStudentId(), chave).isPresent()) {
                 continue;
             }
-            var questao = provaQuestoes.findById(linha.getProvaQuestaoId());
+            var questao = questoes.porId(linha.getProvaQuestaoId());
             if (questao.isEmpty()) {
                 continue;
             }
-            cadernoService.registrarErro(linha, visivelAPartir(questao.get().getProva()));
+            cadernoService.registrarErro(linha, questao.get().gabaritoVisivelEm());
             criados++;
         }
         log.info("Backfill do caderno de erros: {} questões lidas, {} itens criados", ultimaPorQuestao.size(), criados);
-    }
-
-    private LocalDate visivelAPartir(Prova prova) {
-        return prova.isGabaritoDisponivel(clock) || prova.getGabaritoLiberadoEm() == null
-                ? null : prova.getGabaritoLiberadoEm().toLocalDate();
     }
 }

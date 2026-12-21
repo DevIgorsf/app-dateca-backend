@@ -62,7 +62,7 @@ class SimuladoIntegracaoTest {
         responder(respondida, aluno);
         responder(modoProvaRespondida, aluno);
 
-        SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 50, null), aluno);
+        SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 50, null), aluno.getId());
 
         assertThat(simulado.questoes()).extracting(SimuladoDTO.Questao::origem)
                 .containsExactlyInAnyOrder("Encerrada", "Respondida");
@@ -70,7 +70,7 @@ class SimuladoIntegracaoTest {
             assertThat(q.correctAnswer()).isNull();
             assertThat(q.correta()).isNull();
         });
-        assertThat(simuladoService.opcoes(aluno, disciplina).questoesDisponiveis()).isEqualTo(2);
+        assertThat(simuladoService.opcoes(aluno.getId(), disciplina).questoesDisponiveis()).isEqualTo(2);
         assertThat(encerrada.isPublicada()).isTrue();
     }
 
@@ -79,7 +79,7 @@ class SimuladoIntegracaoTest {
         Student aluno = aluno(990000802L);
         prova("Ativa", hoje.plusDays(2), false);
 
-        assertThatThrownBy(() -> simuladoService.criar(new SimuladoForm(disciplina, null, 10, null), aluno))
+        assertThatThrownBy(() -> simuladoService.criar(new SimuladoForm(disciplina, null, 10, null), aluno.getId()))
                 .isInstanceOf(SimuladoConflitoException.class);
     }
 
@@ -87,12 +87,12 @@ class SimuladoIntegracaoTest {
     void dentroDoTempoValemAsRespostasEnviadasEDesempenhoEGravado() {
         Student aluno = aluno(990000803L);
         prova("Encerrada", hoje.minusDays(1), false);
-        SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 10, 20), aluno);
+        SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 10, 20), aluno.getId());
         UUID questao = simulado.questoes().getFirst().questao().id();
         long submissoesAntes = submissoes.count();
 
         SimuladoDTO finalizado = simuladoService.finalizar(simulado.id(),
-                new ProvaRascunhoForm(List.of(new ProvaRespostaForm(questao, 'A'))), aluno);
+                new ProvaRascunhoForm(List.of(new ProvaRespostaForm(questao, 'A'))), aluno.getId());
 
         assertThat(finalizado.finalizado()).isTrue();
         assertThat(finalizado.envioAutomatico()).isFalse();
@@ -100,7 +100,7 @@ class SimuladoIntegracaoTest {
         assertThat(finalizado.questoes().getFirst().correctAnswer()).isEqualTo('A');
         assertThat(desempenho.findByFonteAndReferenciaId(FonteDesempenho.SIMULADO, simulado.id())).hasSize(1);
         assertThat(submissoes.count()).as("simulado não gera submissão de prova").isEqualTo(submissoesAntes);
-        assertThatThrownBy(() -> simuladoService.finalizar(simulado.id(), new ProvaRascunhoForm(List.of()), aluno))
+        assertThatThrownBy(() -> simuladoService.finalizar(simulado.id(), new ProvaRascunhoForm(List.of()), aluno.getId()))
                 .isInstanceOf(SimuladoConflitoException.class);
     }
 
@@ -108,18 +108,18 @@ class SimuladoIntegracaoTest {
     void depoisDoTempoValeSoORascunho() {
         Student aluno = aluno(990000804L);
         prova("Encerrada", hoje.minusDays(1), false);
-        SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 10, 20), aluno);
+        SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 10, 20), aluno.getId());
         UUID questao = simulado.questoes().getFirst().questao().id();
         simuladoService.salvarRascunho(simulado.id(),
-                new ProvaRascunhoForm(List.of(new ProvaRespostaForm(questao, 'B'))), aluno);
+                new ProvaRascunhoForm(List.of(new ProvaRespostaForm(questao, 'B'))), aluno.getId());
 
         acabarOTempo(simulado.id(), PrazoResposta.TOLERANCIA.plusSeconds(1));
 
         assertThatThrownBy(() -> simuladoService.salvarRascunho(simulado.id(),
-                new ProvaRascunhoForm(List.of(new ProvaRespostaForm(questao, 'A'))), aluno))
+                new ProvaRascunhoForm(List.of(new ProvaRespostaForm(questao, 'A'))), aluno.getId()))
                 .isInstanceOf(SimuladoConflitoException.class);
         SimuladoDTO finalizado = simuladoService.finalizar(simulado.id(),
-                new ProvaRascunhoForm(List.of(new ProvaRespostaForm(questao, 'A'))), aluno);
+                new ProvaRascunhoForm(List.of(new ProvaRespostaForm(questao, 'A'))), aluno.getId());
         assertThat(finalizado.envioAutomatico()).isTrue();
         assertThat(finalizado.acertos()).isZero();
         assertThat(finalizado.questoes().getFirst().respostaEscolhida()).isEqualTo('B');
@@ -129,13 +129,13 @@ class SimuladoIntegracaoTest {
     void dentroDaToleranciaAindaAceitaAsRespostas() {
         Student aluno = aluno(990000805L);
         prova("Encerrada", hoje.minusDays(1), false);
-        SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 10, 20), aluno);
+        SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 10, 20), aluno.getId());
         UUID questao = simulado.questoes().getFirst().questao().id();
 
         acabarOTempo(simulado.id(), PrazoResposta.TOLERANCIA.minusSeconds(5));
 
         SimuladoDTO finalizado = simuladoService.finalizar(simulado.id(),
-                new ProvaRascunhoForm(List.of(new ProvaRespostaForm(questao, 'A'))), aluno);
+                new ProvaRascunhoForm(List.of(new ProvaRespostaForm(questao, 'A'))), aluno.getId());
         assertThat(finalizado.envioAutomatico()).isFalse();
         assertThat(finalizado.acertos()).isEqualTo(1);
     }
@@ -144,11 +144,11 @@ class SimuladoIntegracaoTest {
     void simuladoVencidoEEnviadoUmaVezSoEAoAbrir() {
         Student aluno = aluno(990000806L);
         prova("Encerrada", hoje.minusDays(1), false);
-        SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 10, 20), aluno);
+        SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 10, 20), aluno.getId());
         acabarOTempo(simulado.id(), Duration.ofMinutes(2));
 
         assertThat(simulados.idsVencidos(Instant.now().minus(PrazoResposta.TOLERANCIA))).contains(simulado.id());
-        SimuladoDTO aberto = simuladoService.buscar(simulado.id(), aluno);
+        SimuladoDTO aberto = simuladoService.buscar(simulado.id(), aluno.getId());
         assertThat(aberto.finalizado()).isTrue();
         assertThat(aberto.envioAutomatico()).isTrue();
         assertThat(simuladoService.finalizarSeVencido(simulado.id())).isFalse();
@@ -161,19 +161,19 @@ class SimuladoIntegracaoTest {
         Student ana = aluno(990000807L);
         Student bia = aluno(990000808L);
         prova("Encerrada", hoje.minusDays(1), false);
-        SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 10, null), ana);
+        SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 10, null), ana.getId());
 
-        assertThatThrownBy(() -> simuladoService.buscar(simulado.id(), bia))
+        assertThatThrownBy(() -> simuladoService.buscar(simulado.id(), bia.getId()))
                 .isInstanceOf(EntityNotFoundException.class);
-        assertThatThrownBy(() -> simuladoService.refazer(simulado.id(), bia))
+        assertThatThrownBy(() -> simuladoService.refazer(simulado.id(), bia.getId()))
                 .isInstanceOf(EntityNotFoundException.class);
 
-        SimuladoDTO refeito = simuladoService.refazer(simulado.id(), ana);
+        SimuladoDTO refeito = simuladoService.refazer(simulado.id(), ana.getId());
         assertThat(refeito.id()).isNotEqualTo(simulado.id());
         assertThat(refeito.questoes()).extracting(q -> q.questao().id())
                 .containsExactlyElementsOf(simulado.questoes().stream().map(q -> q.questao().id()).toList());
-        assertThat(simuladoService.listar(ana)).hasSize(2);
-        assertThat(simuladoService.listar(bia)).isEmpty();
+        assertThat(simuladoService.listar(ana.getId())).hasSize(2);
+        assertThat(simuladoService.listar(bia.getId())).isEmpty();
     }
 
     private void acabarOTempo(UUID simulado, Duration atraso) {

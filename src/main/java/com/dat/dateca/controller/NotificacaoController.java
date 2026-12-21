@@ -1,8 +1,10 @@
 package com.dat.dateca.controller;
 
+import java.util.UUID;
 import com.dat.dateca.domain.notificacao.NotificacaoDTO;
 import com.dat.dateca.domain.notificacao.NotificacaoService;
-import com.dat.dateca.domain.student.StudentService;
+import com.dat.dateca.avisos.contracts.DestinatarioDaConta;
+import com.dat.dateca.identidade.contracts.ContaAutenticada;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,27 +24,31 @@ import java.util.Map;
 public class NotificacaoController {
 
     private final NotificacaoService notificacaoService;
-    private final StudentService studentService;
+    private final DestinatarioDaConta destinatarios;
+
+    private UUID destinatario(ContaAutenticada conta) {
+        return destinatarios.destinatario(conta).orElse(null);
+    }
 
     @GetMapping
-    public List<NotificacaoDTO> listar(@RequestParam(required = false) Integer limite) {
-        return notificacaoService.listar(studentService.getAuthenticatedStudent(), limite);
+    public List<NotificacaoDTO> listar(ContaAutenticada conta, @RequestParam(required = false) Integer limite) {
+        return notificacaoService.listar(destinatario(conta), limite);
     }
 
     @GetMapping("/nao-lidas/contagem")
-    public Map<String, Long> contarNaoLidas() {
-        return Map.of("naoLidas", notificacaoService.contarNaoLidas(studentService.getAuthenticatedStudent()));
+    public Map<String, Long> contarNaoLidas(ContaAutenticada conta) {
+        return Map.of("naoLidas", notificacaoService.contarNaoLidas(destinatario(conta)));
     }
 
     @PostMapping("/{id}/lida")
-    public ResponseEntity<Void> marcarLida(@PathVariable Long id) {
-        notificacaoService.marcarLida(id, studentService.getAuthenticatedStudent());
+    public ResponseEntity<Void> marcarLida(ContaAutenticada conta, @PathVariable Long id) {
+        notificacaoService.marcarLida(id, destinatario(conta));
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/lidas")
-    public ResponseEntity<Void> marcarTodasLidas() {
-        notificacaoService.marcarTodasLidas(studentService.getAuthenticatedStudent());
+    public ResponseEntity<Void> marcarTodasLidas(ContaAutenticada conta) {
+        notificacaoService.marcarTodasLidas(destinatario(conta));
         return ResponseEntity.noContent().build();
     }
 }

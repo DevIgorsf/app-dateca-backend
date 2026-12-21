@@ -1,5 +1,6 @@
 package com.dat.dateca.domain.prova;
 
+import com.dat.dateca.avaliacoes.contracts.QuestaoAplicada;
 import com.dat.dateca.exam.domain.ExamQuestion;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -89,10 +90,8 @@ public class ProvaQuestao {
         return texto != null && !texto.isBlank();
     }
 
-    /** A anulação concede o ponto inclusive a quem deixou em branco. */
     public boolean acertou(Character escolhida) {
-        return anulada || escolhida != null && correctAnswer != null
-                && Character.toUpperCase(correctAnswer) == Character.toUpperCase(escolhida);
+        return QuestaoAplicada.acertou(anulada, correctAnswer, escolhida);
     }
 
     public void vincularOrigem(ExamQuestion origem) {
@@ -112,7 +111,7 @@ public class ProvaQuestao {
         this.ordem = ordem;
     }
 
-    public static final String SEM_TOPICO = "Sem tópico";
+    public static final String SEM_TOPICO = QuestaoAplicada.SEM_TOPICO;
 
     /** Tópico da questão importada; senão a disciplina da prova; senão {@value #SEM_TOPICO}. */
     public String topico() {

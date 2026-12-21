@@ -21,4 +21,8 @@ public interface ProvaSubmissaoRepository extends JpaRepository<ProvaSubmissao, 
     /** Traz as respostas na mesma consulta: o relatório lê todas. */
     @EntityGraph(attributePaths = "respostas")
     List<ProvaSubmissao> findWithRespostasByProva_Id(UUID provaId);
+
+    @org.springframework.data.jpa.repository.Query("select s.id from ProvaSubmissao s where s.id > :cursor order by s.id")
+    List<UUID> idsDepoisDe(@org.springframework.data.repository.query.Param("cursor") UUID cursor,
+                           org.springframework.data.domain.Limit limite);
 }

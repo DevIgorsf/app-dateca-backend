@@ -7,13 +7,11 @@ import com.dat.dateca.domain.course.CourseDTO;
 import com.dat.dateca.domain.course.CourseForm;
 import com.dat.dateca.domain.course.CourseService;
 import com.dat.dateca.domain.course.CourseUpdate;
-import com.dat.dateca.domain.user.User;
-import jakarta.servlet.http.HttpServletRequest;
+import com.dat.dateca.identidade.contracts.ContaAutenticada;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -53,10 +51,8 @@ public class CourseController {
     }
 
     @GetMapping("/professor")
-    public ResponseEntity<List<CourseDTO>> getCourseByProfessor(HttpServletRequest request) {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        String registrationNumber = ((User)principal).getLogin();
-        return ResponseEntity.status(HttpStatus.OK).body(courseService.getCourseByProfessor(registrationNumber));
+    public ResponseEntity<List<CourseDTO>> getCourseByProfessor(ContaAutenticada conta) {
+        return ResponseEntity.status(HttpStatus.OK).body(courseService.getCourseByProfessor(conta.contaId()));
     }
 
     @GetMapping("/dados")

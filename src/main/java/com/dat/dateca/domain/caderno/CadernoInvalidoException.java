@@ -1,6 +1,8 @@
 package com.dat.dateca.domain.caderno;
 
-public class CadernoInvalidoException extends RuntimeException {
+import com.dat.dateca.shared.erro.RequisicaoInvalidaException;
+
+public class CadernoInvalidoException extends RequisicaoInvalidaException {
     public CadernoInvalidoException(String message) {
         super(message);
     }

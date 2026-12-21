@@ -1,7 +1,9 @@
-package com.dat.dateca.domain.desempenho;
+package com.dat.dateca.aprendizado.infrastructure;
 
-import com.dat.dateca.domain.prova.ProvaSubmissao;
-import com.dat.dateca.domain.prova.ProvaSubmissaoRepository;
+import com.dat.dateca.avaliacoes.contracts.EntregasDeProva;
+import com.dat.dateca.domain.desempenho.DesempenhoService;
+import java.util.List;
+import java.util.UUID;
 import com.dat.dateca.infra.job.ExecucaoUnica;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
@@ -10,9 +12,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
@@ -32,7 +31,7 @@ class DesempenhoBackfill implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(DesempenhoBackfill.class);
 
     private final ExecucaoUnica execucaoUnica;
-    private final ProvaSubmissaoRepository submissaoRepository;
+    private final EntregasDeProva entregas;
     private final DesempenhoService desempenhoService;
     private final EntityManager entityManager;
 
@@ -45,21 +44,21 @@ class DesempenhoBackfill implements ApplicationRunner {
         int submissoes = 0;
         int linhas = 0;
         int ignoradas = 0;
-        Page<ProvaSubmissao> pagina;
-        int numero = 0;
-        do {
-            pagina = submissaoRepository.findAll(PageRequest.of(numero++, TAMANHO_PAGINA, Sort.by("id")));
-            for (ProvaSubmissao submissao : pagina) {
-                int gravadas = desempenhoService.registrarSubmissao(submissao);
+        List<UUID> pagina;
+        UUID cursor = null;
+        while (!(pagina = entregas.depoisDe(cursor, TAMANHO_PAGINA)).isEmpty()) {
+            for (UUID id : pagina) {
+                int gravadas = entregas.entrega(id).map(desempenhoService::registrarEntrega).orElse(0);
                 submissoes++;
                 linhas += gravadas;
                 if (gravadas == 0) {
                     ignoradas++;
                 }
             }
+            cursor = pagina.getLast();
             entityManager.flush();
             entityManager.clear();
-        } while (pagina.hasNext());
+        }
         log.info("Backfill de desempenho: {} submissões lidas, {} linhas gravadas, {} submissões sem linhas "
                 + "(já registradas ou de provas editadas depois da resposta)", submissoes, linhas, ignoradas);
     }

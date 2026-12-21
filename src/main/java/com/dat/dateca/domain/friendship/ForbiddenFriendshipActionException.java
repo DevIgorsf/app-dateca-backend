@@ -1,6 +1,8 @@
 package com.dat.dateca.domain.friendship;
 
-public class ForbiddenFriendshipActionException extends RuntimeException {
+import com.dat.dateca.shared.erro.AcessoNegadoException;
+
+public class ForbiddenFriendshipActionException extends AcessoNegadoException {
     public ForbiddenFriendshipActionException(String message) {
         super(message);
     }

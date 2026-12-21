@@ -1,10 +1,11 @@
 package com.dat.dateca.domain.friendship;
 
-import com.dat.dateca.domain.student.Student;
-import com.dat.dateca.domain.student.StudentRepository;
+import com.dat.dateca.academico.contracts.PerfilAluno;
+import com.dat.dateca.academico.contracts.PerfisDeAlunos;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,38 +25,38 @@ public class FriendshipService {
     private FriendshipRepository friendshipRepository;
 
     @Autowired
-    private StudentRepository studentRepository;
+    private PerfisDeAlunos perfis;
 
     @Transactional
-    public FriendshipResponseDTO sendRequest(Student requester, UUID receiverId) {
-        if (requester.getId().equals(receiverId)) {
+    public FriendshipResponseDTO sendRequest(UUID requester, UUID receiverId) {
+        if (requester.equals(receiverId)) {
             throw new CannotFriendYourselfException();
         }
 
-        Student receiver = studentRepository.findById(receiverId)
+        perfis.perfil(receiverId)
                 .orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado: " + receiverId));
 
-        Friendship friendship = friendshipRepository.findBetween(requester.getId(), receiverId).orElse(null);
+        Friendship friendship = friendshipRepository.findBetween(requester, receiverId).orElse(null);
 
         if (friendship == null) {
-            friendship = new Friendship(requester.getId(), receiverId);
+            friendship = new Friendship(requester, receiverId);
         } else {
             switch (friendship.getStatus()) {
                 case PENDING -> throw new DuplicateFriendshipException("Já existe uma solicitação pendente entre esses usuários");
                 case ACCEPTED -> throw new DuplicateFriendshipException("Vocês já são amigos");
                 case BLOCKED -> throw new BlockedUserException();
-                case DECLINED, CANCELLED, REMOVED -> friendship.resendFrom(requester.getId(), receiverId);
+                case DECLINED, CANCELLED, REMOVED -> friendship.resendFrom(requester, receiverId);
             }
         }
 
         friendshipRepository.save(friendship);
-        return toResponseDTO(friendship, requester, receiver);
+        return toResponseDTO(friendship);
     }
 
     @Transactional
-    public FriendshipResponseDTO accept(Student current, UUID friendshipId) {
-        Friendship friendship = getOwned(friendshipId, current.getId());
-        if (!friendship.getReceiverId().equals(current.getId())) {
+    public FriendshipResponseDTO accept(UUID current, UUID friendshipId) {
+        Friendship friendship = getOwned(friendshipId, current);
+        if (!friendship.getReceiverId().equals(current)) {
             throw new ForbiddenFriendshipActionException("Somente quem recebeu a solicitação pode aceitá-la");
         }
         requireStatus(friendship, FriendshipStatus.PENDING);
@@ -65,9 +66,9 @@ public class FriendshipService {
     }
 
     @Transactional
-    public FriendshipResponseDTO decline(Student current, UUID friendshipId) {
-        Friendship friendship = getOwned(friendshipId, current.getId());
-        if (!friendship.getReceiverId().equals(current.getId())) {
+    public FriendshipResponseDTO decline(UUID current, UUID friendshipId) {
+        Friendship friendship = getOwned(friendshipId, current);
+        if (!friendship.getReceiverId().equals(current)) {
             throw new ForbiddenFriendshipActionException("Somente quem recebeu a solicitação pode recusá-la");
         }
         requireStatus(friendship, FriendshipStatus.PENDING);
@@ -77,9 +78,9 @@ public class FriendshipService {
     }
 
     @Transactional
-    public FriendshipResponseDTO cancel(Student current, UUID friendshipId) {
-        Friendship friendship = getOwned(friendshipId, current.getId());
-        if (!friendship.getRequesterId().equals(current.getId())) {
+    public FriendshipResponseDTO cancel(UUID current, UUID friendshipId) {
+        Friendship friendship = getOwned(friendshipId, current);
+        if (!friendship.getRequesterId().equals(current)) {
             throw new ForbiddenFriendshipActionException("Somente quem enviou a solicitação pode cancelá-la");
         }
         requireStatus(friendship, FriendshipStatus.PENDING);
@@ -89,29 +90,29 @@ public class FriendshipService {
     }
 
     @Transactional
-    public void remove(Student current, UUID friendshipId) {
-        Friendship friendship = getOwned(friendshipId, current.getId());
+    public void remove(UUID current, UUID friendshipId) {
+        Friendship friendship = getOwned(friendshipId, current);
         requireStatus(friendship, FriendshipStatus.ACCEPTED);
         friendship.remove();
         friendshipRepository.save(friendship);
     }
 
     @Transactional
-    public FriendshipResponseDTO block(Student current, UUID friendshipId) {
-        Friendship friendship = getOwned(friendshipId, current.getId());
+    public FriendshipResponseDTO block(UUID current, UUID friendshipId) {
+        Friendship friendship = getOwned(friendshipId, current);
         if (friendship.getStatus() == FriendshipStatus.BLOCKED) {
             throw new IllegalFriendshipStateException("Este usuário já está bloqueado");
         }
-        friendship.block(current.getId());
+        friendship.block(current);
         friendshipRepository.save(friendship);
         return toResponseDTO(friendship);
     }
 
     @Transactional
-    public FriendshipResponseDTO unblock(Student current, UUID friendshipId) {
-        Friendship friendship = getOwned(friendshipId, current.getId());
+    public FriendshipResponseDTO unblock(UUID current, UUID friendshipId) {
+        Friendship friendship = getOwned(friendshipId, current);
         requireStatus(friendship, FriendshipStatus.BLOCKED);
-        if (!current.getId().equals(friendship.getBlockedBy())) {
+        if (!current.equals(friendship.getBlockedBy())) {
             throw new ForbiddenFriendshipActionException("Somente quem bloqueou pode desbloquear");
         }
         friendship.unblock();
@@ -119,39 +120,41 @@ public class FriendshipService {
         return toResponseDTO(friendship);
     }
 
-    public Page<FriendshipResponseDTO> listReceived(Student current, Pageable pageable) {
-        Page<Friendship> page = friendshipRepository.findAllByReceiverIdAndStatus(current.getId(), FriendshipStatus.PENDING, pageable);
+    public Page<FriendshipResponseDTO> listReceived(UUID current, Pageable pageable) {
+        Page<Friendship> page = friendshipRepository.findAllByReceiverIdAndStatus(current, FriendshipStatus.PENDING, pageable);
         return enrich(page);
     }
 
-    public Page<FriendshipResponseDTO> listSent(Student current, Pageable pageable) {
-        Page<Friendship> page = friendshipRepository.findAllByRequesterIdAndStatus(current.getId(), FriendshipStatus.PENDING, pageable);
+    public Page<FriendshipResponseDTO> listSent(UUID current, Pageable pageable) {
+        Page<Friendship> page = friendshipRepository.findAllByRequesterIdAndStatus(current, FriendshipStatus.PENDING, pageable);
         return enrich(page);
     }
 
-    public Page<FriendDTO> listFriends(Student current, Pageable pageable) {
-        Page<Friendship> page = friendshipRepository.findAllByStatusInvolving(FriendshipStatus.ACCEPTED, current.getId(), pageable);
+    public Page<FriendDTO> listFriends(UUID current, Pageable pageable) {
+        Page<Friendship> page = friendshipRepository.findAllByStatusInvolving(FriendshipStatus.ACCEPTED, current, pageable);
         Set<UUID> counterpartIds = page.getContent().stream()
-                .map(f -> f.counterpartOf(current.getId()))
+                .map(f -> f.counterpartOf(current))
                 .collect(Collectors.toSet());
-        Map<UUID, Student> students = studentRepository.findAllById(counterpartIds).stream()
-                .collect(Collectors.toMap(Student::getId, s -> s));
-        return page.map(f -> new FriendDTO(students.get(f.counterpartOf(current.getId())), f.getAcceptedAt()));
+        Map<UUID, PerfilAluno> students = perfis.perfis(counterpartIds).stream()
+                .collect(Collectors.toMap(PerfilAluno::id, s -> s));
+        return page.map(f -> new FriendDTO(students.get(f.counterpartOf(current)), f.getAcceptedAt()));
     }
 
-    public long countFriends(Student current) {
-        return friendshipRepository.countByStatusInvolving(FriendshipStatus.ACCEPTED, current.getId());
+    public long countFriends(UUID current) {
+        return friendshipRepository.countByStatusInvolving(FriendshipStatus.ACCEPTED, current);
     }
 
-    public Page<UserSearchDTO> searchUsers(Student current, String query, Pageable pageable) {
-        Page<Student> page = studentRepository.search(query, pageable);
-        List<UUID> ids = page.getContent().stream().map(Student::getId).collect(Collectors.toList());
+    public Page<UserSearchDTO> searchUsers(UUID current, String query, Pageable pageable) {
+        var ordem = pageable.getSort().stream().map(o -> new PerfisDeAlunos.Ordem(o.getProperty(), o.isAscending())).toList();
+        var encontrados = perfis.buscar(query, pageable.getPageNumber(), pageable.getPageSize(), ordem);
+        Page<PerfilAluno> page = new PageImpl<>(encontrados.alunos(), pageable, encontrados.total());
+        List<UUID> ids = page.getContent().stream().map(PerfilAluno::id).collect(Collectors.toList());
 
         Map<UUID, RelationshipStatus> relationshipStatuses = new HashMap<>();
         Map<UUID, Long> friendCounts = new HashMap<>();
         if (!ids.isEmpty()) {
-            friendshipRepository.findRelevantBetween(current.getId(), ids)
-                    .forEach(f -> relationshipStatuses.put(f.counterpartOf(current.getId()), resolveStatus(f, current.getId())));
+            friendshipRepository.findRelevantBetween(current, ids)
+                    .forEach(f -> relationshipStatuses.put(f.counterpartOf(current), resolveStatus(f, current)));
 
             friendshipRepository.countGroupedByRequester(FriendshipStatus.ACCEPTED, ids)
                     .forEach(ic -> friendCounts.merge(ic.getId(), ic.getCount(), Long::sum));
@@ -160,10 +163,10 @@ public class FriendshipService {
         }
 
         return page.map(student -> {
-            RelationshipStatus status = student.getId().equals(current.getId())
+            RelationshipStatus status = student.id().equals(current)
                     ? RelationshipStatus.SELF
-                    : relationshipStatuses.getOrDefault(student.getId(), RelationshipStatus.NONE);
-            long friendsCount = friendCounts.getOrDefault(student.getId(), 0L);
+                    : relationshipStatuses.getOrDefault(student.id(), RelationshipStatus.NONE);
+            long friendsCount = friendCounts.getOrDefault(student.id(), 0L);
             return new UserSearchDTO(student, friendsCount, status);
         });
     }
@@ -195,17 +198,13 @@ public class FriendshipService {
     }
 
     private FriendshipResponseDTO toResponseDTO(Friendship friendship) {
-        Student requester = studentRepository.findById(friendship.getRequesterId()).orElse(null);
-        Student receiver = studentRepository.findById(friendship.getReceiverId()).orElse(null);
-        return toResponseDTO(friendship, requester, receiver);
+        var nomes = perfis.nomes(List.of(friendship.getRequesterId(), friendship.getReceiverId()));
+        return toResponseDTO(friendship, nomes);
     }
 
-    private FriendshipResponseDTO toResponseDTO(Friendship friendship, Student requester, Student receiver) {
-        return new FriendshipResponseDTO(
-                friendship,
-                requester != null ? requester.getName() : null,
-                receiver != null ? receiver.getName() : null
-        );
+    private static FriendshipResponseDTO toResponseDTO(Friendship friendship, Map<UUID, String> nomes) {
+        return new FriendshipResponseDTO(friendship, nomes.get(friendship.getRequesterId()),
+                nomes.get(friendship.getReceiverId()));
     }
 
     private Page<FriendshipResponseDTO> enrich(Page<Friendship> page) {
@@ -214,12 +213,7 @@ public class FriendshipService {
             ids.add(f.getRequesterId());
             ids.add(f.getReceiverId());
         });
-        Map<UUID, Student> students = studentRepository.findAllById(ids).stream()
-                .collect(Collectors.toMap(Student::getId, s -> s));
-        return page.map(f -> new FriendshipResponseDTO(
-                f,
-                students.containsKey(f.getRequesterId()) ? students.get(f.getRequesterId()).getName() : null,
-                students.containsKey(f.getReceiverId()) ? students.get(f.getReceiverId()).getName() : null
-        ));
+        var nomes = perfis.nomes(ids);
+        return page.map(f -> toResponseDTO(f, nomes));
     }
 }

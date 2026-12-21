@@ -3,14 +3,12 @@ package com.dat.dateca.controller;
 import com.dat.dateca.domain.Pagina;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.dat.dateca.domain.question.*;
-import com.dat.dateca.domain.user.User;
+import com.dat.dateca.identidade.contracts.ContaAutenticada;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -28,14 +26,12 @@ public class QuestionController {
     private QuestaoBancoService questaoBancoService;
 
     @PostMapping
-    public ResponseEntity<QuestionMultipleDTO> createQuestion(@RequestBody @Valid QuestionForm questionForm) {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        String registrationNumber = ((User)principal).getLogin();
-        return ResponseEntity.status(HttpStatus.CREATED).body(questionService.createQuestion(questionForm, registrationNumber));
+    public ResponseEntity<QuestionMultipleDTO> createQuestion(ContaAutenticada conta, @RequestBody @Valid QuestionForm questionForm) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(questionService.createQuestion(questionForm, conta));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<QuestionMultipleDTO> updateQuestion(@AuthenticationPrincipal User user, @PathVariable Long id, @RequestBody @Valid QuestionForm questionForm) {
+    public ResponseEntity<QuestionMultipleDTO> updateQuestion(ContaAutenticada user, @PathVariable Long id, @RequestBody @Valid QuestionForm questionForm) {
         return ResponseEntity.status(HttpStatus.OK).body(questionService.updateQuestion(user, id, questionForm));
     }
 
@@ -48,7 +44,7 @@ public class QuestionController {
 
     /** Banco de questões do painel, com a dificuldade calibrada pelo histórico de acertos. */
     @GetMapping("/banco")
-    public QuestaoBancoService.Resultado getBanco(@AuthenticationPrincipal User usuario,
+    public QuestaoBancoService.Resultado getBanco(ContaAutenticada usuario,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "padrao,desc") String sort, @RequestParam(defaultValue = "") String busca,
             @RequestParam(defaultValue = "") String materia, @RequestParam(defaultValue = "") String dificuldade,
@@ -67,16 +63,14 @@ public class QuestionController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteQuestion(@AuthenticationPrincipal User user, @PathVariable Long id) {
+    public ResponseEntity<String> deleteQuestion(ContaAutenticada user, @PathVariable Long id) {
         return ResponseEntity.status(HttpStatus.NO_CONTENT).body(questionService.deleteQuestion(user, id));
     }
 
     @PostMapping("/answerQuestion/{id}")
-    public ResponseEntity<QuestionAnswerDTO> answerQuestion(@PathVariable String id, @RequestBody Map<String, String> requestBody) {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        String registrationNumber = ((User)principal).getLogin();
+    public ResponseEntity<QuestionAnswerDTO> answerQuestion(ContaAutenticada conta, @PathVariable String id, @RequestBody Map<String, String> requestBody) {
         String correctAnswer = requestBody.get("correctAnswer");
-        return ResponseEntity.status(HttpStatus.OK).body(questionService.answerQuestion(id, correctAnswer, registrationNumber));
+        return ResponseEntity.status(HttpStatus.OK).body(questionService.answerQuestion(id, correctAnswer, conta));
     }
 
     @GetMapping("/dados")
@@ -91,6 +85,7 @@ public class QuestionController {
 
     @PostMapping("/imagens")
     public ResponseEntity<QuestionMultipleChoice> salvar(
+            ContaAutenticada conta,
             @RequestParam("imageFile") MultipartFile[] files,
             @RequestParam("statement") String statement,
             @RequestParam("pointsEnum") String pointsEnum,
@@ -103,11 +98,9 @@ public class QuestionController {
             @RequestParam("alternativeE") String alternativeE) {
         try {
 
-            Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-            String registrationNumber = ((User)principal).getLogin();
 
             return ResponseEntity.ok(questionService.salvarImagens(
-                    registrationNumber,
+                    conta,
                     files,
                     statement,
                     pointsEnum,

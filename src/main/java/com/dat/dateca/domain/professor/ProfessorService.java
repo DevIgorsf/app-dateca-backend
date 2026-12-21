@@ -1,15 +1,11 @@
 package com.dat.dateca.domain.professor;
 
 import com.dat.dateca.domain.Pagina;
+import com.dat.dateca.identidade.contracts.CadastroDeContas;
 
 
-import com.dat.dateca.infra.security.SessionService;
-import com.dat.dateca.domain.user.RoleEnum;
-import com.dat.dateca.domain.user.User;
-import com.dat.dateca.domain.user.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,26 +18,14 @@ public class ProfessorService {
     ProfessorRepository professorRepository;
 
     @Autowired
-    UserRepository userRepository;
-
-    @Autowired
-    private SessionService sessions;
+    private CadastroDeContas contas;
 
     @org.springframework.transaction.annotation.Transactional
     public ProfessorDTO createProfessor(ProfessorCreate professorCreate) {
         var professor = new Professor(professorCreate);
         professorRepository.save(professor);
 
-        User usuario = new User();
-        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-        usuario.setLogin(professorCreate.registrationNumber().toString());
-        usuario.setPassword(encoder.encode(UUID.randomUUID().toString()));
-        usuario.setConvitePendente(true);
-        usuario.setRoles(RoleEnum.PROFESSOR);
-        userRepository.save(usuario);
-        professor.vincular(usuario);
-
-        sessions.enviarLink(usuario, professor.getEmail(), true);
+        professor.vincular(contas.convidarProfessor(professorCreate.registrationNumber().toString(), professor.getEmail()));
         return new ProfessorDTO(professor);
     }
 
@@ -87,8 +71,7 @@ public class ProfessorService {
                     "A matrícula está vinculada a uma conta.");
         if (professor.getUsuarioId() != null && professorUpdate.email() != null &&
                 !professorUpdate.email().equals(professor.getEmail())) {
-            var conta = userRepository.findById(professor.getUsuarioId()).orElseThrow();
-            if (conta.isConvitePendente()) conta.revogar();
+            contas.invalidarConvitePendente(professor.getUsuarioId());
         }
         professor.updateProfessor(professorUpdate);
         professorRepository.save(professor);
@@ -99,18 +82,15 @@ public class ProfessorService {
         return professorRepository.count();
     }
 
-    public ProfessorDTO getProfile(String registrationNumber) {
-        var professorOptional = professorRepository.findByUserLogin(registrationNumber);
+    public ProfessorDTO getProfile(long contaId) {
+        var professorOptional = professorRepository.findByUsuarioId(contaId);
 
         if (professorOptional == null) throw new EntityNotFoundException("Perfil sem vínculo acadêmico.");
         return new ProfessorDTO(professorOptional);
     }
 
-    public void updatePassword(String registrationNumber, String newPassword) {
-        User usuario = (User) userRepository.findByLogin(registrationNumber);
-
-        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-        usuario.setPassword(encoder.encode(newPassword));
-        userRepository.save(usuario);
+    @org.springframework.transaction.annotation.Transactional
+    public void updatePassword(long contaId, String newPassword) {
+        contas.trocarSenha(contaId, newPassword);
     }
 }

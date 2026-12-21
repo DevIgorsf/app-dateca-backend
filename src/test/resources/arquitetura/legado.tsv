@@ -1,279 +1,122 @@
 regra	origem	destino	fase	motivo
-API_BANCO	com.dat.dateca.controller.FriendshipController	org.springframework.data.domain.Page	AR6	Paginação exposta pelo Spring Data
-API_BANCO	com.dat.dateca.controller.FriendshipController	org.springframework.data.domain.Pageable	AR6	Paginação exposta pelo Spring Data
-API_BANCO	com.dat.dateca.controller.FriendshipController	org.springframework.data.web.PageableDefault	AR6	Paginação exposta pelo Spring Data
-API_BANCO	com.dat.dateca.controller.RankingController	org.springframework.data.domain.Pageable	AR6	Paginação exposta pelo Spring Data
-API_BANCO	com.dat.dateca.controller.RankingController	org.springframework.data.web.PageableDefault	AR6	Paginação exposta pelo Spring Data
+API_BANCO	com.dat.dateca.controller.FriendshipController	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
+API_BANCO	com.dat.dateca.controller.FriendshipController	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
+API_BANCO	com.dat.dateca.controller.FriendshipController	org.springframework.data.web.PageableDefault	AR10	Paginação exposta pelo Spring Data
+API_BANCO	com.dat.dateca.controller.RankingController	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
+API_BANCO	com.dat.dateca.controller.RankingController	org.springframework.data.web.PageableDefault	AR10	Paginação exposta pelo Spring Data
 API_BANCO	com.dat.dateca.exam.api.ExamController	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
 API_BANCO	com.dat.dateca.exam.api.ExamController	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
 APP_PERSISTENCIA	com.dat.dateca.exam.application.ExamQueryService	com.dat.dateca.exam.infrastructure.persistence.ExamRepository	AR10	Caso de uso acessa persistência ou adaptador
 APP_PERSISTENCIA	com.dat.dateca.exam.application.ExamQueryService	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
 APP_PERSISTENCIA	com.dat.dateca.exam.application.ExamQueryService	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
-CONTEXTO	com.dat.dateca.controller.BancoEditorialController	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.controller.CadernoController	com.dat.dateca.domain.student.StudentService	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.controller.CourseController	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.controller.DesempenhoController	com.dat.dateca.domain.student.StudentService	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.controller.DesempenhoController	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.controller.FriendshipController	com.dat.dateca.domain.student.StudentService	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.controller.GamificacaoController	com.dat.dateca.domain.student.StudentService	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.controller.NotificacaoController	com.dat.dateca.domain.student.StudentService	AR6	Aresta avisos para academico a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.controller.ProfessorController	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.controller.ProvaController	com.dat.dateca.domain.student.StudentService	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.controller.ProvaController	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.controller.QuestionController	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.controller.RankingController	com.dat.dateca.domain.student.StudentService	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.controller.SimuladoController	com.dat.dateca.domain.student.StudentService	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.controller.StudentController	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.controller.StudentController	com.dat.dateca.domain.user.UserService	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.controller.TaxonomiaController	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.controller.TurmaController	com.dat.dateca.domain.prova.MontagemProvaService$Publicada	AR6	Aresta academico para avaliacoes a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.controller.TurmaController	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.caderno.CadernoBackfill	com.dat.dateca.domain.prova.Prova	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.caderno.CadernoBackfill	com.dat.dateca.domain.prova.ProvaQuestao	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.caderno.CadernoBackfill	com.dat.dateca.domain.prova.ProvaQuestaoRepository	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.caderno.CadernoService	com.dat.dateca.domain.prova.Prova	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.caderno.CadernoService	com.dat.dateca.domain.prova.ProvaAccessDeniedException	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.caderno.CadernoService	com.dat.dateca.domain.prova.ProvaQuestao	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.caderno.CadernoService	com.dat.dateca.domain.prova.ProvaQuestaoAlunoDTO	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.caderno.CadernoService	com.dat.dateca.domain.prova.ProvaQuestaoRepository	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.caderno.CadernoService	com.dat.dateca.domain.question.ClassificacaoAtual	AR6	Tipo interno de Questões. Usar questoes.contracts
-CONTEXTO	com.dat.dateca.domain.caderno.CadernoService	com.dat.dateca.domain.question.TaxonomiaService	AR6	Tipo interno de Questões. Usar questoes.contracts
-CONTEXTO	com.dat.dateca.domain.caderno.CadernoService	com.dat.dateca.domain.student.Student	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.caderno.RevisaoDTO	com.dat.dateca.domain.prova.ProvaQuestaoAlunoDTO	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoBackfill	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoConsultaService	com.dat.dateca.domain.prova.ProvaAccessDeniedException	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoConsultaService	com.dat.dateca.domain.prova.ProvaInvalidaException	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoConsultaService	com.dat.dateca.domain.prova.ProvaRepository	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoConsultaService	com.dat.dateca.domain.student.Student	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoConsultaService	com.dat.dateca.domain.user.RoleEnum	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoConsultaService	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoConsultaService$1	com.dat.dateca.domain.user.RoleEnum	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	com.dat.dateca.domain.prova.Prova	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	com.dat.dateca.domain.prova.ProvaQuestao	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	com.dat.dateca.domain.question.ClassificacaoAtual	AR6	Tipo interno de Questões. Usar questoes.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	com.dat.dateca.exam.domain.ExamQuestion	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoService	com.dat.dateca.domain.prova.Prova	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoService	com.dat.dateca.domain.prova.ProvaQuestao	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoService	com.dat.dateca.domain.prova.ProvaQuestaoRepository	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoService	com.dat.dateca.domain.prova.ProvaRespondidaEvent	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoService	com.dat.dateca.domain.prova.ProvaResposta	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoService	com.dat.dateca.domain.prova.ProvaSubmissao	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoService	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoService	com.dat.dateca.domain.question.QuestaoQuizRespondidaEvent	AR6	Tipo interno de Questões. Usar questoes.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoService	com.dat.dateca.domain.question.TaxonomiaService	AR6	Tipo interno de Questões. Usar questoes.contracts
-CONTEXTO	com.dat.dateca.domain.desempenho.DesempenhoService	com.dat.dateca.domain.simulado.SimuladoFinalizadoEvent	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.friendship.FriendDTO	com.dat.dateca.domain.student.Student	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.friendship.FriendshipService	com.dat.dateca.domain.student.Student	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.friendship.FriendshipService	com.dat.dateca.domain.student.StudentRepository	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.friendship.UserSearchDTO	com.dat.dateca.domain.student.Student	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.caderno.CadernoItemRepository	AR6	Tipo interno de Aprendizado. Usar aprendizado.contracts
-CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.desempenho.ContagemAluno	AR6	Tipo interno de Aprendizado. Usar aprendizado.contracts
-CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.desempenho.DesempenhoQuestao	AR6	Tipo interno de Aprendizado. Usar aprendizado.contracts
-CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	AR6	Tipo interno de Aprendizado. Usar aprendizado.contracts
-CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.desempenho.DesempenhoRegistradoEvent	AR6	Tipo interno de Aprendizado. Usar aprendizado.contracts
-CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.desempenho.FonteDesempenho	AR6	Tipo interno de Aprendizado. Usar aprendizado.contracts
-CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.friendship.FriendshipRepository	AR6	Tipo interno de Social. Usar social.contracts
-CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.friendship.FriendshipStatus	AR6	Tipo interno de Social. Usar social.contracts
-CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.prova.ProvaAccessDeniedException	AR6	Tipo interno de Avaliações. Usar avaliacoes.contracts
-CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.student.Student	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.gamificacao.GamificacaoService	com.dat.dateca.domain.student.StudentRepository	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.desempenho.ContagemAluno	AR6	Aresta avisos para aprendizado a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.desempenho.DesempenhoQuestao	AR6	Aresta avisos para aprendizado a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	AR6	Aresta avisos para aprendizado a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.desempenho.FonteDesempenho	AR6	Aresta avisos para aprendizado a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.friendship.FriendshipRepository	AR6	Aresta avisos para social a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.friendship.FriendshipStatus	AR6	Aresta avisos para social a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.prova.Prova	AR6	Aresta avisos para avaliacoes a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.prova.ProvaRepository	AR6	Aresta avisos para avaliacoes a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.prova.ProvaSubmissao	AR6	Aresta avisos para avaliacoes a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	AR6	Aresta avisos para avaliacoes a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.prova.VisibilidadeProva	AR6	Aresta avisos para avaliacoes a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.student.Student	AR6	Aresta avisos para academico a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.student.StudentRepository	AR6	Aresta avisos para academico a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.notificacao.AvisosService	com.dat.dateca.domain.turma.Convocacoes	AR6	Aresta avisos para academico a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.notificacao.NotificacaoListener	com.dat.dateca.domain.desempenho.DesempenhoQuestao	AR6	Aresta avisos para aprendizado a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.notificacao.NotificacaoListener	com.dat.dateca.domain.desempenho.DesempenhoRegistradoEvent	AR6	Aresta avisos para aprendizado a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.notificacao.NotificacaoListener	com.dat.dateca.domain.prova.ProvaPublicadaEvent	AR6	Aresta avisos para avaliacoes a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.notificacao.NotificacaoListener	com.dat.dateca.domain.prova.ProvaRespondidaEvent	AR6	Aresta avisos para avaliacoes a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.notificacao.NotificacaoService	com.dat.dateca.domain.prova.ProvaAccessDeniedException	AR6	Aresta avisos para avaliacoes a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.notificacao.NotificacaoService	com.dat.dateca.domain.student.Student	AR6	Aresta avisos para academico a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.professor.Professor	com.dat.dateca.domain.user.RoleEnum	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.professor.Professor	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.professor.ProfessorService	com.dat.dateca.domain.user.RoleEnum	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.professor.ProfessorService	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.professor.ProfessorService	com.dat.dateca.domain.user.UserRepository	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.professor.ProfessorService	com.dat.dateca.infra.security.SessionService	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.prova.MontagemProvaService	com.dat.dateca.domain.user.RoleEnum	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.prova.MontagemProvaService	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.prova.ProvaService	com.dat.dateca.domain.student.Student	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.prova.ProvaService	com.dat.dateca.domain.student.StudentRepository	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.prova.ProvaService	com.dat.dateca.domain.user.RoleEnum	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.prova.ProvaService	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.domain.professor.Professor	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.domain.student.Student	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.domain.student.StudentRepository	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.domain.user.RoleEnum	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.question.BancoEditorialService	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.question.QuestaoBancoService	com.dat.dateca.domain.user.RoleEnum	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.question.QuestaoBancoService	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.question.QuestaoBancoService$1	com.dat.dateca.domain.user.RoleEnum	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.question.Question	com.dat.dateca.domain.course.Course	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.question.Question	com.dat.dateca.domain.course.CourseDTO	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.question.Question	com.dat.dateca.domain.professor.Professor	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleAllDTO	com.dat.dateca.domain.course.Course	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleChoice	com.dat.dateca.domain.course.Course	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleChoice	com.dat.dateca.domain.professor.Professor	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleDTO	com.dat.dateca.domain.course.CourseDTO	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.course.Course	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.course.CourseRepository	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.professor.Professor	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.professor.ProfessorRepository	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.student.Student	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.student.StudentRepository	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.user.RoleEnum	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.question.TaxonomiaService	com.dat.dateca.domain.user.RoleEnum	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.question.TaxonomiaService	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.ranking.RankingService	com.dat.dateca.domain.friendship.FriendshipRepository	AR6	Tipo interno de Social. Usar social.contracts
-CONTEXTO	com.dat.dateca.domain.ranking.RankingService	com.dat.dateca.domain.friendship.FriendshipStatus	AR6	Tipo interno de Social. Usar social.contracts
-CONTEXTO	com.dat.dateca.domain.ranking.RankingService	com.dat.dateca.domain.student.Student	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.ranking.RankingService	com.dat.dateca.domain.student.StudentRepository	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.ranking.RankingService	com.dat.dateca.domain.student.StudentRepository$RankingProjection	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.simulado.SimuladoService	com.dat.dateca.domain.friendship.FriendshipRepository	AR6	Tipo interno de Social. Usar social.contracts
-CONTEXTO	com.dat.dateca.domain.simulado.SimuladoService	com.dat.dateca.domain.friendship.FriendshipStatus	AR6	Tipo interno de Social. Usar social.contracts
-CONTEXTO	com.dat.dateca.domain.simulado.SimuladoService	com.dat.dateca.domain.student.Student	AR6	Tipo interno de Acadêmico. Usar academico.contracts
-CONTEXTO	com.dat.dateca.domain.student.Student	com.dat.dateca.domain.user.RoleEnum	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.student.Student	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.student.StudentService	com.dat.dateca.domain.user.RoleEnum	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.student.StudentService	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.student.StudentService	com.dat.dateca.domain.user.UserRepository	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.turma.Convocacoes	com.dat.dateca.domain.notificacao.Notificacoes	AR6	Tipo interno de Avisos. Usar avisos.contracts
-CONTEXTO	com.dat.dateca.domain.turma.Convocacoes	com.dat.dateca.domain.notificacao.NovaNotificacao	AR6	Tipo interno de Avisos. Usar avisos.contracts
-CONTEXTO	com.dat.dateca.domain.turma.Convocacoes	com.dat.dateca.domain.notificacao.TipoNotificacao	AR6	Tipo interno de Avisos. Usar avisos.contracts
-CONTEXTO	com.dat.dateca.domain.turma.Convocacoes	com.dat.dateca.domain.prova.Prova	AR6	Aresta academico para avaliacoes a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.turma.TurmaService	com.dat.dateca.domain.prova.MontagemProvaService	AR6	Aresta academico para avaliacoes a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.turma.TurmaService	com.dat.dateca.domain.prova.MontagemProvaService$Publicada	AR6	Aresta academico para avaliacoes a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.turma.TurmaService	com.dat.dateca.domain.prova.Prova	AR6	Aresta academico para avaliacoes a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.turma.TurmaService	com.dat.dateca.domain.prova.ProvaAccessDeniedException	AR6	Aresta academico para avaliacoes a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.turma.TurmaService	com.dat.dateca.domain.prova.ProvaConflitoException	AR6	Aresta academico para avaliacoes a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.turma.TurmaService	com.dat.dateca.domain.prova.ProvaInvalidaException	AR6	Aresta academico para avaliacoes a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.turma.TurmaService	com.dat.dateca.domain.prova.ProvaRepository	AR6	Aresta academico para avaliacoes a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.domain.turma.TurmaService	com.dat.dateca.domain.user.RoleEnum	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.turma.TurmaService	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.domain.turma.TurmaService$Publicacao	com.dat.dateca.domain.prova.MontagemProvaService$Pedido	AR6	Aresta academico para avaliacoes a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.importacao.api.ImportacaoController	com.dat.dateca.domain.user.User	AR6	Tipo interno de Identidade. Usar identidade.contracts
-CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.domain.caderno.CadernoConflitoException	AR6	Aresta plataforma para aprendizado a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.domain.caderno.CadernoInvalidoException	AR6	Aresta plataforma para aprendizado a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.domain.friendship.BlockedUserException	AR6	Aresta plataforma para social a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.domain.friendship.CannotFriendYourselfException	AR6	Aresta plataforma para social a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.domain.friendship.DuplicateFriendshipException	AR6	Aresta plataforma para social a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.domain.friendship.ForbiddenFriendshipActionException	AR6	Aresta plataforma para social a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.domain.friendship.FriendshipNotFoundException	AR6	Aresta plataforma para social a retirar. Ver contextos.tsv
-CONTEXTO	com.dat.dateca.infra.exception.GlobalExceptions	com.dat.dateca.domain.friendship.IllegalFriendshipStateException	AR6	Aresta plataforma para social a retirar. Ver contextos.tsv
-DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.Page	AR6	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.PageRequest	AR6	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.Sort	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.Sort$Direction	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoBackfill	org.springframework.data.domain.Page	AR6	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoBackfill	org.springframework.data.domain.PageRequest	AR6	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoBackfill	org.springframework.data.domain.Sort	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.Column	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.Entity	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.Id	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.Index	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.Table	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.UniqueConstraint	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	org.hibernate.annotations.UuidGenerator	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItemRepository	jakarta.persistence.LockModeType	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItemRepository	org.springframework.data.jpa.repository.JpaRepository	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItemRepository	org.springframework.data.jpa.repository.Lock	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItemRepository	org.springframework.data.jpa.repository.Query	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItemRepository	org.springframework.data.repository.query.Param	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.caderno.CadernoService	jakarta.persistence.EntityNotFoundException	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.Column	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.Entity	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.GeneratedValue	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.GenerationType	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.Id	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.ManyToMany	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.course.Course	org.hibernate.annotations.BatchSize	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.course.CourseRepository	org.springframework.data.domain.Page	AR6	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.course.CourseRepository	org.springframework.data.domain.Pageable	AR6	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.course.CourseRepository	org.springframework.data.jpa.repository.JpaRepository	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.course.CourseRepository	org.springframework.data.jpa.repository.Query	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.course.CourseService	jakarta.persistence.EntityNotFoundException	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.course.CourseService	org.springframework.data.domain.Page	AR6	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.course.CourseService	org.springframework.data.domain.PageRequest	AR6	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.course.CourseService	org.springframework.data.domain.Sort	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.course.CourseService	org.springframework.data.domain.Sort$Order	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoBackfill	jakarta.persistence.EntityManager	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoBackfill	org.springframework.data.domain.Page	AR6	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoBackfill	org.springframework.data.domain.PageRequest	AR6	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoBackfill	org.springframework.data.domain.Sort	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Column	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Entity	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.EnumType	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Enumerated	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Id	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Index	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Table	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.UniqueConstraint	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	org.hibernate.annotations.UuidGenerator	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	org.springframework.data.domain.Page	AR6	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	org.springframework.data.domain.Pageable	AR6	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	org.springframework.data.jpa.repository.JpaRepository	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	org.springframework.data.jpa.repository.Query	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	org.springframework.data.repository.query.Param	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoService	jakarta.persistence.EntityNotFoundException	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.Column	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.Entity	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.EnumType	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.Enumerated	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.Id	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.Table	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.UniqueConstraint	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	org.hibernate.annotations.UuidGenerator	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipRepository	org.springframework.data.domain.Page	AR6	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipRepository	org.springframework.data.domain.Pageable	AR6	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipRepository	org.springframework.data.jpa.repository.JpaRepository	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipRepository	org.springframework.data.jpa.repository.Query	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipRepository	org.springframework.data.repository.query.Param	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipService	jakarta.persistence.EntityNotFoundException	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.data.domain.Page	AR6	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.data.domain.Pageable	AR6	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.Column	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.Entity	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.EnumType	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.Enumerated	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.Id	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.IdClass	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.Table	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAlunoRepository	org.springframework.data.jpa.repository.JpaRepository	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.GamificacaoService	jakarta.persistence.EntityManager	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.GamificacaoService	jakarta.persistence.Query	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanal	jakarta.persistence.Column	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanal	jakarta.persistence.Entity	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanal	jakarta.persistence.Id	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanal	jakarta.persistence.Table	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanalRepository	org.springframework.data.jpa.repository.JpaRepository	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.AvisosService	jakarta.persistence.EntityManager	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.AvisosService	jakarta.persistence.Query	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Column	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Entity	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.EnumType	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Enumerated	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.GeneratedValue	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.GenerationType	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Id	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Table	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.domain.Pageable	AR6	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.jpa.repository.JpaRepository	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.jpa.repository.Modifying	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.jpa.repository.Query	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.repository.query.Param	AR6	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoService	org.springframework.data.domain.PageRequest	AR6	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacoes	jakarta.persistence.EntityManager	AR6	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacoes	jakarta.persistence.Query	AR6	Mapeamento ORM no modelo legado
+CONTEXTO	com.dat.dateca.domain.question.Question	com.dat.dateca.domain.course.Course	AR10	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
+CONTEXTO	com.dat.dateca.domain.question.Question	com.dat.dateca.domain.course.CourseDTO	AR10	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
+CONTEXTO	com.dat.dateca.domain.question.Question	com.dat.dateca.domain.professor.Professor	AR10	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
+CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleAllDTO	com.dat.dateca.domain.course.Course	AR10	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
+CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleChoice	com.dat.dateca.domain.course.Course	AR10	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
+CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleChoice	com.dat.dateca.domain.professor.Professor	AR10	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
+CONTEXTO	com.dat.dateca.domain.question.QuestionMultipleDTO	com.dat.dateca.domain.course.CourseDTO	AR10	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
+CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.course.Course	AR10	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
+CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.course.CourseRepository	AR10	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
+CONTEXTO	com.dat.dateca.domain.question.QuestionService	com.dat.dateca.domain.professor.ProfessorRepository	AR10	Question mapeia disciplina e professor por JPA. Separar o modelo persistente de Questões
+DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.PageRequest	AR10	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.Sort	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.Pagina	org.springframework.data.domain.Sort$Direction	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.Index	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	jakarta.persistence.UniqueConstraint	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItem	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItemRepository	jakarta.persistence.LockModeType	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItemRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItemRepository	org.springframework.data.jpa.repository.Lock	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItemRepository	org.springframework.data.jpa.repository.Query	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoItemRepository	org.springframework.data.repository.query.Param	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.caderno.CadernoService	jakarta.persistence.EntityNotFoundException	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.GeneratedValue	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.GenerationType	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.course.Course	jakarta.persistence.ManyToMany	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.course.Course	org.hibernate.annotations.BatchSize	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.course.CourseRepository	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.course.CourseRepository	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.course.CourseRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.course.CourseRepository	org.springframework.data.jpa.repository.Query	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.course.CourseService	jakarta.persistence.EntityNotFoundException	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.course.CourseService	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.course.CourseService	org.springframework.data.domain.PageRequest	AR10	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.course.CourseService	org.springframework.data.domain.Sort	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.course.CourseService	org.springframework.data.domain.Sort$Order	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.EnumType	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Enumerated	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Index	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	jakarta.persistence.UniqueConstraint	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestao	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	org.springframework.data.jpa.repository.Query	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	org.springframework.data.repository.query.Param	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.desempenho.DesempenhoService	jakarta.persistence.EntityNotFoundException	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.EnumType	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.Enumerated	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	jakarta.persistence.UniqueConstraint	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.friendship.Friendship	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipRepository	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipRepository	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipRepository	org.springframework.data.jpa.repository.Query	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipRepository	org.springframework.data.repository.query.Param	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipService	jakarta.persistence.EntityNotFoundException	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.data.domain.PageImpl	AR10	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.data.domain.Sort	AR10	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.data.domain.Sort$Order	AR10	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.EnumType	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.Enumerated	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.IdClass	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAluno	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.ConquistaAlunoRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.GamificacaoService	jakarta.persistence.EntityManager	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.GamificacaoService	jakarta.persistence.Query	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanal	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanal	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanal	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanal	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanalRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.EnumType	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Enumerated	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.GeneratedValue	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.GenerationType	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Id	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.jpa.repository.Modifying	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.jpa.repository.Query	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.repository.query.Param	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoService	org.springframework.data.domain.PageRequest	AR10	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacoes	jakarta.persistence.EntityManager	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacoes	jakarta.persistence.Query	AR10	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.professor.Professor	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.professor.Professor	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.professor.Professor	jakarta.persistence.GeneratedValue	AR10	Mapeamento ORM no modelo legado
@@ -327,8 +170,11 @@ DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	jakarta.persistence.Id	AR10
 DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	jakarta.persistence.JoinColumn	AR10	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	jakarta.persistence.ManyToOne	AR10	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissao	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	org.springframework.data.domain.Limit	AR10	Paginação exposta pelo Spring Data
 DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	org.springframework.data.jpa.repository.EntityGraph	AR10	Contrato do Spring Data no domínio legado
 DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	org.springframework.data.jpa.repository.JpaRepository	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	org.springframework.data.jpa.repository.Query	AR10	Contrato do Spring Data no domínio legado
+DOM_BANCO	com.dat.dateca.domain.prova.ProvaSubmissaoRepository	org.springframework.data.repository.query.Param	AR10	Contrato do Spring Data no domínio legado
 DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	jakarta.persistence.CollectionTable	AR10	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.prova.ProvaTentativa	jakarta.persistence.ElementCollection	AR10	Mapeamento ORM no modelo legado
@@ -401,10 +247,9 @@ DOM_BANCO	com.dat.dateca.domain.question.TaxonomiaService	jakarta.persistence.En
 DOM_BANCO	com.dat.dateca.domain.question.TaxonomiaService	jakarta.persistence.TypedQuery	AR10	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.question.TaxonomiaService	java.sql.ResultSet	AR10	Persistência no modelo legado
 DOM_BANCO	com.dat.dateca.domain.question.TaxonomiaService	org.springframework.jdbc.core.JdbcTemplate	AR10	Consulta SQL integrada à classe legada
-DOM_BANCO	com.dat.dateca.domain.ranking.RankingResponseDTO	org.springframework.data.domain.Page	AR6	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.ranking.RankingService	org.springframework.data.domain.Page	AR6	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.ranking.RankingService	org.springframework.data.domain.PageImpl	AR6	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.ranking.RankingService	org.springframework.data.domain.Pageable	AR6	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.ranking.RankingResponseDTO	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.ranking.RankingService	org.springframework.data.domain.PageImpl	AR10	Paginação exposta pelo Spring Data
+DOM_BANCO	com.dat.dateca.domain.ranking.RankingService	org.springframework.data.domain.Pageable	AR10	Paginação exposta pelo Spring Data
 DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.CascadeType	AR10	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.Column	AR10	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.simulado.Simulado	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
@@ -442,11 +287,6 @@ DOM_BANCO	com.dat.dateca.domain.student.StudentRepository	org.springframework.da
 DOM_BANCO	com.dat.dateca.domain.student.StudentRepository	org.springframework.data.repository.query.Param	AR10	Contrato do Spring Data no domínio legado
 DOM_BANCO	com.dat.dateca.domain.student.StudentService	jakarta.persistence.EntityNotFoundException	AR10	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.student.StudentService	org.springframework.data.domain.Page	AR10	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.turma.Convocacoes	java.sql.ResultSet	AR6	Persistência no modelo legado
-DOM_BANCO	com.dat.dateca.domain.turma.Convocacoes	org.springframework.jdbc.core.JdbcTemplate	AR6	Consulta SQL integrada à classe legada
-DOM_BANCO	com.dat.dateca.domain.turma.TurmaService	java.sql.ResultSet	AR6	Persistência no modelo legado
-DOM_BANCO	com.dat.dateca.domain.turma.TurmaService	org.springframework.jdbc.core.JdbcTemplate	AR6	Consulta SQL integrada à classe legada
-DOM_BANCO	com.dat.dateca.domain.turma.TurmaService	org.springframework.jdbc.core.RowMapper	AR6	Consulta SQL integrada à classe legada
 DOM_BANCO	com.dat.dateca.domain.user.User	jakarta.persistence.Entity	AR10	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.user.User	jakarta.persistence.EnumType	AR10	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.user.User	jakarta.persistence.Enumerated	AR10	Mapeamento ORM no modelo legado
@@ -549,61 +389,39 @@ DOM_BANCO	com.dat.dateca.importacao.domain.QuestionImageDraft	jakarta.persistenc
 DOM_BANCO	com.dat.dateca.importacao.domain.QuestionImageDraft	jakarta.persistence.ManyToOne	AR10	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.importacao.domain.QuestionImageDraft	jakarta.persistence.Table	AR10	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.importacao.domain.QuestionImageDraft	org.hibernate.annotations.UuidGenerator	AR10	Mapeamento ORM no modelo legado
-DOM_CAMADA	com.dat.dateca.domain.caderno.CadernoBackfill	com.dat.dateca.infra.job.ExecucaoUnica	AR6	Referência do domínio a camada externa
-DOM_CAMADA	com.dat.dateca.domain.desempenho.DesempenhoBackfill	com.dat.dateca.infra.job.ExecucaoUnica	AR6	Referência do domínio a camada externa
-DOM_CAMADA	com.dat.dateca.domain.professor.ProfessorService	com.dat.dateca.infra.security.SessionService	AR6	Referência do domínio a camada externa
-DOM_SPRING	com.dat.dateca.domain.Pagina	org.springframework.http.HttpStatus	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.Pagina	org.springframework.web.server.ResponseStatusException	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.caderno.CadernoBackfill	org.springframework.boot.ApplicationArguments	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.caderno.CadernoBackfill	org.springframework.boot.ApplicationRunner	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.caderno.CadernoBackfill	org.springframework.boot.autoconfigure.condition.ConditionalOnProperty	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.caderno.CadernoBackfill	org.springframework.core.annotation.Order	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.caderno.CadernoBackfill	org.springframework.stereotype.Component	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.caderno.CadernoBackfill	org.springframework.transaction.support.TransactionTemplate	AR6	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.caderno.CadernoService	org.springframework.context.ApplicationEventPublisher	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.caderno.CadernoService	org.springframework.context.event.EventListener	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.caderno.CadernoService	org.springframework.stereotype.Service	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.caderno.CadernoService	org.springframework.transaction.annotation.Transactional	AR6	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.course.CourseService	org.springframework.beans.factory.annotation.Autowired	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.course.CourseService	org.springframework.stereotype.Service	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.course.CourseService	org.springframework.transaction.annotation.Transactional	AR6	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoBackfill	org.springframework.boot.ApplicationArguments	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoBackfill	org.springframework.boot.ApplicationRunner	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoBackfill	org.springframework.boot.autoconfigure.condition.ConditionalOnProperty	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoBackfill	org.springframework.core.annotation.Order	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoBackfill	org.springframework.stereotype.Component	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoConsultaService	org.springframework.stereotype.Service	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoConsultaService	org.springframework.transaction.annotation.Transactional	AR6	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoService	org.springframework.context.ApplicationEventPublisher	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoService	org.springframework.context.event.EventListener	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoService	org.springframework.stereotype.Service	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoService	org.springframework.transaction.annotation.Transactional	AR6	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.Pagina	org.springframework.http.HttpStatus	AR10	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.Pagina	org.springframework.web.server.ResponseStatusException	AR10	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.caderno.CadernoService	org.springframework.context.ApplicationEventPublisher	AR10	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.caderno.CadernoService	org.springframework.context.event.EventListener	AR10	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.caderno.CadernoService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.caderno.CadernoService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.course.CourseService	org.springframework.beans.factory.annotation.Autowired	AR10	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.course.CourseService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.course.CourseService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoConsultaService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoConsultaService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoService	org.springframework.context.ApplicationEventPublisher	AR10	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoService	org.springframework.context.event.EventListener	AR10	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.desempenho.DesempenhoService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
 DOM_SPRING	com.dat.dateca.domain.email.EmailService	org.springframework.beans.factory.annotation.Autowired	AR10	Serviço ou contrato Spring no domínio legado
 DOM_SPRING	com.dat.dateca.domain.email.EmailService	org.springframework.mail.SimpleMailMessage	AR10	Serviço ou contrato Spring no domínio legado
 DOM_SPRING	com.dat.dateca.domain.email.EmailService	org.springframework.mail.javamail.JavaMailSender	AR10	Serviço ou contrato Spring no domínio legado
 DOM_SPRING	com.dat.dateca.domain.email.EmailService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.beans.factory.annotation.Autowired	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.stereotype.Service	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.transaction.annotation.Transactional	AR6	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.gamificacao.GamificacaoService	org.springframework.context.event.EventListener	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.gamificacao.GamificacaoService	org.springframework.stereotype.Service	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.gamificacao.GamificacaoService	org.springframework.transaction.annotation.Transactional	AR6	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.notificacao.AvisosService	org.springframework.stereotype.Service	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.notificacao.AvisosService	org.springframework.transaction.annotation.Transactional	AR6	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.notificacao.NotificacaoListener	org.springframework.stereotype.Component	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.notificacao.NotificacaoListener	org.springframework.transaction.PlatformTransactionManager	AR6	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.notificacao.NotificacaoListener	org.springframework.transaction.event.TransactionalEventListener	AR6	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.notificacao.NotificacaoListener	org.springframework.transaction.support.TransactionTemplate	AR6	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.notificacao.NotificacaoService	org.springframework.stereotype.Service	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.notificacao.NotificacaoService	org.springframework.transaction.annotation.Transactional	AR6	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.notificacao.Notificacoes	org.springframework.stereotype.Component	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.notificacao.Notificacoes	org.springframework.transaction.annotation.Transactional	AR6	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.notificacao.ProvaAberturaJob	org.springframework.boot.autoconfigure.condition.ConditionalOnProperty	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.notificacao.ProvaAberturaJob	org.springframework.scheduling.annotation.Scheduled	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.notificacao.ProvaAberturaJob	org.springframework.stereotype.Component	AR6	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.beans.factory.annotation.Autowired	AR10	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.friendship.FriendshipService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.gamificacao.GamificacaoService	org.springframework.context.event.EventListener	AR10	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.gamificacao.GamificacaoService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.gamificacao.GamificacaoService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.gamificacao.SuperacaoSemanal	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.gamificacao.SuperacaoSemanal	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.notificacao.NotificacaoService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.notificacao.NotificacaoService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
+DOM_SPRING	com.dat.dateca.domain.notificacao.Notificacoes	org.springframework.stereotype.Component	AR10	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.notificacao.Notificacoes	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
 DOM_SPRING	com.dat.dateca.domain.professor.ProfessorService	org.springframework.beans.factory.annotation.Autowired	AR10	Serviço ou contrato Spring no domínio legado
 DOM_SPRING	com.dat.dateca.domain.professor.ProfessorService	org.springframework.http.HttpStatus	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.professor.ProfessorService	org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder	AR10	Autenticação e autorização acopladas ao Spring
 DOM_SPRING	com.dat.dateca.domain.professor.ProfessorService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
 DOM_SPRING	com.dat.dateca.domain.professor.ProfessorService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
 DOM_SPRING	com.dat.dateca.domain.professor.ProfessorService	org.springframework.web.server.ResponseStatusException	AR10	Serviço ou contrato Spring no domínio legado
@@ -632,8 +450,7 @@ DOM_SPRING	com.dat.dateca.domain.question.QuestionService	org.springframework.tr
 DOM_SPRING	com.dat.dateca.domain.question.QuestionService	org.springframework.web.multipart.MultipartFile	AR10	Serviço ou contrato Spring no domínio legado
 DOM_SPRING	com.dat.dateca.domain.question.TaxonomiaService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
 DOM_SPRING	com.dat.dateca.domain.question.TaxonomiaService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.ranking.RankingService	org.springframework.beans.factory.annotation.Autowired	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.ranking.RankingService	org.springframework.stereotype.Service	AR6	Serviço ou contrato Spring no domínio legado
+DOM_SPRING	com.dat.dateca.domain.ranking.RankingService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
 DOM_SPRING	com.dat.dateca.domain.simulado.SimuladoService	org.springframework.context.ApplicationEventPublisher	AR10	Serviço ou contrato Spring no domínio legado
 DOM_SPRING	com.dat.dateca.domain.simulado.SimuladoService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
 DOM_SPRING	com.dat.dateca.domain.simulado.SimuladoService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
@@ -641,17 +458,8 @@ DOM_SPRING	com.dat.dateca.domain.simulado.SimuladosVencidosJob	org.springframewo
 DOM_SPRING	com.dat.dateca.domain.simulado.SimuladosVencidosJob	org.springframework.scheduling.annotation.Scheduled	AR10	Serviço ou contrato Spring no domínio legado
 DOM_SPRING	com.dat.dateca.domain.simulado.SimuladosVencidosJob	org.springframework.stereotype.Component	AR10	Serviço ou contrato Spring no domínio legado
 DOM_SPRING	com.dat.dateca.domain.student.StudentService	org.springframework.beans.factory.annotation.Autowired	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.student.StudentService	org.springframework.security.core.Authentication	AR10	Autenticação e autorização acopladas ao Spring
-DOM_SPRING	com.dat.dateca.domain.student.StudentService	org.springframework.security.core.context.SecurityContext	AR10	Autenticação e autorização acopladas ao Spring
-DOM_SPRING	com.dat.dateca.domain.student.StudentService	org.springframework.security.core.context.SecurityContextHolder	AR10	Autenticação e autorização acopladas ao Spring
-DOM_SPRING	com.dat.dateca.domain.student.StudentService	org.springframework.security.crypto.password.PasswordEncoder	AR10	Autenticação e autorização acopladas ao Spring
 DOM_SPRING	com.dat.dateca.domain.student.StudentService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado
 DOM_SPRING	com.dat.dateca.domain.student.StudentService	org.springframework.transaction.annotation.Transactional	AR10	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.turma.Convocacoes	org.springframework.scheduling.annotation.Scheduled	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.turma.Convocacoes	org.springframework.stereotype.Service	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.turma.Convocacoes	org.springframework.transaction.annotation.Transactional	AR6	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.turma.TurmaService	org.springframework.stereotype.Service	AR6	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.turma.TurmaService	org.springframework.transaction.annotation.Transactional	AR6	Transações no serviço legado
 DOM_SPRING	com.dat.dateca.domain.user.AuthenticationService	org.springframework.beans.factory.annotation.Autowired	AR10	Serviço ou contrato Spring no domínio legado
 DOM_SPRING	com.dat.dateca.domain.user.AuthenticationService	org.springframework.security.core.userdetails.UserDetails	AR10	Autenticação e autorização acopladas ao Spring
 DOM_SPRING	com.dat.dateca.domain.user.AuthenticationService	org.springframework.security.core.userdetails.UserDetailsService	AR10	Autenticação e autorização acopladas ao Spring
@@ -661,5 +469,3 @@ DOM_SPRING	com.dat.dateca.domain.user.User	org.springframework.security.core.Gra
 DOM_SPRING	com.dat.dateca.domain.user.User	org.springframework.security.core.authority.SimpleGrantedAuthority	AR10	Autenticação e autorização acopladas ao Spring
 DOM_SPRING	com.dat.dateca.domain.user.User	org.springframework.security.core.userdetails.UserDetails	AR10	Autenticação e autorização acopladas ao Spring
 DOM_SPRING	com.dat.dateca.domain.user.UserRepository	org.springframework.security.core.userdetails.UserDetails	AR10	Autenticação e autorização acopladas ao Spring
-DOM_SPRING	com.dat.dateca.domain.user.UserService	org.springframework.beans.factory.annotation.Autowired	AR10	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.user.UserService	org.springframework.stereotype.Service	AR10	Serviço ou contrato Spring no domínio legado

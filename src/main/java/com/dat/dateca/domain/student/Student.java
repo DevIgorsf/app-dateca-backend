@@ -24,13 +24,12 @@ public class Student {
     @jakarta.persistence.Column(name = "usuario_id", unique = true)
     private Long usuarioId;
 
-    public void vincular(com.dat.dateca.domain.user.User usuario) {
-        if (usuarioId != null || usuario.getId() == null ||
-                usuario.getRoles() != com.dat.dateca.domain.user.RoleEnum.STUDENT ||
-                registrationNumber == null || !registrationNumber.toString().equals(usuario.getLogin())) {
+    /** Vincula o perfil à conta criada para ele. O vínculo não pode ser trocado. */
+    public void vincular(long contaId) {
+        if (usuarioId != null || registrationNumber == null) {
             throw new IllegalStateException("Vínculo acadêmico inválido");
         }
-        usuarioId = usuario.getId();
+        usuarioId = contaId;
     }
 
     private String name;

@@ -1,5 +1,6 @@
-package com.dat.dateca.domain.notificacao;
+package com.dat.dateca.avaliacoes.infrastructure;
 
+import com.dat.dateca.avaliacoes.application.AvisosDeProva;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,7 +21,7 @@ class ProvaAberturaJob {
 
     private static final Logger log = LoggerFactory.getLogger(ProvaAberturaJob.class);
 
-    private final AvisosService avisos;
+    private final AvisosDeProva avisos;
 
     @Scheduled(fixedDelayString = "${dateca.notificacoes.abertura.job.intervalo:PT1M}", initialDelayString = "PT45S")
     void avisarAberturas() {

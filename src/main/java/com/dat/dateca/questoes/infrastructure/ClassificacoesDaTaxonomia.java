@@ -18,7 +18,8 @@ class ClassificacoesDaTaxonomia implements Classificacoes {
     @Override
     public Map<UUID, Classificacao> atuais(Collection<UUID> questoes) {
         Map<UUID, Classificacao> atuais = new HashMap<>();
-        taxonomia.atuais(questoes).forEach((id, c) -> atuais.put(id, new Classificacao(c.getDisciplina(), c.getTopico())));
+        taxonomia.atuais(questoes).forEach((id, c) -> atuais.put(id, new Classificacao(c.getDisciplina(), c.getTopico(),
+                c.getVersao(), c.getDisciplinaId(), c.getEspecialidadeId(), c.getAssuntoId())));
         return atuais;
     }
 

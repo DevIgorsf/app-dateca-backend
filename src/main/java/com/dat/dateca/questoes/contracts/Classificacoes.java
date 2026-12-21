@@ -5,7 +5,8 @@ import java.util.Map;
 import java.util.UUID;
 
 public interface Classificacoes {
-    record Classificacao(String disciplina, String topico) {
+    record Classificacao(String disciplina, String topico, long versao, Long disciplinaId, Long especialidadeId,
+                         Long assuntoId) {
     }
 
     /** Classificação atual das questões de prova, depois das mesclas da taxonomia. */

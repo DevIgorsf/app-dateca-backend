@@ -1,5 +1,7 @@
 package com.dat.dateca;
 
+import com.dat.dateca.identidade.contracts.ContaAutenticada;
+import com.dat.dateca.identidade.contracts.Papel;
 import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.dat.dateca.domain.course.*;
 import com.dat.dateca.domain.prova.*;
@@ -33,15 +35,15 @@ class QuizTest {
         var conta = new com.dat.dateca.domain.user.User(null, aluno.getRegistrationNumber().toString(), "teste",
                 com.dat.dateca.domain.user.RoleEnum.STUDENT);
         em.persist(conta);
-        aluno.vincular(conta);
+        aluno.vincular(conta.getId());
         var q = quiz.getQuestionAleatoria();
         assertThat(q.id()).isEqualTo(id);
         assertThat(q.statement()).isEqualTo("Pergunta");
         assertThat(q.alternativeC()).isNull();
-        assertThatThrownBy(() -> quiz.answerQuestion(id.toString(), "D", "12345"))
+        assertThatThrownBy(() -> quiz.answerQuestion(id.toString(), "D", Contas.de(conta)))
                 .isInstanceOf(QuestaoInvalidaException.class);
-        assertThat(quiz.answerQuestion(id.toString(), "B", "12345").result()).isFalse();
-        assertThat(quiz.answerQuestion(id.toString(), "A", "12345").result()).isTrue();
+        assertThat(quiz.answerQuestion(id.toString(), "B", Contas.de(conta)).result()).isFalse();
+        assertThat(quiz.answerQuestion(id.toString(), "A", Contas.de(conta)).result()).isTrue();
         em.flush();
         em.clear();
         assertThat(alunos.findById(aluno.getId()).orElseThrow().getPoints()).isEqualTo(5);
@@ -54,7 +56,7 @@ class QuizTest {
         var q = quiz.getQuestionAleatoria();
         assertThat(q.provaTitulo()).isEqualTo("Quiz");
         assertThat(q.numeroQuestao()).isEqualTo(1);
-        assertThat(quiz.answerQuestion(id.toString(), "A", "admin@dateca.com").result()).isTrue();
+        assertThat(quiz.answerQuestion(id.toString(), "A", new ContaAutenticada(1L, Papel.ADMIN)).result()).isTrue();
         assertThat(quiz.getQuestionResult()).isEqualTo(new QuestionResultDTO(0, 0));
     }
 
@@ -64,7 +66,7 @@ class QuizTest {
         criarProva(true, VisibilidadeProva.TODOS, LocalDate.now().plusDays(1));
         var id = criarProva(true, VisibilidadeProva.AMIGOS, null);
         assertThatThrownBy(quiz::getQuestionAleatoria).isInstanceOf(EntityNotFoundException.class);
-        assertThatThrownBy(() -> quiz.answerQuestion(id.toString(), "A", "12345"))
+        assertThatThrownBy(() -> quiz.answerQuestion(id.toString(), "A", new ContaAutenticada(0L, Papel.STUDENT)))
                 .isInstanceOf(EntityNotFoundException.class).hasMessageContaining("indisponível");
     }
 
@@ -78,7 +80,7 @@ class QuizTest {
         em.flush();
         em.clear();
         assertThat(quiz.getQuestionAleatoria().id()).isEqualTo(q.getId());
-        assertThat(quiz.answerQuestion(q.getId().toString(), "B", "12345").result()).isTrue();
+        assertThat(quiz.answerQuestion(q.getId().toString(), "B", new ContaAutenticada(0L, Papel.STUDENT)).result()).isTrue();
     }
 
     private UUID criarProva(boolean publicada, VisibilidadeProva acesso, LocalDate abertura) {

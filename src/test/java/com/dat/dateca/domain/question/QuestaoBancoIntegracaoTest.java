@@ -1,5 +1,6 @@
 package com.dat.dateca.domain.question;
 
+import com.dat.dateca.Contas;
 import com.dat.dateca.questoes.contracts.OrigemQuestao;
 import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.dat.dateca.domain.course.Course;
@@ -36,6 +37,7 @@ class QuestaoBancoIntegracaoTest {
     @Autowired QuestaoBancoService banco;
     @Autowired ProvaRepository provas;
     @Autowired EntityManager em;
+    @Autowired com.dat.dateca.avaliacoes.contracts.QuestoesAplicadas questoesAplicadas;
     @Autowired BancoEditorialService editorial;
 
     @Test
@@ -45,16 +47,16 @@ class QuestaoBancoIntegracaoTest {
         var segunda = prova("Banco dois", PointsEnum.EASY, null);
         String id = primeira.getQuestoes().getFirst().getId().toString();
         String outra = segunda.getQuestoes().getFirst().getId().toString();
-        editorial.salvar(admin, List.of(id), new BancoEditorialService.Ficha("", "", "", "Explicação", "Livro"), false);
-        editorial.salvar(admin, List.of(id, outra),
+        editorial.salvar(Contas.de(admin), List.of(id), new BancoEditorialService.Ficha("", "", "", "Explicação", "Livro"), false);
+        editorial.salvar(Contas.de(admin), List.of(id, outra),
                 new BancoEditorialService.Ficha("Medicina", "Clínica", "Cardiologia", null, null), true);
-        var linhas = banco.listar(admin, 0, 100, "padrao,desc", "Cardiologia", "", "", "").content();
+        var linhas = banco.listar(Contas.de(admin), 0, 100, "padrao,desc", "Cardiologia", "", "", "").content();
         assertThat(linha(linhas, id).ficha().resolucao()).isEqualTo("Explicação");
         assertThat(linha(linhas, outra).ficha().especialidade()).isEqualTo("Clínica");
         assertThat(editorial.comentarios(List.of(id)).get(id)).contains("Livro");
-        var iguais = editorial.semelhantes(admin, " q1 ", primeira.getId().toString());
+        var iguais = editorial.semelhantes(Contas.de(admin), " q1 ", primeira.getId().toString());
         assertThat(iguais).extracting(BancoEditorialService.Candidato::id).contains(outra).doesNotContain(id);
-        assertThatThrownBy(() -> editorial.salvar(usuario(RoleEnum.PROFESSOR, 2L), List.of(id),
+        assertThatThrownBy(() -> editorial.salvar(Contas.de(usuario(RoleEnum.PROFESSOR, 2L)), List.of(id),
                 linha(linhas, id).ficha(), false)).isInstanceOf(AccessDeniedException.class);
     }
 
@@ -78,12 +80,12 @@ class QuestaoBancoIntegracaoTest {
         }
         em.flush();
 
-        var lista = banco.listar(usuario(RoleEnum.ADMIN, 1L), 0, 100, "padrao,desc", "", "", "", "").content();
+        var lista = banco.listar(com.dat.dateca.Contas.de(usuario(RoleEnum.ADMIN, 1L)), 0, 100, "padrao,desc", "", "", "", "").content();
 
-        var pagina = banco.listar(usuario(RoleEnum.ADMIN, 1L), 0, 1, "taxaAcerto,desc", "facil", "Redes", "Fácil", "AVULSA");
+        var pagina = banco.listar(com.dat.dateca.Contas.de(usuario(RoleEnum.ADMIN, 1L)), 0, 1, "taxaAcerto,desc", "facil", "Redes", "Fácil", "AVULSA");
         assertThat(pagina.totalElements()).isEqualTo(1);
         assertThat(pagina.content()).extracting(QuestaoBancoDTO::id).containsExactly(facil.getId().toString());
-        var segunda = banco.listar(usuario(RoleEnum.ADMIN, 1L), 1, 1, "numero,asc", "", "Redes", "", "AVULSA");
+        var segunda = banco.listar(com.dat.dateca.Contas.de(usuario(RoleEnum.ADMIN, 1L)), 1, 1, "numero,asc", "", "Redes", "", "AVULSA");
         assertThat(segunda.totalElements()).isEqualTo(2);
         assertThat(segunda.content()).extracting(QuestaoBancoDTO::id).containsExactly(poucas.getId().toString());
         var linhaFacil = linha(lista, facil.getId().toString());
@@ -119,7 +121,7 @@ class QuestaoBancoIntegracaoTest {
         var deOutro = prova("De outro", PointsEnum.EASY, 88L);
         em.flush();
 
-        var ids = banco.listar(usuario(RoleEnum.PROFESSOR, 77L), 0, 100, "padrao,desc", "", "", "", "").content().stream().map(QuestaoBancoDTO::id).toList();
+        var ids = banco.listar(com.dat.dateca.Contas.de(usuario(RoleEnum.PROFESSOR, 77L)), 0, 100, "padrao,desc", "", "", "", "").content().stream().map(QuestaoBancoDTO::id).toList();
 
         assertThat(ids).contains(questaoAvulsa.getId().toString(),
                 daProfessora.getQuestoes().getFirst().getId().toString());
@@ -128,7 +130,7 @@ class QuestaoBancoIntegracaoTest {
 
     @Test
     void alunoNaoAcessaOBanco() {
-        assertThatThrownBy(() -> banco.listar(usuario(RoleEnum.STUDENT, 5L), 0, 100, "padrao,desc", "", "", "", "").content())
+        assertThatThrownBy(() -> banco.listar(com.dat.dateca.Contas.de(usuario(RoleEnum.STUDENT, 5L)), 0, 100, "padrao,desc", "", "", "", "").content())
                 .isInstanceOf(AccessDeniedException.class);
     }
 
@@ -156,7 +158,7 @@ class QuestaoBancoIntegracaoTest {
     }
 
     private void registrar(com.dat.dateca.domain.prova.ProvaQuestao questao, char letra, FonteDesempenho fonte) {
-        em.persist(new DesempenhoQuestao(UUID.randomUUID(), questao, letra, fonte, UUID.randomUUID(), Instant.now(), FUSO));
+        em.persist(new DesempenhoQuestao(UUID.randomUUID(), questoesAplicadas.porId(questao.getId()).orElseThrow(), letra, fonte, UUID.randomUUID(), Instant.now(), FUSO));
     }
 
     private static QuestaoBancoDTO linha(List<QuestaoBancoDTO> lista, String id) {

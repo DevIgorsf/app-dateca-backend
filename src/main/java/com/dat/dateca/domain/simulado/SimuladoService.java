@@ -1,7 +1,8 @@
 package com.dat.dateca.domain.simulado;
 
-import com.dat.dateca.domain.friendship.FriendshipRepository;
-import com.dat.dateca.domain.friendship.FriendshipStatus;
+import com.dat.dateca.social.contracts.Amizades;
+import com.dat.dateca.avaliacoes.contracts.SimuladoFinalizadoEvent;
+
 import com.dat.dateca.domain.prova.PrazoResposta;
 import com.dat.dateca.domain.prova.ProvaAccessDeniedException;
 import com.dat.dateca.domain.prova.ProvaQuestao;
@@ -9,7 +10,6 @@ import com.dat.dateca.domain.prova.ProvaQuestaoAlunoDTO;
 import com.dat.dateca.domain.prova.ProvaQuestaoRepository;
 import com.dat.dateca.domain.prova.ProvaRascunhoForm;
 import com.dat.dateca.domain.prova.ProvaRespostaForm;
-import com.dat.dateca.domain.student.Student;
 import com.dat.dateca.questoes.contracts.Classificacoes;
 import com.dat.dateca.shared.storage.FileStoragePort;
 import jakarta.persistence.EntityNotFoundException;
@@ -50,14 +50,14 @@ public class SimuladoService {
 
     private final SimuladoRepository simulados;
     private final ProvaQuestaoRepository provaQuestoes;
-    private final FriendshipRepository amizades;
+    private final Amizades amizades;
     private final FileStoragePort storage;
     private final ApplicationEventPublisher eventos;
     private final Clock clock;
     private final Classificacoes classificacoes;
 
     @Transactional(readOnly = true)
-    public SimuladoOpcoesDTO opcoes(Student current, String disciplina) {
+    public SimuladoOpcoesDTO opcoes(UUID current, String disciplina) {
         List<ProvaQuestao> pool = pool(exigirAluno(current));
         var dados=classificacoes.atuais(pool.stream().map(ProvaQuestao::getId).toList());
         List<ProvaQuestao> daDisciplina = pool.stream()
@@ -69,7 +69,7 @@ public class SimuladoService {
     }
 
     @Transactional
-    public SimuladoDTO criar(SimuladoForm form, Student current) {
+    public SimuladoDTO criar(SimuladoForm form, UUID current) {
         UUID aluno = exigirAluno(current);
         String disciplina = vazioComoNulo(form.disciplina());
         String topico = vazioComoNulo(form.topico());
@@ -94,14 +94,14 @@ public class SimuladoService {
     }
 
     @Transactional(readOnly = true)
-    public List<SimuladoResumoDTO> listar(Student current) {
+    public List<SimuladoResumoDTO> listar(UUID current) {
         return simulados.findByStudentIdOrderByCriadoEmDesc(exigirAluno(current), PageRequest.of(0, LIMITE_HISTORICO))
                 .stream().map(SimuladoResumoDTO::new).toList();
     }
 
     /** Se o tempo já acabou, envia o rascunho antes de devolver. */
     @Transactional
-    public SimuladoDTO buscar(UUID id, Student current) {
+    public SimuladoDTO buscar(UUID id, UUID current) {
         Simulado simulado = doAluno(id, current);
         if (!simulado.isFinalizado() && simulado.prazoResposta().expirado(clock.instant())) {
             finalizarSeVencido(id);
@@ -110,7 +110,7 @@ public class SimuladoService {
     }
 
     @Transactional
-    public SimuladoRascunhoDTO salvarRascunho(UUID id, ProvaRascunhoForm form, Student current) {
+    public SimuladoRascunhoDTO salvarRascunho(UUID id, ProvaRascunhoForm form, UUID current) {
         doAluno(id, current);
         Simulado simulado = simulados.travar(id).orElseThrow();
         Instant agora = clock.instant();
@@ -126,7 +126,7 @@ public class SimuladoService {
      * rascunho salvo no servidor.
      */
     @Transactional
-    public SimuladoDTO finalizar(UUID id, ProvaRascunhoForm form, Student current) {
+    public SimuladoDTO finalizar(UUID id, ProvaRascunhoForm form, UUID current) {
         doAluno(id, current);
         Simulado simulado = simulados.travar(id).orElseThrow();
         if (simulado.isFinalizado()) {
@@ -143,7 +143,7 @@ public class SimuladoService {
 
     /** Novo simulado com as mesmas questões (as que ainda existem) e a mesma duração. */
     @Transactional
-    public SimuladoDTO refazer(UUID id, Student current) {
+    public SimuladoDTO refazer(UUID id, UUID current) {
         Simulado original = doAluno(id, current);
         Set<UUID> existentes = questoesPorId(original).keySet();
         List<UUID> questoes = original.getQuestoes().stream()
@@ -238,20 +238,20 @@ public class SimuladoService {
     }
 
     private List<ProvaQuestao> pool(UUID aluno) {
-        List<UUID> amigos = amizades.findFriendIds(aluno, FriendshipStatus.ACCEPTED);
+        List<UUID> amigos = amizades.amigosDe(aluno);
         return provaQuestoes.poolParaSimulado(aluno, amigos.isEmpty() ? SEM_AMIGOS : amigos, LocalDate.now(clock));
     }
 
-    private Simulado doAluno(UUID id, Student current) {
+    private Simulado doAluno(UUID id, UUID current) {
         return simulados.findByIdAndStudentId(id, exigirAluno(current))
                 .orElseThrow(() -> new EntityNotFoundException("Simulado não encontrado: " + id));
     }
 
-    private static UUID exigirAluno(Student current) {
+    private static UUID exigirAluno(UUID current) {
         if (current == null) {
             throw new ProvaAccessDeniedException("Apenas alunos fazem simulados");
         }
-        return current.getId();
+        return current;
     }
 
     private static List<SimuladoOpcoesDTO.Opcao> contarPor(List<ProvaQuestao> questoes,

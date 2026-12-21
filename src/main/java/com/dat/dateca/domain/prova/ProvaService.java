@@ -1,12 +1,11 @@
 package com.dat.dateca.domain.prova;
 
+import com.dat.dateca.identidade.contracts.ContaAutenticada;
+import com.dat.dateca.identidade.contracts.Papel;
 import com.dat.dateca.shared.storage.FileStoragePort;
-import com.dat.dateca.academico.contracts.ConvocacoesDoAluno;
+import com.dat.dateca.academico.contracts.PerfilAluno;
+import com.dat.dateca.academico.contracts.PerfisDeAlunos;
 import com.dat.dateca.social.contracts.Amizades;
-import com.dat.dateca.domain.student.Student;
-import com.dat.dateca.domain.user.User;
-import com.dat.dateca.domain.user.RoleEnum;
-import com.dat.dateca.domain.student.StudentRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
@@ -37,7 +36,7 @@ public class ProvaService {
     private ProvaSubmissaoRepository provaSubmissaoRepository;
 
     @Autowired
-    private StudentRepository studentRepository;
+    private PerfisDeAlunos alunos;
 
     @Autowired
     private Amizades amizades;
@@ -52,11 +51,11 @@ public class ProvaService {
     private ProvaTentativaRepository tentativaRepository;
 
 
-    public List<ProvaResumoDTO> listarMinhas(Student current) {
+    public List<ProvaResumoDTO> listarMinhas(UUID current) {
         if (current == null) {
             return List.of();
         }
-        return provaRepository.findByCriadorIdOrderByCriadaEmDesc(current.getId()).stream()
+        return provaRepository.findByCriadorIdOrderByCriadaEmDesc(current).stream()
                 .map(prova -> new ProvaResumoDTO(prova, provaSubmissaoRepository.countByProva_Id(prova.getId())))
                 .toList();
     }
@@ -65,18 +64,18 @@ public class ProvaService {
      * Provas publicadas visíveis ao usuário. {@code current} é nulo para administradores e professores,
      * que não têm cadastro de aluno: eles veem as provas abertas a todos.
      */
-    public List<ProvaResumoDTO> listarPublicas(Student current) {
-        var recebidas = current == null ? java.util.Set.<UUID>of() : convocacoes.provas(current.getId());
-        return provaRepository.publicasPara(current == null ? null : current.getId()).stream()
+    public List<ProvaResumoDTO> listarPublicas(UUID current) {
+        var recebidas = current == null ? java.util.Set.<UUID>of() : convocacoes.provas(current);
+        return provaRepository.publicasPara(current).stream()
                 .filter(prova -> prova.getVisibilidade() != VisibilidadeProva.TURMA || recebidas.contains(prova.getId()))
-                .filter(prova -> current == null || !prova.getCriadorId().equals(current.getId()))
+                .filter(prova -> current == null || !prova.getCriadorId().equals(current))
                 .filter(prova -> prova.getVisibilidade() != VisibilidadeProva.AMIGOS
-                        || (current != null && amizades.amigos(prova.getCriadorId(), current.getId())))
+                        || (current != null && amizades.amigos(prova.getCriadorId(), current)))
                 .map(prova -> new ProvaResumoDTO(prova, provaSubmissaoRepository.countByProva_Id(prova.getId())))
                 .toList();
     }
 
-    public ProvaDetalheDTO buscarDetalhe(UUID id, Student current) {
+    public ProvaDetalheDTO buscarDetalhe(UUID id, UUID current) {
         Prova prova = getProvaOrThrow(id);
         checkEdicao(prova, current);
         return new ProvaDetalheDTO(prova, provaSubmissaoRepository.countByProva_Id(id));
@@ -87,8 +86,7 @@ public class ProvaService {
         List<Prova> provas = provaRepository.findAllByOrderByCriadaEmDesc();
 
         Set<UUID> criadorIds = provas.stream().map(Prova::getCriadorId).collect(Collectors.toSet());
-        Map<UUID, String> nomesPorCriador = studentRepository.findAllById(criadorIds).stream()
-                .collect(Collectors.toMap(Student::getId, Student::getName));
+        Map<UUID, String> nomesPorCriador = alunos.nomes(criadorIds);
 
         return provas.stream()
                 .map(prova -> new ProvaAdminResumoDTO(
@@ -102,20 +100,23 @@ public class ProvaService {
     @Transactional(readOnly = true)
     public ProvaAdminDetalheDTO buscarDetalheAdmin(UUID id) {
         Prova prova = getProvaOrThrow(id);
-        String criadorNome = studentRepository.findById(prova.getCriadorId())
-                .map(Student::getName)
+        String criadorNome = alunos.perfil(prova.getCriadorId())
+                .map(PerfilAluno::nome)
                 .orElseGet(() -> nomeAlternativo(prova));
         return new ProvaAdminDetalheDTO(prova, provaSubmissaoRepository.countByProva_Id(id),
                 tentativaRepository.countByProvaIdAndFinalizadaEmIsNull(id), criadorNome);
     }
 
     @Transactional
-    public ProvaDetalheDTO criar(ProvaForm form, Student current) {
+    public ProvaDetalheDTO criar(ProvaForm form, UUID current) {
+        if (current == null) {
+            throw new ProvaAccessDeniedException("Apenas alunos criam provas por aqui");
+        }
         boolean publicar = deveSerPublicada(form);
         validarQuestoesParaPublicacao(form.questoes(), publicar);
         validarModoProva(form);
 
-        Prova prova = new Prova(form, current.getId(), publicar);
+        Prova prova = new Prova(form, current, publicar);
         provaRepository.save(prova);
         if (publicar) {
             eventos.publishEvent(new ProvaPublicadaEvent(prova.getId()));
@@ -125,7 +126,7 @@ public class ProvaService {
     }
 
     @Transactional
-    public ProvaDetalheDTO atualizar(UUID id, ProvaForm form, Student current) {
+    public ProvaDetalheDTO atualizar(UUID id, ProvaForm form, UUID current) {
         Prova prova = bloquearParaAlteracao(id, current);
 
         boolean publicar = deveSerPublicada(form);
@@ -143,13 +144,13 @@ public class ProvaService {
     }
 
     @Transactional
-    public void excluir(UUID id, Student current) {
+    public void excluir(UUID id, UUID current) {
         Prova prova = bloquearParaAlteracao(id, current);
         provaRepository.delete(prova);
     }
 
     @Transactional
-    public ProvaDetalheDTO publicar(UUID id, Student current) {
+    public ProvaDetalheDTO publicar(UUID id, UUID current) {
         Prova prova = getProvaOrThrow(id);
         checkEdicao(prova, current);
 
@@ -169,7 +170,7 @@ public class ProvaService {
     }
 
     @Transactional
-    public ProvaCapaDTO salvarCapa(UUID id, MultipartFile file, Student current) throws IOException {
+    public ProvaCapaDTO salvarCapa(UUID id, MultipartFile file, UUID current) throws IOException {
         Prova prova = getProvaOrThrow(id);
         checkEdicao(prova, current);
 
@@ -191,7 +192,7 @@ public class ProvaService {
         return new ProvaCapaDTO(capaUrl);
     }
 
-    public List<ProvaRankingDTO> ranking(UUID id, Student current) {
+    public List<ProvaRankingDTO> ranking(UUID id, UUID current) {
         Prova prova = getProvaOrThrow(id);
         checkVisualizacao(prova, current);
 
@@ -201,25 +202,7 @@ public class ProvaService {
 
         List<ProvaSubmissao> submissoes = provaSubmissaoRepository.findByProva_IdOrderByAcertosDescRespondidoEmAsc(id);
 
-        Set<UUID> studentIds = submissoes.stream().map(ProvaSubmissao::getStudentId).collect(Collectors.toSet());
-        Map<UUID, Student> students = studentRepository.findAllById(studentIds).stream()
-                .collect(Collectors.toMap(Student::getId, s -> s));
-
-        List<ProvaRankingDTO> resultado = new ArrayList<>();
-        int posicao = 1;
-        for (ProvaSubmissao submissao : submissoes) {
-            Student student = students.get(submissao.getStudentId());
-            resultado.add(new ProvaRankingDTO(
-                    posicao++,
-                    submissao.getStudentId(),
-                    student != null ? student.getName() : "Desconhecido",
-                    submissao.getPontuacao(),
-                    submissao.getAcertos(),
-                    submissao.getRespondidoEm()
-            ));
-        }
-
-        return resultado;
+        return ranking(submissoes);
     }
 
     @Transactional(readOnly = true)
@@ -229,43 +212,41 @@ public class ProvaService {
         List<ProvaSubmissao> submissoes =
                 provaSubmissaoRepository.findByProva_IdOrderByAcertosDescRespondidoEmAsc(id);
 
-        Set<UUID> studentIds = submissoes.stream().map(ProvaSubmissao::getStudentId).collect(Collectors.toSet());
-        Map<UUID, Student> students = studentRepository.findAllById(studentIds).stream()
-                .collect(Collectors.toMap(Student::getId, s -> s));
+        return ranking(submissoes);
+    }
 
+    private List<ProvaRankingDTO> ranking(List<ProvaSubmissao> submissoes) {
+        var nomes = alunos.nomes(submissoes.stream().map(ProvaSubmissao::getStudentId).collect(Collectors.toSet()));
         List<ProvaRankingDTO> resultado = new ArrayList<>();
-        int posicao = 1;
         for (ProvaSubmissao submissao : submissoes) {
-            Student student = students.get(submissao.getStudentId());
             resultado.add(new ProvaRankingDTO(
-                    posicao++,
+                    resultado.size() + 1,
                     submissao.getStudentId(),
-                    student != null ? student.getName() : "Desconhecido",
+                    nomes.getOrDefault(submissao.getStudentId(), "Desconhecido"),
                     submissao.getPontuacao(),
                     submissao.getAcertos(),
                     submissao.getRespondidoEm()
             ));
         }
-
         return resultado;
     }
 
     @Transactional(readOnly = true)
-    public ProvaAlunoDTO impressao(UUID id, User usuario) {
+    public ProvaAlunoDTO impressao(UUID id, ContaAutenticada usuario) {
         return new ProvaAlunoDTO(provaDoPainel(id, usuario), storage);
     }
 
-    private Prova provaDoPainel(UUID id, User usuario) {
+    private Prova provaDoPainel(UUID id, ContaAutenticada usuario) {
         Prova prova = getProvaOrThrow(id);
-        if (usuario.getRoles() != RoleEnum.ADMIN && (usuario.getRoles() != RoleEnum.PROFESSOR
-                || !usuario.getId().equals(prova.getUsuarioImportadorId()))) {
+        if (usuario.papel() != Papel.ADMIN && (usuario.papel() != Papel.PROFESSOR
+                || !Long.valueOf(usuario.contaId()).equals(prova.getUsuarioImportadorId()))) {
             throw new ProvaAccessDeniedException();
         }
         return prova;
     }
 
     @Transactional(readOnly = true)
-    public ProvaRelatorioDTO relatorio(UUID id, User usuario) {
+    public ProvaRelatorioDTO relatorio(UUID id, ContaAutenticada usuario) {
         Prova prova = provaDoPainel(id, usuario);
         return ProvaRelatorioCalculator.calcular(
                 id, prova.getQuestoes(), provaSubmissaoRepository.findWithRespostasByProva_Id(id));
@@ -275,13 +256,12 @@ public class ProvaService {
         return prova.getUsuarioImportadorId() != null ? "Equipe DATECA" : "Desconhecido";
     }
 
-    private void checkVisualizacao(Prova prova, Student current) {
-        UUID aluno = current != null ? current.getId() : null;
+    private void checkVisualizacao(Prova prova, UUID aluno) {
         prova.exigirVisivelPara(aluno, () -> convocacoes.provas(aluno).contains(prova.getId()),
                 () -> amizades.amigos(prova.getCriadorId(), aluno));
     }
 
-    private Prova bloquearParaAlteracao(UUID id, Student current) {
+    private Prova bloquearParaAlteracao(UUID id, UUID current) {
         Prova prova = provaRepository.findLockedById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Prova não encontrada"));
         checkEdicao(prova, current);
@@ -295,8 +275,8 @@ public class ProvaService {
         return prova;
     }
 
-    private void checkEdicao(Prova prova, Student current) {
-        if (current == null || !prova.getCriadorId().equals(current.getId())) {
+    private void checkEdicao(Prova prova, UUID current) {
+        if (current == null || !prova.getCriadorId().equals(current)) {
             throw new ProvaAccessDeniedException();
         }
     }

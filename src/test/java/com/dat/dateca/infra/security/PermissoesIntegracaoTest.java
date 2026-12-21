@@ -232,7 +232,7 @@ class PermissoesIntegracaoTest {
         var numero = matricula();
         var conta = usuarios.save(new User(null, String.valueOf(numero), "hash", RoleEnum.PROFESSOR));
         var perfil = new Professor(new ProfessorCreate(numero, "Original", null, null));
-        perfil.vincular(conta);
+        perfil.vincular(conta.getId());
         em.persist(perfil);
         perfil.updateProfessor(new com.dat.dateca.domain.professor.ProfessorUpdate(matricula(), null, null, null));
         em.persist(new Professor(new ProfessorCreate(numero, "Outro", null, null)));
@@ -246,7 +246,7 @@ class PermissoesIntegracaoTest {
         long numero = matricula();
         var usuario = usuarios.save(new User(null, Long.toString(numero), "hash", RoleEnum.PROFESSOR));
         var autor = new Professor(new ProfessorCreate(numero, "Autor", null, null));
-        autor.vincular(usuario);
+        autor.vincular(usuario.getId());
         em.persist(autor);
         var curso = new Course(new CourseForm(null, "C" + numero, "Curso", 1, List.of()));
         em.persist(curso);
@@ -311,7 +311,7 @@ class PermissoesIntegracaoTest {
         long id = matricula();
         var user = usuarios.save(new User(null, String.valueOf(id), "hash", RoleEnum.STUDENT));
         var perfil = new Student(null, id, "Teste", null, "aluno@example.org", 1, 0);
-        perfil.vincular(user);
+        perfil.vincular(user.getId());
         alunos.save(perfil);
         // Execução síncrona para usar os dados da transação de teste.
         SessionService target = org.springframework.test.util.AopTestUtils.getTargetObject(sessions);
@@ -396,7 +396,7 @@ class PermissoesIntegracaoTest {
                 """;
         assertThat(status(post(url).contentType(MediaType.APPLICATION_JSON).content(pedido),admin)).isEqualTo(409);
         var perfil=new Professor(new ProfessorCreate(numero,"Professor",null,"prof@example.org"));
-        perfil.vincular(u);
+        perfil.vincular(u.getId());
         em.persist(perfil);
         em.flush();
         assertThat(status(post(url).contentType(MediaType.APPLICATION_JSON).content(pedido),admin)).isEqualTo(200);
@@ -421,11 +421,11 @@ class PermissoesIntegracaoTest {
         var usuario = usuarios.save(new User(null, String.valueOf(matricula), "senha-nao-usada", papel));
         if (papel == RoleEnum.STUDENT) {
             var perfil = new Student(null, matricula, "Aluno " + matricula, null, null, 1, 0);
-            perfil.vincular(usuario);
+            perfil.vincular(usuario.getId());
             alunos.save(perfil);
         } else if (papel == RoleEnum.PROFESSOR) {
             var perfil = new Professor(new ProfessorCreate(matricula, "Docente", null, "teste@example.org"));
-            perfil.vincular(usuario);
+            perfil.vincular(usuario.getId());
             em.persist(perfil);
         }
         return tokens.gerarToken(usuario);

@@ -1,5 +1,6 @@
 package com.dat.dateca.importacao;
 
+import com.dat.dateca.Contas;
 import com.dat.dateca.domain.course.Course;
 import com.dat.dateca.domain.course.CourseForm;
 import com.dat.dateca.domain.prova.Prova;
@@ -105,7 +106,7 @@ class ReusoDeQuestoesIntegracaoTest {
         assertThat(em.find(Prova.class, prova).getQuestoes().getFirst().getStatement())
                 .isEqualTo("Caso clínico\n\nEnunciado");
 
-        editorial.salvar(professor, List.of(original.getId().toString()),
+        editorial.salvar(Contas.de(professor), List.of(original.getId().toString()),
                 new BancoEditorialService.Ficha("Medicina", "", "Arritmias", null, null), false);
         reutilizar(professor, original.getId().toString(), destino, null);
         em.flush();

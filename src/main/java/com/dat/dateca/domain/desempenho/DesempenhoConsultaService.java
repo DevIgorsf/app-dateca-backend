@@ -1,11 +1,10 @@
 package com.dat.dateca.domain.desempenho;
 
-import com.dat.dateca.domain.prova.ProvaAccessDeniedException;
-import com.dat.dateca.domain.prova.ProvaInvalidaException;
-import com.dat.dateca.domain.prova.ProvaRepository;
-import com.dat.dateca.domain.student.Student;
-import com.dat.dateca.domain.user.RoleEnum;
-import com.dat.dateca.domain.user.User;
+import com.dat.dateca.shared.erro.AcessoNegadoException;
+import com.dat.dateca.avaliacoes.contracts.ProvasPublicadas;
+import com.dat.dateca.identidade.contracts.ContaAutenticada;
+import com.dat.dateca.identidade.contracts.Papel;
+import com.dat.dateca.shared.erro.RequisicaoInvalidaException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,35 +32,34 @@ public class DesempenhoConsultaService {
     private static final Set<UUID> SEM_FILTRO = Set.of(new UUID(0, 0));
 
     private final DesempenhoQuestaoRepository repository;
-    private final ProvaRepository provaRepository;
-    private final com.dat.dateca.avaliacoes.contracts.ProvasPublicadas provasPublicadas;
+    private final ProvasPublicadas provasPublicadas;
     private final Clock clock;
 
     @Transactional(readOnly = true)
-    public EvolucaoDTO evolucaoDoAluno(Student aluno, Integer semanas) {
+    public EvolucaoDTO evolucaoDoAluno(UUID aluno, Integer semanas) {
         return evolucaoDoAluno(aluno, semanas, false);
     }
 
     @Transactional(readOnly=true)
-    public EvolucaoDTO evolucaoDoAluno(Student aluno, Integer semanas, boolean atual) {
+    public EvolucaoDTO evolucaoDoAluno(UUID aluno, Integer semanas, boolean atual) {
         if (aluno == null) {
-            throw new ProvaAccessDeniedException("Apenas alunos têm evolução própria");
+            throw new AcessoNegadoException("Apenas alunos têm evolução própria");
         }
-        return evolucao(FiltroDesempenho.doAluno(aluno.getId()), semanas(semanas), atual);
+        return evolucao(FiltroDesempenho.doAluno(aluno), semanas(semanas), atual);
     }
 
     /** Administradores veem todas as provas; professores, só as que importaram. */
     @Transactional(readOnly = true)
-    public EvolucaoDTO evolucaoDaTurma(User usuario, Integer semanas, UUID provaId, String disciplina) {
+    public EvolucaoDTO evolucaoDaTurma(ContaAutenticada usuario, Integer semanas, UUID provaId, String disciplina) {
         return evolucaoDaTurma(usuario, semanas, provaId, disciplina, false);
     }
 
     @Transactional(readOnly=true)
-    public EvolucaoDTO evolucaoDaTurma(User usuario, Integer semanas, UUID provaId, String disciplina, boolean atual) {
+    public EvolucaoDTO evolucaoDaTurma(ContaAutenticada usuario, Integer semanas, UUID provaId, String disciplina, boolean atual) {
         Collection<UUID> provas = provasPermitidas(usuario);
         if (provaId != null) {
             if (provas != null && !provas.contains(provaId)) {
-                throw new ProvaAccessDeniedException();
+                throw new AcessoNegadoException("Você não tem permissão para acessar esta prova");
             }
             provas = Set.of(provaId);
         }
@@ -70,9 +68,9 @@ public class DesempenhoConsultaService {
 
     /** Provas que o usuário pode usar como filtro na visão da turma. */
     @Transactional(readOnly = true)
-    public List<ProvaFiltroDTO> provasDaTurma(User usuario) {
-        var publicadas = usuario.getRoles() == RoleEnum.ADMIN
-                ? provasPublicadas.todas() : provasPublicadas.importadasPor(usuario.getId());
+    public List<ProvaFiltroDTO> provasDaTurma(ContaAutenticada usuario) {
+        var publicadas = usuario.papel() == Papel.ADMIN
+                ? provasPublicadas.todas() : provasPublicadas.importadasPor(usuario.contaId());
         return publicadas.stream().map(p -> new ProvaFiltroDTO(p.id(), p.titulo(), p.disciplina())).toList();
     }
 
@@ -109,11 +107,11 @@ public class DesempenhoConsultaService {
     }
 
     /** {@code null} quando o usuário pode ver todas as provas. */
-    private Collection<UUID> provasPermitidas(User usuario) {
-        return switch (usuario.getRoles()) {
+    private Collection<UUID> provasPermitidas(ContaAutenticada usuario) {
+        return switch (usuario.papel()) {
             case ADMIN -> null;
-            case PROFESSOR -> provaRepository.idsImportadasPor(usuario.getId());
-            default -> throw new ProvaAccessDeniedException();
+            case PROFESSOR -> provasPublicadas.idsImportadasPor(usuario.contaId());
+            default -> throw new AcessoNegadoException("Você não tem permissão para acessar esta prova");
         };
     }
 
@@ -122,7 +120,7 @@ public class DesempenhoConsultaService {
             return SEMANAS_PADRAO;
         }
         if (pedidas < 1 || pedidas > SEMANAS_MAXIMO) {
-            throw new ProvaInvalidaException("Escolha entre 1 e " + SEMANAS_MAXIMO + " semanas");
+            throw new RequisicaoInvalidaException("Escolha entre 1 e " + SEMANAS_MAXIMO + " semanas");
         }
         return pedidas;
     }

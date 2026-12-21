@@ -1,5 +1,9 @@
 package com.dat.dateca.domain.question;
 
+import com.dat.dateca.questoes.contracts.QuestaoQuizRespondidaEvent;
+
+import com.dat.dateca.identidade.contracts.ContaAutenticada;
+import com.dat.dateca.identidade.contracts.Papel;
 import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.dat.dateca.domain.Pagina;
 
@@ -8,7 +12,8 @@ import com.dat.dateca.domain.course.Course;
 import com.dat.dateca.domain.course.CourseRepository;
 import com.dat.dateca.domain.professor.Professor;
 import com.dat.dateca.domain.professor.ProfessorRepository;
-import com.dat.dateca.domain.student.StudentRepository;
+import com.dat.dateca.academico.contracts.AlunosDaConta;
+import com.dat.dateca.academico.contracts.PontuacaoDeAlunos;
 import com.dat.dateca.questoes.contracts.QuestaoDeProva;
 import com.dat.dateca.questoes.contracts.QuestoesDeProva;
 import com.dat.dateca.shared.storage.FileStoragePort;
@@ -40,7 +45,10 @@ public class QuestionService {
     private CourseRepository courseRepository;
 
     @Autowired
-    private StudentRepository studentRepository;
+    private AlunosDaConta alunos;
+
+    @Autowired
+    private PontuacaoDeAlunos pontuacao;
 
     @Autowired
     private ImageQuestionRepository imageQuestionRepository;
@@ -57,8 +65,8 @@ public class QuestionService {
     @Autowired
     private ApplicationEventPublisher eventos;
 
-    public QuestionMultipleDTO createQuestion(QuestionForm questionForm, String registrationNumber) {
-        Professor professor = professorRepository.findByUserLogin(registrationNumber);
+    public QuestionMultipleDTO createQuestion(QuestionForm questionForm, ContaAutenticada conta) {
+        Professor professor = professorRepository.findByUsuarioId(conta.contaId());
         Course course = courseRepository.findById(questionForm.course()).get();
         QuestionMultipleChoice question = new QuestionMultipleChoice(questionForm, professor, course);
         questionMultipleChoiceRepository.save(question);
@@ -81,19 +89,18 @@ public class QuestionService {
         return new QuestionMultipleDTO(question.get());
     }
 
-    private QuestionMultipleChoice editavel(com.dat.dateca.domain.user.User usuario, Long id) {
+    private QuestionMultipleChoice editavel(ContaAutenticada usuario, Long id) {
         var questao = questionMultipleChoiceRepository.findById(id).orElseThrow(EntityNotFoundException::new);
-        var autor = questao.getProfessorCreate();
-        if (usuario.getRoles() != com.dat.dateca.domain.user.RoleEnum.ADMIN &&
-                (usuario.getRoles() != com.dat.dateca.domain.user.RoleEnum.PROFESSOR || autor == null ||
-                        !usuario.getId().equals(autor.getUsuarioId()))) {
+        if (usuario.papel() != Papel.ADMIN &&
+                (usuario.papel() != Papel.PROFESSOR ||
+                        !Long.valueOf(usuario.contaId()).equals(questao.getContaDoAutor()))) {
             throw new org.springframework.security.access.AccessDeniedException("Questão de outro autor.");
         }
         return questao;
     }
 
     @Transactional
-    public QuestionMultipleDTO updateQuestion(com.dat.dateca.domain.user.User usuario, Long id, QuestionForm questionUpdate) {
+    public QuestionMultipleDTO updateQuestion(ContaAutenticada usuario, Long id, QuestionForm questionUpdate) {
         var questionMultipleChoice = editavel(usuario, id);
         Course course = courseRepository.findById(questionUpdate.course()).get();
         questionMultipleChoice.updateQuestionMultipleChoice(questionUpdate, course);
@@ -103,7 +110,7 @@ public class QuestionService {
     }
 
     @Transactional
-    public String deleteQuestion(com.dat.dateca.domain.user.User usuario, Long id) {
+    public String deleteQuestion(ContaAutenticada usuario, Long id) {
         QuestionMultipleChoice questionMultipleChoice = editavel(usuario, id);
         questionMultipleChoiceRepository.delete(questionMultipleChoice);
 
@@ -138,7 +145,7 @@ public class QuestionService {
     }
 
     @Transactional
-    public QuestionAnswerDTO answerQuestion(String id, String answer, String registrationNumber) {
+    public QuestionAnswerDTO answerQuestion(String id, String answer, ContaAutenticada conta) {
         if (answer == null || !answer.matches("[A-Ea-e]")) {
             throw new QuestaoInvalidaException("Selecione uma alternativa válida");
         }
@@ -169,15 +176,15 @@ public class QuestionService {
             dificuldade = q.dificuldade();
             resultado = new QuestionAnswerResult(q.id(), escolha == gabarito);
         }
-        var aluno = studentRepository.findByUserLogin(registrationNumber);
+        var aluno = alunos.idDoAluno(conta);
         // Professores e administradores podem testar o quiz, mas só respostas de alunos pontuam e entram nas estatísticas.
         if (aluno != null) {
             if (resultado.getCorrect()) {
-                aluno.addPontuacao(dificuldade.getKey());
+                pontuacao.creditar(aluno, dificuldade.getKey());
             }
             questionAnswerResultRepository.save(resultado);
             if (provaId != null) {
-                eventos.publishEvent(new QuestaoQuizRespondidaEvent(aluno.getId(), provaId, escolha));
+                eventos.publishEvent(new QuestaoQuizRespondidaEvent(aluno, provaId, escolha));
             }
         }
         return new QuestionAnswerDTO(gabarito, escolha, resultado.getCorrect(), editorial.comentarios(java.util.List.of(id)).get(id));
@@ -188,7 +195,7 @@ public class QuestionService {
     }
 
     public QuestionMultipleChoice salvarImagens(
-            String registrationNumber,
+            ContaAutenticada conta,
             MultipartFile[] files,
             String statement,
             String pointsEnum,
@@ -200,7 +207,7 @@ public class QuestionService {
             String alternativeD,
             String alternativeE) throws IOException {
 
-        Professor professor = professorRepository.findByUserLogin(registrationNumber);
+        Professor professor = professorRepository.findByUsuarioId(conta.contaId());
         Course courseSaved = courseRepository.findById(course).get();
 
         var questionMultipleChoice = new QuestionMultipleChoice(statement,

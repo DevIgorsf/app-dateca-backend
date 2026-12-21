@@ -18,6 +18,10 @@ public interface StudentRepository extends JpaRepository<Student, UUID> {
             """)
     Student findByUserLogin(@org.springframework.data.repository.query.Param("login") String login);
 
+    List<Student> findByIdInOrderByNameAscIdAsc(Collection<UUID> ids);
+
+    Student findByUsuarioId(Long usuarioId);
+
     long count();
 
     Student findByRegistrationNumber(Long registrationNumber);
@@ -36,19 +40,13 @@ public interface StudentRepository extends JpaRepository<Student, UUID> {
             "OR CAST(s.registrationNumber AS string) LIKE CONCAT('%', :query, '%')")
     Page<Student> search(@Param("query") String query, Pageable pageable);
 
-    @Query("SELECT s.id as id, s.name as name, s.points as points FROM Student s " +
+    @Query("SELECT s FROM Student s " +
             "WHERE s.id IN :ids ORDER BY s.points DESC, s.registrationNumber ASC")
-    Page<RankingProjection> findRankingByIds(@Param("ids") Collection<UUID> ids, Pageable pageable);
+    Page<Student> findRankingByIds(@Param("ids") Collection<UUID> ids, Pageable pageable);
 
     @Query("SELECT COUNT(s) FROM Student s WHERE s.id IN :ids " +
             "AND (s.points > :points OR (s.points = :points AND s.registrationNumber < :registrationNumber))")
     long countHigherRankedAmong(@Param("ids") Collection<UUID> ids,
                                  @Param("points") int points,
                                  @Param("registrationNumber") Long registrationNumber);
-
-    interface RankingProjection {
-        UUID getId();
-        String getName();
-        int getPoints();
-    }
 }

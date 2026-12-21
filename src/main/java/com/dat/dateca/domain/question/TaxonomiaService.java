@@ -1,6 +1,7 @@
 package com.dat.dateca.domain.question;
 
-import com.dat.dateca.domain.user.*;
+import com.dat.dateca.identidade.contracts.ContaAutenticada;
+import com.dat.dateca.identidade.contracts.Papel;
 import jakarta.persistence.EntityManager;
 import jakarta.validation.constraints.*;
 import lombok.RequiredArgsConstructor;
@@ -25,8 +26,8 @@ public class TaxonomiaService {
     public record Mescla(long origem, long destino, long versao, int fichas, int respostas) {}
     public record Catalogo(long versao, Collection<Termo> termos) {}
 
-    private void admin(User usuario) {
-        if (usuario.getRoles()!=RoleEnum.ADMIN) throw new QuestaoAcessoNegadoException();
+    private void admin(ContaAutenticada usuario) {
+        if (usuario.papel()!=Papel.ADMIN) throw new QuestaoAcessoNegadoException();
     }
 
     public long avancar() {
@@ -39,7 +40,7 @@ public class TaxonomiaService {
     }
 
     @Transactional(readOnly=true)
-    public Catalogo catalogo(User usuario) {
+    public Catalogo catalogo(ContaAutenticada usuario) {
         admin(usuario);
         Map<Long,Termo> termos=new LinkedHashMap<>();
         db.query("""
@@ -53,7 +54,7 @@ public class TaxonomiaService {
         return new Catalogo(versao(),termos.values());
     }
 
-    public void criar(User usuario,Cadastro c) {
+    public void criar(ContaAutenticada usuario,Cadastro c) {
         admin(usuario);
         avancar();
         registrar(c.nivel(),c.nome());
@@ -70,7 +71,7 @@ public class TaxonomiaService {
         return nome;
     }
 
-    public void nome(User usuario,long id,String valor,boolean principal) {
+    public void nome(ContaAutenticada usuario,long id,String valor,boolean principal) {
         admin(usuario);
         avancar();
         String nome=valor.strip();
@@ -86,7 +87,7 @@ public class TaxonomiaService {
                 .stream().findFirst().orElseThrow(()->new QuestaoInvalidaException("Termo indisponível."));
     }
 
-    public Mescla simular(User usuario,long origem,long destino) {
+    public Mescla simular(ContaAutenticada usuario,long origem,long destino) {
         admin(usuario);
         String nivel=nivel(origem);
         if (origem==destino || !nivel.equals(nivel(destino)))
@@ -97,7 +98,7 @@ public class TaxonomiaService {
         return new Mescla(origem,destino,versao(),fichas,respostas);
     }
 
-    public void mesclar(User usuario,Mescla previa) {
+    public void mesclar(ContaAutenticada usuario,Mescla previa) {
         admin(usuario);
         db.queryForObject("select versao from tax_versao where id=1 for update",Long.class);
         if (!simular(usuario,previa.origem(),previa.destino()).equals(previa))

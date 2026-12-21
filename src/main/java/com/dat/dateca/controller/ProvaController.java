@@ -11,10 +11,8 @@ import com.dat.dateca.domain.prova.ProvaRelatorioDTO;
 import com.dat.dateca.domain.prova.ProvaResumoDTO;
 import com.dat.dateca.domain.prova.MontagemProvaService;
 import com.dat.dateca.domain.prova.ProvaService;
-import com.dat.dateca.domain.student.Student;
-import com.dat.dateca.domain.user.User;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import com.dat.dateca.domain.student.StudentService;
+import com.dat.dateca.identidade.contracts.ContaAutenticada;
+import com.dat.dateca.academico.contracts.AlunosDaConta;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -42,26 +40,26 @@ public class ProvaController {
     private ProvaService provaService;
 
     @Autowired
-    private StudentService studentService;
+    private AlunosDaConta alunos;
 
     @Autowired
     private MontagemProvaService montagem;
 
     @PostMapping("/montar")
     public ResponseEntity<MontagemProvaService.Publicada> montar(@Valid @RequestBody MontagemProvaService.Pedido pedido,
-                                                                 @AuthenticationPrincipal User usuario) {
+                                                                 ContaAutenticada usuario) {
         return ResponseEntity.status(HttpStatus.CREATED).body(montagem.publicar(pedido, usuario));
     }
 
     @GetMapping("/minhas")
-    public ResponseEntity<List<ProvaResumoDTO>> listarMinhas() {
-        Student current = studentService.getAuthenticatedStudent();
+    public ResponseEntity<List<ProvaResumoDTO>> listarMinhas(ContaAutenticada conta) {
+        UUID current = alunos.idDoAluno(conta);
         return ResponseEntity.ok(provaService.listarMinhas(current));
     }
 
     @GetMapping("/publicas")
-    public ResponseEntity<List<ProvaResumoDTO>> listarPublicas() {
-        Student current = studentService.getAuthenticatedStudent();
+    public ResponseEntity<List<ProvaResumoDTO>> listarPublicas(ContaAutenticada conta) {
+        UUID current = alunos.idDoAluno(conta);
         return ResponseEntity.ok(provaService.listarPublicas(current));
     }
 
@@ -81,50 +79,50 @@ public class ProvaController {
     }
 
     @GetMapping("/admin/{id}/impressao")
-    public ResponseEntity<ProvaAlunoDTO> impressao(@PathVariable UUID id, @AuthenticationPrincipal User usuario) {
+    public ResponseEntity<ProvaAlunoDTO> impressao(@PathVariable UUID id, ContaAutenticada usuario) {
         return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
                 .body(provaService.impressao(id, usuario));
     }
 
     @GetMapping("/admin/{id}/relatorio")
-    public ResponseEntity<ProvaRelatorioDTO> relatorioAdmin(@PathVariable UUID id, @AuthenticationPrincipal User usuario) {
+    public ResponseEntity<ProvaRelatorioDTO> relatorioAdmin(@PathVariable UUID id, ContaAutenticada usuario) {
         return ResponseEntity.ok(provaService.relatorio(id, usuario));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ProvaDetalheDTO> buscarDetalhe(@PathVariable UUID id) {
-        Student current = studentService.getAuthenticatedStudent();
+    public ResponseEntity<ProvaDetalheDTO> buscarDetalhe(ContaAutenticada conta, @PathVariable UUID id) {
+        UUID current = alunos.idDoAluno(conta);
         return ResponseEntity.ok(provaService.buscarDetalhe(id, current));
     }
 
     @PostMapping
-    public ResponseEntity<ProvaDetalheDTO> criar(@RequestBody @Valid ProvaForm form) {
-        Student current = studentService.getAuthenticatedStudent();
+    public ResponseEntity<ProvaDetalheDTO> criar(ContaAutenticada conta, @RequestBody @Valid ProvaForm form) {
+        UUID current = alunos.idDoAluno(conta);
         return ResponseEntity.status(HttpStatus.CREATED).body(provaService.criar(form, current));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ProvaDetalheDTO> atualizar(@PathVariable UUID id, @RequestBody @Valid ProvaForm form) {
-        Student current = studentService.getAuthenticatedStudent();
+    public ResponseEntity<ProvaDetalheDTO> atualizar(ContaAutenticada conta, @PathVariable UUID id, @RequestBody @Valid ProvaForm form) {
+        UUID current = alunos.idDoAluno(conta);
         return ResponseEntity.ok(provaService.atualizar(id, form, current));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> excluir(@PathVariable UUID id) {
-        Student current = studentService.getAuthenticatedStudent();
+    public ResponseEntity<Void> excluir(ContaAutenticada conta, @PathVariable UUID id) {
+        UUID current = alunos.idDoAluno(conta);
         provaService.excluir(id, current);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{id}/publicar")
-    public ResponseEntity<ProvaDetalheDTO> publicar(@PathVariable UUID id) {
-        Student current = studentService.getAuthenticatedStudent();
+    public ResponseEntity<ProvaDetalheDTO> publicar(ContaAutenticada conta, @PathVariable UUID id) {
+        UUID current = alunos.idDoAluno(conta);
         return ResponseEntity.ok(provaService.publicar(id, current));
     }
 
     @PostMapping("/{id}/capa")
-    public ResponseEntity<ProvaCapaDTO> salvarCapa(@PathVariable UUID id, @RequestParam("file") MultipartFile file) {
-        Student current = studentService.getAuthenticatedStudent();
+    public ResponseEntity<ProvaCapaDTO> salvarCapa(ContaAutenticada conta, @PathVariable UUID id, @RequestParam("file") MultipartFile file) {
+        UUID current = alunos.idDoAluno(conta);
         try {
             return ResponseEntity.ok(provaService.salvarCapa(id, file, current));
         } catch (IOException e) {
@@ -133,8 +131,8 @@ public class ProvaController {
     }
 
     @GetMapping("/{id}/ranking")
-    public ResponseEntity<List<ProvaRankingDTO>> ranking(@PathVariable UUID id) {
-        Student current = studentService.getAuthenticatedStudent();
+    public ResponseEntity<List<ProvaRankingDTO>> ranking(ContaAutenticada conta, @PathVariable UUID id) {
+        UUID current = alunos.idDoAluno(conta);
         return ResponseEntity.ok(provaService.ranking(id, current));
     }
 }

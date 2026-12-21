@@ -1,5 +1,6 @@
 package com.dat.dateca.social.infrastructure;
 
+import java.util.List;
 import com.dat.dateca.domain.friendship.FriendshipRepository;
 import com.dat.dateca.domain.friendship.FriendshipStatus;
 import com.dat.dateca.social.contracts.Amizades;
@@ -17,5 +18,10 @@ class AmizadesJpa implements Amizades {
     public boolean amigos(UUID perfil, UUID outro) {
         return perfil != null && outro != null && amizades.findBetween(perfil, outro)
                 .map(f -> f.getStatus() == FriendshipStatus.ACCEPTED).orElse(false);
+    }
+
+    @Override
+    public List<UUID> amigosDe(UUID perfil) {
+        return amizades.findFriendIds(perfil, FriendshipStatus.ACCEPTED);
     }
 }

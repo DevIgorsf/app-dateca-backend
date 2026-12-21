@@ -62,8 +62,8 @@ public class CourseService {
         return new CourseDTO(course);
     }
 
-    public List<CourseDTO> getCourseByProfessor(String registrationNumber) {
-        Professor professor = professorRepository.findByUserLogin(registrationNumber);
+    public List<CourseDTO> getCourseByProfessor(long contaId) {
+        Professor professor = professorRepository.findByUsuarioId(contaId);
         if (professor == null) throw new EntityNotFoundException("Professor sem vínculo acadêmico.");
         List<CourseDTO> courseList = courseRepository.findByProfessorListId(professor.getId())
                 .stream().map(CourseDTO::new).toList();

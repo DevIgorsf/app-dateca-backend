@@ -50,8 +50,8 @@ class NotificacaoAposCommitTest {
             var questoes = List.of(new ProvaQuestaoForm("Q", "a", "b", null, null, null, 'A', null));
             var form = new ProvaForm("Aviso após commit", null, "Notificação", PointsEnum.EASY, null, questoes,
                     null, null, null, null, VisibilidadeProva.AMIGOS, null, null, false);
-            provaService.criar(form, autora);
-            provaId = provaService.listarMinhas(autora).getFirst().id();
+            provaService.criar(form, autora.getId());
+            provaId = provaService.listarMinhas(autora.getId()).getFirst().id();
 
             assertThat(repository.findByDestinatarioIdOrderByCriadaEmDescIdDesc(amiga.getId(), PageRequest.of(0, 5)))
                     .singleElement().satisfies(n -> {
@@ -64,7 +64,7 @@ class NotificacaoAposCommitTest {
                 em.createNativeQuery("DELETE FROM notificacao WHERE destinatario_id IN (?1, ?2)")
                         .setParameter(1, autora.getId()).setParameter(2, amiga.getId()).executeUpdate();
                 if (prova != null) {
-                    provaService.excluir(prova, autora);
+                    provaService.excluir(prova, autora.getId());
                 }
             });
             amizades.delete(amizade);

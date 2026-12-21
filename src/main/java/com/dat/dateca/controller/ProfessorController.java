@@ -6,14 +6,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import com.dat.dateca.domain.professor.*;
 import com.dat.dateca.domain.student.StudentService;
 import com.dat.dateca.domain.student.StudentWithIndex;
-import com.dat.dateca.domain.user.User;
-import jakarta.servlet.http.HttpServletRequest;
+import com.dat.dateca.identidade.contracts.ContaAutenticada;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -70,18 +68,16 @@ public class ProfessorController {
 
     @PutMapping("/perfil")
     @Transactional
-    public ProfessorDTO updateProfile(@org.springframework.security.core.annotation.AuthenticationPrincipal User user,
+    public ProfessorDTO updateProfile(ContaAutenticada user,
                                       @RequestBody @Valid ProfessorUpdate data) {
-        var profile = professorService.getProfile(user.getLogin());
+        var profile = professorService.getProfile(user.contaId());
         return professorService.updateProfessor(profile.id(),
                 new ProfessorUpdate(null, data.name(), data.phone(), data.email()));
     }
 
     @GetMapping("/perfil")
-    public ResponseEntity<ProfessorDTO> getProfile() {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        String registrationNumber = ((User)principal).getLogin();
-        return ResponseEntity.status(HttpStatus.OK).body(professorService.getProfile(registrationNumber));
+    public ResponseEntity<ProfessorDTO> getProfile(ContaAutenticada conta) {
+        return ResponseEntity.status(HttpStatus.OK).body(professorService.getProfile(conta.contaId()));
     }
 
     @GetMapping("/ranking")
@@ -91,10 +87,8 @@ public class ProfessorController {
 
     @PostMapping("/updatePassword")
     @Transactional
-    public ResponseEntity<?> updatePassword(HttpServletRequest request, @RequestBody @Valid String newPassword) {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        String registrationNumber = ((User)principal).getLogin();
-        professorService.updatePassword(registrationNumber, newPassword);
+    public ResponseEntity<?> updatePassword(ContaAutenticada conta, @RequestBody @Valid String newPassword) {
+        professorService.updatePassword(conta.contaId(), newPassword);
         return ResponseEntity.ok().build();
     }
 }

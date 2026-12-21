@@ -49,6 +49,12 @@ public abstract class Question {
         this.professorCreate = professorCreate;
     }
 
+    /** Conta do professor autor. Nula quando a questão não tem autor ou o cadastro dele não tem conta. */
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    public Long getContaDoAutor() {
+        return professorCreate == null ? null : professorCreate.getUsuarioId();
+    }
+
     public CourseDTO getCourseDTO() {
         return new CourseDTO(this.getCourse());
     }

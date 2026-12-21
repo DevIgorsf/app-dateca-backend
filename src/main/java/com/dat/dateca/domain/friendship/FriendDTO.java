@@ -1,6 +1,6 @@
 package com.dat.dateca.domain.friendship;
 
-import com.dat.dateca.domain.student.Student;
+import com.dat.dateca.academico.contracts.PerfilAluno;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -12,12 +12,12 @@ public record FriendDTO(
         int points,
         LocalDateTime friendSince
 ) {
-    public FriendDTO(Student student, LocalDateTime friendSince) {
+    public FriendDTO(PerfilAluno student, LocalDateTime friendSince) {
         this(
-                student.getId(),
-                student.getRegistrationNumber(),
-                student.getName(),
-                student.getPoints(),
+                student.id(),
+                student.matricula(),
+                student.nome(),
+                student.pontos(),
                 friendSince
         );
     }

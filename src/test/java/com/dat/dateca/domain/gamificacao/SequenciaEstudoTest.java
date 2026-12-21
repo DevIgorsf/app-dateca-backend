@@ -1,12 +1,8 @@
 package com.dat.dateca.domain.gamificacao;
 
+import com.dat.dateca.avaliacoes.contracts.QuestaoAplicada;
 import com.dat.dateca.domain.desempenho.DesempenhoQuestao;
 import com.dat.dateca.domain.desempenho.FonteDesempenho;
-import com.dat.dateca.domain.prova.Prova;
-import com.dat.dateca.domain.prova.ProvaForm;
-import com.dat.dateca.domain.prova.ProvaQuestaoForm;
-import com.dat.dateca.domain.prova.VisibilidadeProva;
-import com.dat.dateca.questoes.contracts.PointsEnum;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
@@ -14,6 +10,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -89,10 +86,8 @@ class SequenciaEstudoTest {
     }
 
     private static DesempenhoQuestao linha(Instant respondidoEm) {
-        var form = new ProvaForm("Prova", null, "Geral", PointsEnum.EASY, null,
-                List.of(new ProvaQuestaoForm("Q", "a", "b", null, null, null, 'A', null)),
-                null, null, null, null, VisibilidadeProva.TODOS, null);
-        var questao = new Prova(form, UUID.randomUUID(), true).getQuestoes().getFirst();
+        var questao = new QuestaoAplicada(UUID.randomUUID(), UUID.randomUUID(), "Prova", "Geral", null, "Geral", "Q",
+                null, 'A', false, Set.of('A', 'B'), null);
         return new DesempenhoQuestao(UUID.randomUUID(), questao, 'A', FonteDesempenho.QUIZ, UUID.randomUUID(),
                 respondidoEm, SAO_PAULO);
     }

@@ -2,11 +2,10 @@ package com.dat.dateca.controller;
 
 import com.dat.dateca.domain.question.TaxonomiaService;
 import com.dat.dateca.domain.question.TaxonomiaService.*;
-import com.dat.dateca.domain.user.User;
+import com.dat.dateca.identidade.contracts.ContaAutenticada;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -17,25 +16,25 @@ public class TaxonomiaController {
     public record Nome(@NotBlank @Size(max=100) String nome, boolean principal) {}
 
     @GetMapping
-    public Catalogo catalogo(@AuthenticationPrincipal User user) { return service.catalogo(user); }
+    public Catalogo catalogo(ContaAutenticada user) { return service.catalogo(user); }
 
     @PostMapping
-    public void criar(@AuthenticationPrincipal User user, @RequestBody @Valid Cadastro cadastro) {
+    public void criar(ContaAutenticada user, @RequestBody @Valid Cadastro cadastro) {
         service.criar(user,cadastro);
     }
 
     @PostMapping("/{id}/nomes")
-    public void nome(@AuthenticationPrincipal User user,@PathVariable long id,@RequestBody @Valid Nome nome) {
+    public void nome(ContaAutenticada user,@PathVariable long id,@RequestBody @Valid Nome nome) {
         service.nome(user,id,nome.nome(),nome.principal());
     }
 
     @GetMapping("/simular")
-    public Mescla simular(@AuthenticationPrincipal User user,@RequestParam long origem,@RequestParam long destino) {
+    public Mescla simular(ContaAutenticada user,@RequestParam long origem,@RequestParam long destino) {
         return service.simular(user,origem,destino);
     }
 
     @PostMapping("/mesclar")
-    public void mesclar(@AuthenticationPrincipal User user,@RequestBody Mescla previa) {
+    public void mesclar(ContaAutenticada user,@RequestBody Mescla previa) {
         service.mesclar(user,previa);
     }
 }

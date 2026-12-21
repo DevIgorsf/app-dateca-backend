@@ -7,12 +7,11 @@ import com.dat.dateca.importacao.application.dto.ImportJobStatusView;
 import com.dat.dateca.importacao.application.dto.PublishResult;
 import com.dat.dateca.importacao.application.dto.UpdateExamDraftCommand;
 import com.dat.dateca.importacao.application.dto.UploadImportResult;
-import com.dat.dateca.domain.user.User;
+import com.dat.dateca.identidade.contracts.ContaAutenticada;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -37,35 +36,35 @@ public class ImportacaoController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<UploadImportResult> upload(@RequestParam("file") MultipartFile file) {
-        UploadImportResult result = importJobApplicationService.startImport(file, currentUserId());
+    public ResponseEntity<UploadImportResult> upload(ContaAutenticada conta, @RequestParam("file") MultipartFile file) {
+        UploadImportResult result = importJobApplicationService.startImport(file, conta.contaId());
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(result);
     }
 
     @GetMapping("/{jobId}")
-    public ResponseEntity<ImportJobStatusView> status(@PathVariable UUID jobId) {
-        importJobApplicationService.verificarAutor(jobId, currentUserId());
+    public ResponseEntity<ImportJobStatusView> status(ContaAutenticada conta, @PathVariable UUID jobId) {
+        importJobApplicationService.verificarAutor(jobId, conta.contaId());
         return ResponseEntity.ok(importJobApplicationService.getStatus(jobId));
     }
 
     @GetMapping("/{jobId}/rascunho")
-    public ResponseEntity<ExamDraftReviewView> draft(@PathVariable UUID jobId) {
-        importJobApplicationService.verificarAutor(jobId, currentUserId());
+    public ResponseEntity<ExamDraftReviewView> draft(ContaAutenticada conta, @PathVariable UUID jobId) {
+        importJobApplicationService.verificarAutor(jobId, conta.contaId());
         return ResponseEntity.ok(importJobApplicationService.getDraft(jobId));
     }
 
     @PutMapping("/{jobId}/rascunho")
-    public ResponseEntity<ExamDraftReviewView> updateDraft(@PathVariable UUID jobId,
+    public ResponseEntity<ExamDraftReviewView> updateDraft(ContaAutenticada conta, @PathVariable UUID jobId,
                                                              @RequestBody @Valid UpdateExamDraftCommand command) {
-        importJobApplicationService.verificarAutor(jobId, currentUserId());
+        importJobApplicationService.verificarAutor(jobId, conta.contaId());
         return ResponseEntity.ok(importJobApplicationService.updateDraft(jobId, command));
     }
 
     @PostMapping("/{jobId}/publicar")
-    public ResponseEntity<PublishResult> publish(@PathVariable UUID jobId,
+    public ResponseEntity<PublishResult> publish(ContaAutenticada conta, @PathVariable UUID jobId,
             @RequestBody(required = false) Publicacao opcoes) {
-        importJobApplicationService.verificarAutor(jobId, currentUserId());
-        return ResponseEntity.ok(importJobApplicationService.publish(jobId, currentUserId(),
+        importJobApplicationService.verificarAutor(jobId, conta.contaId());
+        return ResponseEntity.ok(importJobApplicationService.publish(jobId, conta.contaId(),
                 opcoes != null && opcoes.paraAlunos()));
     }
 
@@ -73,48 +72,43 @@ public class ImportacaoController {
     }
 
     @GetMapping
-    public java.util.List<ImportJobApplicationService.Summary> drafts() {
-        return importJobApplicationService.drafts(currentUserId());
+    public java.util.List<ImportJobApplicationService.Summary> drafts(ContaAutenticada conta) {
+        return importJobApplicationService.drafts(conta.contaId());
     }
 
     @PostMapping("/rascunhos")
-    public ExamDraftReviewView create(@RequestParam String title,
+    public ExamDraftReviewView create(ContaAutenticada conta, @RequestParam String title,
             @RequestParam(required = false) MultipartFile file) {
-        return importJobApplicationService.createDraft(title, file, currentUserId());
+        return importJobApplicationService.createDraft(title, file, conta.contaId());
     }
 
     @GetMapping(value = "/{jobId}/original", produces = MediaType.APPLICATION_PDF_VALUE)
-    public byte[] original(@PathVariable UUID jobId) {
-        importJobApplicationService.verificarAutor(jobId, currentUserId());
+    public byte[] original(ContaAutenticada conta, @PathVariable UUID jobId) {
+        importJobApplicationService.verificarAutor(jobId, conta.contaId());
         return importJobApplicationService.original(jobId);
     }
 
     @PostMapping("/{jobId}/rascunho/questoes/{questionId}/imagens")
-    public ExamDraftReviewView attach(@PathVariable UUID jobId, @PathVariable UUID questionId,
+    public ExamDraftReviewView attach(ContaAutenticada conta, @PathVariable UUID jobId, @PathVariable UUID questionId,
                                       @RequestParam MultipartFile file,
                                       @RequestParam(required = false) Character alternativeLabel) throws java.io.IOException {
-        importJobApplicationService.verificarAutor(jobId, currentUserId());
+        importJobApplicationService.verificarAutor(jobId, conta.contaId());
         return importJobApplicationService.attachImage(jobId, questionId, file, alternativeLabel);
     }
 
     @DeleteMapping("/{jobId}")
-    public ResponseEntity<Void> cancel(@PathVariable UUID jobId) {
-        importJobApplicationService.verificarAutor(jobId, currentUserId());
+    public ResponseEntity<Void> cancel(ContaAutenticada conta, @PathVariable UUID jobId) {
+        importJobApplicationService.verificarAutor(jobId, conta.contaId());
         importJobApplicationService.cancel(jobId);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{jobId}/rascunho/imagens/{imageId}")
-    public ResponseEntity<byte[]> image(@PathVariable UUID jobId, @PathVariable UUID imageId) {
-        importJobApplicationService.verificarAutor(jobId, currentUserId());
+    public ResponseEntity<byte[]> image(ContaAutenticada conta, @PathVariable UUID jobId, @PathVariable UUID imageId) {
+        importJobApplicationService.verificarAutor(jobId, conta.contaId());
         ImageContent image = importJobApplicationService.getDraftImage(jobId, imageId);
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(image.contentType()))
                 .body(image.content());
-    }
-
-    private Long currentUserId() {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        return ((User) principal).getId();
     }
 }

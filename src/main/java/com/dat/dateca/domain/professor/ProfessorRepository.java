@@ -16,6 +16,8 @@ public interface ProfessorRepository extends JpaRepository<Professor, Long> {
             """)
     Professor findByUserLogin(@org.springframework.data.repository.query.Param("login") String login);
 
+    Professor findByUsuarioId(Long usuarioId);
+
     long count();
 
     Professor findByRegistrationNumber(String registrationNumber);

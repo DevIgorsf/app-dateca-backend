@@ -1,6 +1,8 @@
 package com.dat.dateca.domain.friendship;
 
-public class DuplicateFriendshipException extends RuntimeException {
+import com.dat.dateca.shared.erro.ConflitoException;
+
+public class DuplicateFriendshipException extends ConflitoException {
     public DuplicateFriendshipException(String message) {
         super(message);
     }

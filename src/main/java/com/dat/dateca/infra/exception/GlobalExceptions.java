@@ -1,13 +1,10 @@
 package com.dat.dateca.infra.exception;
 
-import com.dat.dateca.domain.caderno.CadernoConflitoException;
-import com.dat.dateca.domain.caderno.CadernoInvalidoException;
-import com.dat.dateca.domain.friendship.BlockedUserException;
-import com.dat.dateca.domain.friendship.CannotFriendYourselfException;
-import com.dat.dateca.domain.friendship.DuplicateFriendshipException;
-import com.dat.dateca.domain.friendship.ForbiddenFriendshipActionException;
-import com.dat.dateca.domain.friendship.FriendshipNotFoundException;
-import com.dat.dateca.domain.friendship.IllegalFriendshipStateException;
+import com.dat.dateca.shared.erro.AcessoNegadoException;
+import com.dat.dateca.shared.erro.ConflitoException;
+import com.dat.dateca.shared.erro.NaoEncontradoException;
+import com.dat.dateca.shared.erro.RequisicaoInvalidaException;
+
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
@@ -85,52 +82,29 @@ public class GlobalExceptions {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(se);
     }
 
-    @ExceptionHandler(CannotFriendYourselfException.class)
-    public ResponseEntity<StandardError> cannotFriendYourselfException(CannotFriendYourselfException e, HttpServletRequest request) {
-        StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.getReasonPhrase(), e.getMessage(), request.getRequestURI());
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(se);
+    private static ResponseEntity<StandardError> erro(HttpStatus status, RuntimeException e, HttpServletRequest request) {
+        return ResponseEntity.status(status).body(new StandardError(LocalDateTime.now(), status.value(),
+                status.getReasonPhrase(), e.getMessage(), request.getRequestURI()));
     }
 
-    @ExceptionHandler(DuplicateFriendshipException.class)
-    public ResponseEntity<StandardError> duplicateFriendshipException(DuplicateFriendshipException e, HttpServletRequest request) {
-        StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.CONFLICT.value(), HttpStatus.CONFLICT.getReasonPhrase(), e.getMessage(), request.getRequestURI());
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(se);
+    @ExceptionHandler(AcessoNegadoException.class)
+    public ResponseEntity<StandardError> negado(AcessoNegadoException e, HttpServletRequest request) {
+        return erro(HttpStatus.FORBIDDEN, e, request);
     }
 
-    @ExceptionHandler(IllegalFriendshipStateException.class)
-    public ResponseEntity<StandardError> illegalFriendshipStateException(IllegalFriendshipStateException e, HttpServletRequest request) {
-        StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.CONFLICT.value(), HttpStatus.CONFLICT.getReasonPhrase(), e.getMessage(), request.getRequestURI());
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(se);
+    @ExceptionHandler(ConflitoException.class)
+    public ResponseEntity<StandardError> conflito(ConflitoException e, HttpServletRequest request) {
+        return erro(HttpStatus.CONFLICT, e, request);
     }
 
-    @ExceptionHandler(BlockedUserException.class)
-    public ResponseEntity<StandardError> blockedUserException(BlockedUserException e, HttpServletRequest request) {
-        StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.FORBIDDEN.value(), HttpStatus.FORBIDDEN.getReasonPhrase(), e.getMessage(), request.getRequestURI());
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(se);
+    @ExceptionHandler(RequisicaoInvalidaException.class)
+    public ResponseEntity<StandardError> invalida(RequisicaoInvalidaException e, HttpServletRequest request) {
+        return erro(HttpStatus.BAD_REQUEST, e, request);
     }
 
-    @ExceptionHandler(ForbiddenFriendshipActionException.class)
-    public ResponseEntity<StandardError> forbiddenFriendshipActionException(ForbiddenFriendshipActionException e, HttpServletRequest request) {
-        StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.FORBIDDEN.value(), HttpStatus.FORBIDDEN.getReasonPhrase(), e.getMessage(), request.getRequestURI());
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(se);
-    }
-
-    @ExceptionHandler(FriendshipNotFoundException.class)
-    public ResponseEntity<StandardError> friendshipNotFoundException(FriendshipNotFoundException e, HttpServletRequest request) {
-        StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.NOT_FOUND.value(), HttpStatus.NOT_FOUND.getReasonPhrase(), e.getMessage(), request.getRequestURI());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(se);
-    }
-
-    @ExceptionHandler(CadernoConflitoException.class)
-    public ResponseEntity<StandardError> cadernoConflitoException(CadernoConflitoException e, HttpServletRequest request) {
-        StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.CONFLICT.value(), HttpStatus.CONFLICT.getReasonPhrase(), e.getMessage(), request.getRequestURI());
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(se);
-    }
-
-    @ExceptionHandler(CadernoInvalidoException.class)
-    public ResponseEntity<StandardError> cadernoInvalidoException(CadernoInvalidoException e, HttpServletRequest request) {
-        StandardError se = new StandardError(LocalDateTime.now(), HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.getReasonPhrase(), e.getMessage(), request.getRequestURI());
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(se);
+    @ExceptionHandler(NaoEncontradoException.class)
+    public ResponseEntity<StandardError> naoEncontrado(NaoEncontradoException e, HttpServletRequest request) {
+        return erro(HttpStatus.NOT_FOUND, e, request);
     }
 
     /**

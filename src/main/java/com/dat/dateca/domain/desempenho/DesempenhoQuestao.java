@@ -1,7 +1,7 @@
 package com.dat.dateca.domain.desempenho;
 
-import com.dat.dateca.domain.prova.Prova;
-import com.dat.dateca.domain.prova.ProvaQuestao;
+import com.dat.dateca.avaliacoes.contracts.QuestaoAplicada;
+import com.dat.dateca.questoes.contracts.Classificacoes;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -22,7 +22,7 @@ import java.util.UUID;
 /**
  * Resultado de uma questão respondida por um aluno. Uma linha por questão e por resposta (prova,
  * simulado ou revisão), com o tópico copiado no momento da resposta: as estatísticas continuam certas
- * mesmo que a prova seja editada depois (a edição recria as {@link ProvaQuestao} com ids novos).
+ * mesmo que a prova seja editada depois (a edição recria as questões com ids novos).
  * Sem chaves estrangeiras para as tabelas de prova, que são criadas pelo Hibernate e não pelo Flyway.
  */
 @Entity
@@ -38,7 +38,7 @@ import java.util.UUID;
 @NoArgsConstructor
 public class DesempenhoQuestao {
 
-    public static final String SEM_TOPICO = ProvaQuestao.SEM_TOPICO;
+    public static final String SEM_TOPICO = QuestaoAplicada.SEM_TOPICO;
 
     @Id
     @UuidGenerator
@@ -63,13 +63,13 @@ public class DesempenhoQuestao {
     private Long especialidadeId;
     private Long assuntoId;
 
-    void classificar(com.dat.dateca.domain.question.ClassificacaoAtual atual) {
-        topico = atual.getTopico();
-        disciplina = atual.getDisciplina();
-        classificacaoVersao = atual.getVersao();
-        disciplinaId = atual.getDisciplinaId();
-        especialidadeId = atual.getEspecialidadeId();
-        assuntoId = atual.getAssuntoId();
+    void classificar(Classificacoes.Classificacao atual) {
+        topico = atual.topico();
+        disciplina = atual.disciplina();
+        classificacaoVersao = atual.versao();
+        disciplinaId = atual.disciplinaId();
+        especialidadeId = atual.especialidadeId();
+        assuntoId = atual.assuntoId();
     }
 
     private String disciplina;
@@ -97,26 +97,20 @@ public class DesempenhoQuestao {
     @Column(nullable = false)
     private LocalDate dia;
 
-    public DesempenhoQuestao(UUID studentId, ProvaQuestao questao, Character escolhida, FonteDesempenho fonte,
+    public DesempenhoQuestao(UUID studentId, QuestaoAplicada questao, Character escolhida, FonteDesempenho fonte,
                              UUID referenciaId, Instant respondidoEm, ZoneId fuso) {
-        Prova prova = questao.getProva();
         this.studentId = studentId;
-        this.provaId = prova.getId();
-        this.provaQuestaoId = questao.getId();
-        this.origemId = questao.getOrigem() != null ? questao.getOrigem().getId() : null;
-        this.topico = topicoDe(questao);
-        this.disciplina = limpar(prova.getDisciplina());
+        this.provaId = questao.provaId();
+        this.provaQuestaoId = questao.id();
+        this.origemId = questao.origemId();
+        this.topico = questao.topico();
+        this.disciplina = limpar(questao.disciplina());
         this.acertou = questao.acertou(escolhida);
         this.respondida = escolhida != null;
         this.fonte = fonte;
         this.referenciaId = referenciaId;
         this.respondidoEm = respondidoEm;
         this.dia = respondidoEm.atZone(fuso).toLocalDate();
-    }
-
-    /** Tópico definido por Avaliações. Ver {@link ProvaQuestao#topico()}. */
-    public static String topicoDe(ProvaQuestao questao) {
-        return questao.topico();
     }
 
     private static String limpar(String texto) {
