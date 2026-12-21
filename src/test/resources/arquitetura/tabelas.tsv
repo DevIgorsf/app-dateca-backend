@@ -37,6 +37,8 @@ revisao_nota	avaliacoes
 revisao_publicada	avaliacoes
 security_attempt	identidade
 security_token	identidade
+segmento	questoes
+segmento_historico	questoes
 simulado	avaliacoes
 simulado_questao	avaliacoes
 student	academico

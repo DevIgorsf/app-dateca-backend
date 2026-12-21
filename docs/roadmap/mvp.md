@@ -78,6 +78,13 @@ O recorte aprovado começa pelo aluno que se prepara para a residência, porque 
 | M4 · Planos sem pagamento | Planos por público e segmento, limites editáveis no painel, liberação manual com prazo e consumo visível | A administração muda um limite sem nova versão do sistema e explica por que uma conta tem acesso |
 | M5 · Piloto | Grupo pequeno de candidatos à residência, com acesso liberado manualmente | Uso, erros relatados, cobertura do banco e disposição a pagar medidos |
 
+## Andamento da M1
+
+- [x] Cadastro de segmentos no painel, com histórico. Medicina reúne todo o conteúdo existente.
+- [ ] Escolher o segmento ao importar e corrigi-lo depois. Até lá, todo conteúdo novo entra em Medicina, inclusive a nova versão de uma prova.
+- [ ] Separar o banco oficial das questões próprias na busca, no quiz e na montagem.
+- [ ] Restringir a importação à administração, com destino para os rascunhos de professores.
+
 ## Depois do MVP
 
 | Etapa | Entrega |

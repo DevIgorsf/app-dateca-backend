@@ -4,6 +4,7 @@ import com.dat.dateca.domain.question.QuestaoAcessoNegadoException;
 import com.dat.dateca.domain.question.QuestaoConflitoException;
 import com.dat.dateca.domain.question.QuestaoInvalidaException;
 import com.dat.dateca.infra.exception.StandardError;
+import com.dat.dateca.questoes.domain.ConflitoDeSegmento;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -29,7 +30,7 @@ class ErrosQuestoes {
         return erro(HttpStatus.FORBIDDEN, e, request);
     }
 
-    @ExceptionHandler(QuestaoConflitoException.class)
+    @ExceptionHandler({QuestaoConflitoException.class, ConflitoDeSegmento.class})
     ResponseEntity<StandardError> conflito(RuntimeException e, HttpServletRequest request) {
         return erro(HttpStatus.CONFLICT, e, request);
     }
