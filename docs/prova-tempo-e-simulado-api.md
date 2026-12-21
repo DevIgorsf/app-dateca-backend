@@ -49,6 +49,10 @@ Uma tentativa em andamento já ocupa vaga em `maxParticipantes`.
 Quando o tempo já acabou, `questoes/aluno` e `iniciar` enviam o rascunho e respondem 409 "O tempo acabou". O
 front então busca `/resultado`.
 
+**Falha de rede na prova.** O aplicativo salva o rascunho 1,5 s depois da última marcação e ao sair da tela, um
+pedido por vez. Se a rede ou o servidor falhar (sem resposta, 408, 429 ou 5xx), tenta de novo em 5, 10, 20, 40 e
+depois a cada 60 s. Outras recusas não são repetidas. Um envio que falha não para a contagem do tempo.
+
 ### `ProvaTentativaDTO`
 
 ```json

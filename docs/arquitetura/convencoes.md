@@ -45,7 +45,7 @@ Usar `src/app/features/<funcionalidade>` nas novas extrações. Manter as rotas 
 | infrastructure | Cliente HttpClient, mapeamento de resposta e adaptadores do navegador |
 | domain | Tipos e regras puras úteis ao cliente, sem duplicar decisões de autorização do servidor |
 
-No painel, regras do ESLint verificam essas dependências desde a AR7. A tela não importa HttpClient, clientes HTTP nem o endereço da API. A fachada pode ler `HttpErrorResponse` para explicar a falha, mas não usa HttpClient. O domínio não importa Angular nem RxJS. Forneça a fachada no componente da tela, para que o estado comece limpo a cada visita.
+Regras do ESLint verificam essas dependências no painel desde a AR7 e no aplicativo do aluno desde a AR8. A tela não importa HttpClient, clientes HTTP nem o endereço da API. A fachada pode ler `HttpErrorResponse` para explicar a falha, mas não usa HttpClient. O domínio não importa Angular nem RxJS. Forneça a fachada no componente da tela, para que o estado comece limpo a cada visita.
 
 Exemplo em Contas e suporte. O componente coleta o motivo. A fachada garante que exista uma única confirmação em andamento. O cliente envia revisão e comando. Se a API responder 409, permitir atualizar a ficha antes de uma nova confirmação. Nunca repetir automaticamente a ação sensível.
 

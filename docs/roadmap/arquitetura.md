@@ -2,7 +2,7 @@
 
 [Mapa geral](README.md) · [Arquitetura oficial](../arquitetura/README.md)
 
-**Situação em 21/12/2026.** AR0 a AR7 concluídas. AR8 é a próxima fase. Com AR2 e AR3 concluídas, o inventário comercial B0 pode começar. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.
+**Situação em 21/12/2026.** AR0 a AR8 concluídas. AR9 é a próxima fase. Com AR2 e AR3 concluídas, o inventário comercial B0 pode começar. A partir daí, o planejamento de cobrança pode avançar em paralelo com a migração acadêmica. O primeiro corte preserva o comportamento das contas existentes.
 
 | Fase | Entrega | Evidência de conclusão |
 |---|---|---|
@@ -14,8 +14,8 @@
 | AR5 · Concluída | Importação e banco editorial | Isolar persistência e publicação por contratos. Preservar PDF, imagens, autoria e histórico de versões. |
 | AR6 · Concluída | Turmas, aprendizado e gamificação | Exercitar isolamento de duas turmas e verificar que uma submissão não duplica pontos nem revisão. |
 | AR7 · Concluída | Painel Angular | Extrair clientes e estado de Contas e Importação. Testar ADMIN e PROFESSOR em rotas e ações protegidas. |
-| AR8 · Próxima | Angular do aluno | Separar Turmas, execução e retomada da prova. Testar falha de rede e continuidade da tentativa. |
-| AR9 | Compartilhamento | Comparar autenticação, contratos e telemetria. Validar a extração em ambos os aplicativos ou registrar por que mantê-los separados. |
+| AR8 · Concluída | Angular do aluno | Separar Turmas, execução e retomada da prova. Testar falha de rede e continuidade da tentativa. |
+| AR9 · Próxima | Compartilhamento | Comparar autenticação, contratos e telemetria. Validar a extração em ambos os aplicativos ou registrar por que mantê-los separados. |
 | AR10 | Verificação contínua | Executar testes arquiteturais, integração e jornadas críticas no CI. Revisar exceções e atualizar os guias. |
 
 ## AR1 · Regras e verificação
@@ -55,4 +55,16 @@ Turma, aplicação, desempenho, gamificação e avisos passaram a se comunicar p
 
 O painel separou Contas e Importação em `src/app/features`, com cliente HTTP, fachada de estado, regras puras e tela. Rotas, pedidos à API e textos não mudaram. Regras no ESLint impedem que a tela use o cliente HTTP e que o domínio dependa do Angular, e o CI as executa. Os testes foram escritos contra o código anterior e repetidos sem alteração depois da extração. Eles percorrem 19 rotas com ADMIN e PROFESSOR, usando as guardas e o interceptor reais: 12 são exclusivas do ADMIN e 7 abrem para os dois perfis. Também cobrem conflito de revisão, confirmação única, salvamento durante a edição, falha de rede e publicação por perfil. O CI ainda não executa esses testes de navegador, o que cabe à AR10. Detalhes nas [convenções Angular](../arquitetura/convencoes.md#angular).
 
-As regras Angular do aplicativo do aluno serão introduzidas na AR8. Para a validação final, cobrir os [cenários compartilhados](compartilhado.md) e a [ficha de suporte](../suporte.md).
+## AR8 · Angular do aluno
+
+O aplicativo do aluno separou Turmas e a prova em `src/app/features`, com a mesma organização e as mesmas regras de ESLint do painel, agora também executadas no CI. Rotas, textos e contratos da API não mudaram. Os testes de caracterização foram escritos contra o código anterior e repetidos sem alteração depois da extração.
+
+Os testes de falha de rede mostraram pontos em que o aluno podia perder respostas ou a sessão, corrigidos nesta fase:
+
+- Um envio que falha não para mais o cronômetro. O envio automático continua acontecendo no fim do tempo.
+- O rascunho que não chegou ao servidor é salvo de novo, com espera de 5 a 60 segundos, até a rede voltar. Recusas da API não são repetidas.
+- A última marcação é salva quando o aluno sai da tela.
+- Há um salvamento por vez, para que um pedido lento não apague uma marcação mais nova.
+- Uma queda de rede durante a renovação do token não encerra a sessão enquanto o token atual vale.
+
+Continuam em aberto: fechar a aba até 1,5 segundo depois da última marcação ainda pode perdê-la, e o simulado (`pages/client/simulados`) repete a lógica antiga, sem as correções do cronômetro e do rascunho. O CI ainda não executa os testes de navegador, o que cabe à AR10. Para a validação final, cobrir os [cenários compartilhados](compartilhado.md) e a [ficha de suporte](../suporte.md).

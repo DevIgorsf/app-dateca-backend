@@ -4,7 +4,7 @@
 
 **Prioridade recomendada.** Primeiro permitir que o professor publique para a turma certa e que o aluno encontre a atividade. Em paralelo, identificar o titular de cada conta e calcular os acessos sem restringir ninguém. Cobrar somente depois de validar suspensão, reativação e suporte em ambiente de teste.
 
-**Arquitetura.** A [AR0](arquitetura.md) registra o desenho atual e a direção de evolução. A AR1 protege as dependências Java. A AR2 mapeia módulos, ciclos e contratos. A AR3 separou identidade e suporte, liberando o início de B0. A AR4 separou a tentativa de prova. A AR5 separou importação e banco editorial. A AR6 separou turmas, aprendizado, gamificação e avisos. A AR7 separou Contas e Importação no painel.
+**Arquitetura.** A [AR0](arquitetura.md) registra o desenho atual e a direção de evolução. A AR1 protege as dependências Java. A AR2 mapeia módulos, ciclos e contratos. A AR3 separou identidade e suporte, liberando o início de B0. A AR4 separou a tentativa de prova. A AR5 separou importação e banco editorial. A AR6 separou turmas, aprendizado, gamificação e avisos. A AR7 separou Contas e Importação no painel. A AR8 separou Turmas e a prova no aplicativo do aluno.
 
 ## Onde decidir e executar
 
