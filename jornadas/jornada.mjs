@@ -37,7 +37,16 @@ async function api(metodo, rota, { token, corpo } = {}) {
   const texto = await resposta.text();
   return { status: resposta.status, dados: texto.startsWith('{') || texto.startsWith('[') ? JSON.parse(texto) : texto };
 }
-const entrar = async login => (await api('POST', '/login', { corpo: { login, password: SENHA } })).dados.token;
+// A API aceita 10 logins por IP a cada 15 minutos, somando os das telas. Por isso, um só por conta aqui.
+const tokens = new Map();
+async function entrar(login) {
+  if (!tokens.has(login)) {
+    const r = await api('POST', '/login', { corpo: { login, password: SENHA } });
+    assert.equal(r.status, 200, `login de ${login}: ${r.status}`);
+    tokens.set(login, r.dados.token);
+  }
+  return tokens.get(login);
+}
 
 const servidores = [await servir(PAINEL_DIST), await servir(ALUNO_DIST)];
 const [PAINEL, ALUNO] = servidores.map(s => 'http://127.0.0.1:' + s.address().port);
