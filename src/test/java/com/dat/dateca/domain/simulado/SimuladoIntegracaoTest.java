@@ -17,6 +17,7 @@ import com.dat.dateca.domain.question.PointsEnum;
 import com.dat.dateca.domain.student.Student;
 import com.dat.dateca.domain.student.StudentCadastro;
 import com.dat.dateca.domain.student.StudentRepository;
+import com.dat.dateca.infra.config.ClockConfig;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
@@ -49,14 +50,15 @@ class SimuladoIntegracaoTest {
     @Autowired EntityManager em;
 
     private final String disciplina = "Simulado " + UUID.randomUUID().toString().substring(0, 8);
+    private final LocalDate hoje = LocalDate.now(ClockConfig.FUSO);
 
     @Test
     void soEntramQuestoesComGabaritoJaLiberadoParaOAluno() {
         Student aluno = aluno(990000801L);
-        Prova encerrada = prova("Encerrada", LocalDate.now().minusDays(2), false);
-        Prova respondida = prova("Respondida", LocalDate.now().plusDays(2), false);
-        Prova modoProvaRespondida = prova("Modo prova", LocalDate.now().plusDays(2), true);
-        prova("Ativa", LocalDate.now().plusDays(2), false);
+        Prova encerrada = prova("Encerrada", hoje.minusDays(2), false);
+        Prova respondida = prova("Respondida", hoje.plusDays(2), false);
+        Prova modoProvaRespondida = prova("Modo prova", hoje.plusDays(2), true);
+        prova("Ativa", hoje.plusDays(2), false);
         responder(respondida, aluno);
         responder(modoProvaRespondida, aluno);
 
@@ -75,7 +77,7 @@ class SimuladoIntegracaoTest {
     @Test
     void semQuestoesLiberadasNaoCriaSimulado() {
         Student aluno = aluno(990000802L);
-        prova("Ativa", LocalDate.now().plusDays(2), false);
+        prova("Ativa", hoje.plusDays(2), false);
 
         assertThatThrownBy(() -> simuladoService.criar(new SimuladoForm(disciplina, null, 10, null), aluno))
                 .isInstanceOf(SimuladoConflitoException.class);
@@ -84,7 +86,7 @@ class SimuladoIntegracaoTest {
     @Test
     void dentroDoTempoValemAsRespostasEnviadasEDesempenhoEGravado() {
         Student aluno = aluno(990000803L);
-        prova("Encerrada", LocalDate.now().minusDays(1), false);
+        prova("Encerrada", hoje.minusDays(1), false);
         SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 10, 20), aluno);
         UUID questao = simulado.questoes().getFirst().questao().id();
         long submissoesAntes = submissoes.count();
@@ -105,7 +107,7 @@ class SimuladoIntegracaoTest {
     @Test
     void depoisDoTempoValeSoORascunho() {
         Student aluno = aluno(990000804L);
-        prova("Encerrada", LocalDate.now().minusDays(1), false);
+        prova("Encerrada", hoje.minusDays(1), false);
         SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 10, 20), aluno);
         UUID questao = simulado.questoes().getFirst().questao().id();
         simuladoService.salvarRascunho(simulado.id(),
@@ -126,7 +128,7 @@ class SimuladoIntegracaoTest {
     @Test
     void dentroDaToleranciaAindaAceitaAsRespostas() {
         Student aluno = aluno(990000805L);
-        prova("Encerrada", LocalDate.now().minusDays(1), false);
+        prova("Encerrada", hoje.minusDays(1), false);
         SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 10, 20), aluno);
         UUID questao = simulado.questoes().getFirst().questao().id();
 
@@ -141,7 +143,7 @@ class SimuladoIntegracaoTest {
     @Test
     void simuladoVencidoEEnviadoUmaVezSoEAoAbrir() {
         Student aluno = aluno(990000806L);
-        prova("Encerrada", LocalDate.now().minusDays(1), false);
+        prova("Encerrada", hoje.minusDays(1), false);
         SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 10, 20), aluno);
         acabarOTempo(simulado.id(), Duration.ofMinutes(2));
 
@@ -158,7 +160,7 @@ class SimuladoIntegracaoTest {
     void outroAlunoNaoVeORefazerCriaOutroSimulado() {
         Student ana = aluno(990000807L);
         Student bia = aluno(990000808L);
-        prova("Encerrada", LocalDate.now().minusDays(1), false);
+        prova("Encerrada", hoje.minusDays(1), false);
         SimuladoDTO simulado = simuladoService.criar(new SimuladoForm(disciplina, null, 10, null), ana);
 
         assertThatThrownBy(() -> simuladoService.buscar(simulado.id(), bia))
@@ -190,7 +192,7 @@ class SimuladoIntegracaoTest {
     private Prova prova(String titulo, LocalDate encerramento, boolean modoProva) {
         var form = new ProvaForm(titulo, null, disciplina, PointsEnum.EASY, null,
                 List.of(new ProvaQuestaoForm(titulo, "a", "b", "c", null, null, 'A', "Porque sim")),
-                LocalDate.now().minusDays(10), null, encerramento, null, VisibilidadeProva.TODOS, null, null,
+                hoje.minusDays(10), null, encerramento, null, VisibilidadeProva.TODOS, null, null,
                 modoProva);
         return provas.saveAndFlush(new Prova(form, UUID.randomUUID(), true));
     }
