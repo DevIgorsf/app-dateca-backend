@@ -43,6 +43,7 @@ O job `jornada` do CI compila a API e os dois aplicativos e abre um navegador co
 - login de administrador, professor e aluno, com as telas e rotas de cada perfil;
 - criação da turma, convite, matrícula, montagem e publicação da prova;
 - resposta com queda de rede, recarga da página, envio único e resultado;
+- aba fechada logo depois de marcar, na prova e no simulado, sem perder a resposta;
 - acompanhamento da entrega pelo professor;
 - recusa a um aluno de fora da turma;
 - sinais dos dois aplicativos na Central de Operação.

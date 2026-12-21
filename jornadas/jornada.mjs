@@ -64,6 +64,14 @@ async function passo(nome, acao) {
   console.log('ok  ' + nome);
 }
 
+/** O pedido enviado ao fechar a página termina depois dela. */
+async function esperar(confere) {
+  for (let tentativa = 1; ; tentativa++) {
+    try { return await confere(); } catch (erro) { if (tentativa === 20) throw erro; }
+    await new Promise(r => setTimeout(r, 250));
+  }
+}
+
 let docente, aluna, convite, rota;
 const TURMA = 'Turma da Jornada', PROVA = 'Prova da Jornada';
 const marcar = (enunciado, texto) => aluna.locator('app-questao-alternativas').filter({ hasText: enunciado })
@@ -144,6 +152,30 @@ try {
     await aluna.getByText('2 de 2 respondidas').waitFor();
   });
 
+  await passo('fechar a aba logo depois de marcar não perde a resposta', async () => {
+    const token = await entrar('900000002');
+    const consulta = `/prova/${rota.split('/').at(-1)}/questoes/aluno`;
+    // A montagem embaralha as alternativas: compara o texto, não a letra.
+    const salvas = async () => {
+      const { questoes, tentativa } = (await api('GET', consulta, { token })).dados;
+      return tentativa.respostas.map(r => questoes.find(q => q.id === r.provaQuestaoId)['alternative' + r.respostaEscolhida]).sort();
+    };
+    assert.deepEqual(await salvas(), ['quatro', 'seis']);
+    await marcar('3 + 3', 'sete');
+    await aluna.close();
+    await esperar(async () => assert.deepEqual(await salvas(), ['quatro', 'sete']));
+    await aluna.context().close();
+    aluna = await abrir('aluna', ALUNO, '900000002');
+    await aluna.goto(ALUNO + rota);
+    await aluna.getByText('2 de 2 respondidas').waitFor();
+    await marcar('3 + 3', 'seis');
+    // Sair para outro endereço também é fechar a página.
+    await aluna.goto('about:blank');
+    await esperar(async () => assert.deepEqual(await salvas(), ['quatro', 'seis']));
+    await aluna.goto(ALUNO + rota);
+    await aluna.getByText('2 de 2 respondidas').waitFor();
+  });
+
   await passo('aluna envia uma vez e vê o resultado ao reabrir', async () => {
     await aluna.getByRole('button', { name: 'Enviar respostas' }).click();
     await aluna.getByRole('heading', { name: '2 de 2 acertos' }).waitFor();
@@ -151,6 +183,28 @@ try {
     await aluna.getByRole('link', { name: 'Ver resultado' }).click();
     await aluna.getByRole('heading', { name: '2 de 2 acertos' }).waitFor();
     await aluna.getByText('Aluna da Turma').first().waitFor();
+  });
+
+  await passo('fechar a aba no simulado também não perde a resposta', async () => {
+    const token = await entrar('900000002');
+    // O simulado só sorteia questões cujo gabarito a aluna já pode conhecer.
+    const prova = await api('POST', '/prova', { token: await entrar('900000003'), corpo: { titulo: 'Treino da Jornada', disciplina: 'Matemática',
+      dificuldade: 'Fácil', visibilidade: 'TODOS', questoes: [{ statement: 'Quanto é 4 + 4?', correctAnswer: 'A',
+        alternativeA: 'oito', alternativeB: 'nove', alternativeC: 'dez', alternativeD: 'onze', alternativeE: 'doze' }] } });
+    assert.equal(prova.status, 201, JSON.stringify(prova.dados));
+    const resposta = await api('POST', `/prova/${prova.dados.id}/responder`, { token, corpo: { respostas: [] } });
+    assert.equal(resposta.status, 200, JSON.stringify(resposta.dados));
+    const criado = await api('POST', '/simulado', { token, corpo: { disciplina: null, topico: null, quantidade: 1, duracaoMinutos: null } });
+    assert.equal(criado.status, 201, JSON.stringify(criado.dados));
+    const tela = await abrir('simulado', ALUNO, '900000002');
+    await tela.goto(ALUNO + '/client/simulados/' + criado.dados.id);
+    await tela.locator('app-questao-alternativas').filter({ hasText: '4 + 4' }).locator('label', { hasText: 'oito' }).click();
+    await tela.close();
+    await esperar(async () => {
+      const { questoes } = (await api('GET', '/simulado/' + criado.dados.id, { token })).dados;
+      assert.deepEqual(questoes.filter(q => q.respostaEscolhida).map(q => q.questao['alternative' + q.respostaEscolhida]), ['oito']);
+    });
+    await tela.context().close();
   });
 
   await passo('professor acompanha a entrega', async () => {
