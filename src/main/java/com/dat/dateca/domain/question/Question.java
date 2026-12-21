@@ -39,7 +39,7 @@ public abstract class Question {
     private Professor professorCreate;
 
     @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<ImageQuestion> images;
+    private List<ImageQuestion> images = new java.util.ArrayList<>();
 
     public Question(String statement, PointsEnum pointsEnum, QuestionTypeEnum questionTypeEnum, Course course, Professor professorCreate) {
         this.statement = statement;
