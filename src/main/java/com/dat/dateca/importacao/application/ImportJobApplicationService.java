@@ -4,6 +4,7 @@ import com.dat.dateca.avaliacoes.contracts.ExamPublicationRequest;
 import com.dat.dateca.avaliacoes.contracts.PublicacaoExames;
 import com.dat.dateca.avaliacoes.contracts.PublicacaoInvalida;
 import com.dat.dateca.avaliacoes.contracts.PublishedExamResult;
+import com.dat.dateca.questoes.contracts.SegmentosDoBanco;
 import com.dat.dateca.avaliacoes.contracts.TextoBase;
 import com.dat.dateca.importacao.application.dto.ExamDraftReviewView;
 import com.dat.dateca.importacao.application.dto.ImageContent;
@@ -47,17 +48,20 @@ public class ImportJobApplicationService {
     private final PdfTextExtractionPort pdfTextExtractionPort;
     private final ImportJobDispatcher importJobDispatcher;
     private final PublicacaoExames publicacao;
+    private final SegmentosDoBanco segmentos;
 
     public ImportJobApplicationService(ImportJobs importJobRepository,
                                         FileStoragePort fileStoragePort,
                                         PdfTextExtractionPort pdfTextExtractionPort,
                                         ImportJobDispatcher importJobDispatcher,
-                                        PublicacaoExames publicacao) {
+                                        PublicacaoExames publicacao,
+                                        SegmentosDoBanco segmentos) {
         this.importJobRepository = importJobRepository;
         this.fileStoragePort = fileStoragePort;
         this.pdfTextExtractionPort = pdfTextExtractionPort;
         this.importJobDispatcher = importJobDispatcher;
         this.publicacao = publicacao;
+        this.segmentos = segmentos;
     }
 
     @Transactional
@@ -200,6 +204,12 @@ public class ImportJobApplicationService {
             throw new ImportJobStateConflictException("O rascunho só pode ser editado enquanto aguarda revisão");
         }
 
+        // Só confere a mudança. Um segmento desativado depois não impede salvar o restante do rascunho.
+        Long segmento = command.segmentoId();
+        if (segmento != null && !segmento.equals(job.getExamDraft().getSegmentoId())) {
+            segmentos.exigirDisponivel(segmento);
+            job.getExamDraft().escolherSegmento(segmento);
+        }
         return updateDraft(job, command);
     }
 
@@ -226,6 +236,7 @@ public class ImportJobApplicationService {
 
         ExamDraft draft = job.getExamDraft();
         validateDraftForPublication(draft);
+        if (draft.getSegmentoId() != null) segmentos.exigirDisponivel(draft.getSegmentoId());
 
         ExamPublicationRequest request = buildPublicationRequest(job, draft, publishedByUserId, paraAlunos);
         PublishedExamResult result = publicacao.publicar(request);
@@ -392,7 +403,8 @@ public class ImportJobApplicationService {
         }
 
         return new ExamPublicationRequest(job.getId(), draft.getTitle(), draft.getInstitution(), draft.getYear(),
-                draft.getEdition(), draft.getSubjectArea(), publishedByUserId, paraAlunos, questions);
+                draft.getEdition(), draft.getSubjectArea(), publishedByUserId, paraAlunos, questions,
+                draft.getSegmentoId() == null ? SegmentosDoBanco.PADRAO : draft.getSegmentoId());
     }
 
     public void verificarAutor(UUID jobId, Long userId) {

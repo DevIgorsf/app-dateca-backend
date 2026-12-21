@@ -46,6 +46,10 @@ public class ExamDraft {
     @Column(name = "subject_area")
     private String subjectArea;
 
+    /** Nulo até a escolha. */
+    @Column(name = "segmento_id")
+    private Long segmentoId;
+
     @Lob
     @Column(name = "raw_cover_text", columnDefinition = "TEXT")
     private String rawCoverText;
@@ -79,6 +83,10 @@ public class ExamDraft {
         this.year = year;
         this.edition = edition;
         this.subjectArea = subjectArea;
+    }
+
+    public void escolherSegmento(Long segmentoId) {
+        this.segmentoId = segmentoId;
     }
 
     public void replaceQuestions(List<QuestionDraft> newQuestions) {

@@ -52,6 +52,7 @@ class ProvaImportadaService {
                     PointsEnum.REGULAR, null, questoes, null, null, null, null, VisibilidadeProva.TODOS, null);
             prova = new Prova(form, criador(request.publishedByUserId()), true);
             prova.registrarImportador(request.publishedByUserId());
+            prova.classificar(request.segmentoId());
         } else {
             prova = new Prova(new ProvaForm(request.title(), request.institution(), disciplina,
                     anterior.getDificuldade(), anterior.getCapaUrl(), questoes, anterior.getDataAbertura(),
@@ -59,6 +60,7 @@ class ProvaImportadaService {
                     anterior.getVisibilidade(), null, anterior.getDuracaoMinutos(), anterior.isGabaritoAoFinal()),
                     anterior.getCriadorId(), true);
             prova.registrarImportador(anterior.getUsuarioImportadorId());
+            prova.classificar(anterior.getSegmentoId());
         }
         for (int i = 0; i < origens.size(); i++) {
             prova.getQuestoes().get(i).vincularOrigem(origens.get(i));

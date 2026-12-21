@@ -2,6 +2,7 @@ package com.dat.dateca.domain.prova;
 
 import com.dat.dateca.questoes.contracts.PointsEnum;
 import com.dat.dateca.shared.tempo.Fuso;
+import com.dat.dateca.questoes.contracts.SegmentosDoBanco;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -88,6 +89,18 @@ public class Prova {
     private Long usuarioImportadorId;
 
     private Boolean embaralharAlternativas;
+
+    @Column(name = "segmento_id", nullable = false)
+    private long segmentoId = SegmentosDoBanco.PADRAO;
+
+    /** Veio de um arquivo. As provas montadas repetem questões que já estão no banco. */
+    public boolean isImportada() {
+        return usuarioImportadorId != null && embaralharAlternativas == null;
+    }
+
+    public void classificar(long segmento) {
+        this.segmentoId = segmento;
+    }
 
     public void registrarMontagem(Long professor, boolean embaralhar) {
         registrarImportador(professor);

@@ -8,6 +8,7 @@ import com.dat.dateca.importacao.application.dto.PublishResult;
 import com.dat.dateca.importacao.application.dto.UpdateExamDraftCommand;
 import com.dat.dateca.importacao.application.dto.UploadImportResult;
 import com.dat.dateca.identidade.contracts.ContaAutenticada;
+import com.dat.dateca.identidade.contracts.Papel;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -57,7 +58,8 @@ public class ImportacaoController {
     public ResponseEntity<ExamDraftReviewView> updateDraft(ContaAutenticada conta, @PathVariable UUID jobId,
                                                              @RequestBody @Valid UpdateExamDraftCommand command) {
         importJobApplicationService.verificarAutor(jobId, conta.contaId());
-        return ResponseEntity.ok(importJobApplicationService.updateDraft(jobId, command));
+        return ResponseEntity.ok(importJobApplicationService.updateDraft(jobId,
+                conta.papel() == Papel.ADMIN ? command : command.semSegmento()));
     }
 
     @PostMapping("/{jobId}/publicar")

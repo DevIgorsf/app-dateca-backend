@@ -32,7 +32,8 @@ public record ProvaAdminDetalheDTO(
         LocalDateTime criadaEm,
         List<ProvaQuestaoDTO> questoes,
         Integer duracaoMinutos,
-        boolean gabaritoAoFinal
+        boolean gabaritoAoFinal,
+        Long segmentoId
 ) {
     public ProvaAdminDetalheDTO(Prova prova, long participantes,
         long emAndamento, String criadorNome) {
@@ -60,7 +61,8 @@ public record ProvaAdminDetalheDTO(
                 prova.getCriadaEm(),
                 prova.getQuestoes().stream().map(ProvaQuestaoDTO::new).toList(),
                 prova.getDuracaoMinutos(),
-                prova.isGabaritoAoFinal()
+                prova.isGabaritoAoFinal(),
+                prova.isImportada() ? prova.getSegmentoId() : null
         );
     }
 }

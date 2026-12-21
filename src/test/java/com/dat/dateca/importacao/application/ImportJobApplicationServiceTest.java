@@ -14,6 +14,7 @@ import com.dat.dateca.importacao.domain.ports.ImportJobDispatcher;
 import com.dat.dateca.importacao.domain.ports.PdfTextExtractionPort;
 import com.dat.dateca.avaliacoes.contracts.PublishedExamResult;
 import com.dat.dateca.importacao.infrastructure.persistence.ImportJobRepository;
+import com.dat.dateca.questoes.contracts.SegmentosDoBanco;
 import com.dat.dateca.shared.storage.FileStoragePort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,12 +53,15 @@ class ImportJobApplicationServiceTest {
     @Mock
     private PublicacaoExames publicacao;
 
+    @Mock
+    private SegmentosDoBanco segmentos;
+
     private ImportJobApplicationService service;
 
     @BeforeEach
     void setUp() {
         service = new ImportJobApplicationService(
-                importJobRepository, fileStoragePort, pdfTextExtractionPort, importJobDispatcher, publicacao);
+                importJobRepository, fileStoragePort, pdfTextExtractionPort, importJobDispatcher, publicacao, segmentos);
     }
 
     @Test

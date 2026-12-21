@@ -10,10 +10,10 @@ import java.util.List;
 import java.util.UUID;
 
 public record ExamDraftReviewView(UUID importJobId, String title, String institution, Integer year, String edition,
-                                   String subjectArea, List<QuestionDraftView> questions, UUID provaId) {
+                                   String subjectArea, List<QuestionDraftView> questions, UUID provaId, Long segmentoId) {
 
     public ExamDraftReviewView publicada(UUID id) {
-        return new ExamDraftReviewView(importJobId, title, institution, year, edition, subjectArea, questions, id);
+        return new ExamDraftReviewView(importJobId, title, institution, year, edition, subjectArea, questions, id, segmentoId);
     }
 
     /** Usa os IDs do editor para comparar a publicação sem expor chaves do armazenamento. */
@@ -38,7 +38,7 @@ public record ExamDraftReviewView(UUID importJobId, String title, String institu
                     base == null ? null : new SharedText(base.groupId(), base.text()));
         }).toList();
         return new ExamDraftReviewView(job.getId(), exam.title(), exam.institution(), exam.year(),
-                exam.edition(), exam.subjectArea(), questions, null);
+                exam.edition(), exam.subjectArea(), questions, null, null);
     }
 
     public static ExamDraftReviewView from(ImportJob job) {
@@ -47,6 +47,6 @@ public record ExamDraftReviewView(UUID importJobId, String title, String institu
                 .map(QuestionDraftView::from)
                 .toList();
         return new ExamDraftReviewView(job.getId(), draft.getTitle(), draft.getInstitution(), draft.getYear(),
-                draft.getEdition(), draft.getSubjectArea(), questions, null);
+                draft.getEdition(), draft.getSubjectArea(), questions, null, draft.getSegmentoId());
     }
 }

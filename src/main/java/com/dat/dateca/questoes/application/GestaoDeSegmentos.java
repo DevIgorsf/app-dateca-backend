@@ -2,6 +2,8 @@ package com.dat.dateca.questoes.application;
 
 import com.dat.dateca.questoes.contracts.ConteudoDeSegmentos;
 import com.dat.dateca.questoes.contracts.ConteudoDeSegmentos.Conteudo;
+import com.dat.dateca.questoes.contracts.SegmentosDoBanco;
+import com.dat.dateca.questoes.domain.ConflitoDeSegmento;
 import com.dat.dateca.questoes.domain.Segmento;
 import com.dat.dateca.questoes.domain.Segmento.Situacao;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +18,7 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 @Transactional
-public class GestaoDeSegmentos {
+public class GestaoDeSegmentos implements SegmentosDoBanco {
     static final int HISTORICO = 50;
 
     private final RegistroSegmentos registro;
@@ -58,10 +60,30 @@ public class GestaoDeSegmentos {
     public boolean excluir(long id, long autor) {
         var atual = registro.reservar(id);
         atual.ifPresent(s -> {
+            if (id == PADRAO) throw new ConflitoDeSegmento(s.nome() + " recebe o conteúdo sem segmento definido e não pode ser excluído.");
             registro.excluir(id);
             registro.registrar(id, autor, "EXCLUIR", s.resumo(), "");
         });
         return atual.isPresent();
+    }
+
+    @Override
+    public void exigirDisponivel(long segmento) {
+        disponivel(segmento);
+    }
+
+    @Override
+    public void mudarProva(Mudanca m, long autor) {
+        var destino = disponivel(m.para());
+        String origem = registro.todos().stream().filter(s -> s.id() == m.de()).map(Segmento::nome).findFirst().orElseThrow();
+        String prova = "\"" + m.titulo() + "\" (" + m.questoes() + (m.questoes() == 1 ? " questão)" : " questões)");
+        registro.registrar(m.de(), autor, "PROVA_SAIU", "", prova + " foi para " + destino.nome());
+        registro.registrar(m.para(), autor, "PROVA_ENTROU", "", prova + " veio de " + origem);
+    }
+
+    private Segmento disponivel(long id) {
+        return registro.reservar(id).filter(s -> s.situacao() != Situacao.INATIVO)
+                .orElseThrow(() -> new ConflitoDeSegmento("O segmento escolhido não está disponível. Escolha outro."));
     }
 
     private static Item item(Segmento s, Conteudo c) {

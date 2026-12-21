@@ -81,7 +81,7 @@ O recorte aprovado começa pelo aluno que se prepara para a residência, porque 
 ## Andamento da M1
 
 - [x] Cadastro de segmentos no painel, com histórico. Medicina reúne todo o conteúdo existente.
-- [ ] Escolher o segmento ao importar e corrigi-lo depois. Até lá, todo conteúdo novo entra em Medicina, inclusive a nova versão de uma prova.
+- [x] Escolha do segmento ao importar. A nova versão de uma prova herda o segmento. A correção é feita na página da prova, leva as versões anteriores e fica no histórico.
 - [ ] Separar o banco oficial das questões próprias na busca, no quiz e na montagem.
 - [ ] Restringir a importação à administração, com destino para os rascunhos de professores.
 
