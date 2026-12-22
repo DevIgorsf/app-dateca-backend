@@ -159,6 +159,19 @@ class PermissoesIntegracaoTest {
     }
 
     @Test
+    void aulaAoVivoSeparaQuemConduzDeQuemResponde() throws Exception {
+        String turma = "/turmas/" + UUID.randomUUID();
+        assertThat(status(get("/ao-vivo"), professor)).isEqualTo(PROIBIDO);
+        assertThat(status(get("/ao-vivo"), admin)).isEqualTo(PROIBIDO);
+        assertLiberado(status(get("/ao-vivo"), aluno));
+        // Para o professor, a turma de outro docente também é recusada: a conferência fica no teste da aula.
+        for (String rota : List.of(turma + "/ao-vivo", turma + "/planilha")) {
+            assertThat(status(get(rota), aluno)).as(rota).isEqualTo(PROIBIDO);
+        }
+        assertThat(status(post(turma + "/ao-vivo/encerrar"), aluno)).isEqualTo(PROIBIDO);
+    }
+
+    @Test
     void soOAdminExcluiProfessorEMateria() throws Exception {
         var outroProfessor = new Professor(new ProfessorCreate(matricula(), "Outro", null, "outro@example.org"));
         em.persist(outroProfessor);

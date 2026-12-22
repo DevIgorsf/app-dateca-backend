@@ -87,6 +87,19 @@ class ContratosDosAplicativosTest {
                 .containsExactlyInAnyOrder("Fácil", "Médio", "Difícil");
     }
 
+    /** O painel projeta a aula e o aplicativo do aluno responde: os dois leem a mesma questão e o mesmo placar. */
+    @Test
+    void aulaAoVivo() {
+        assertThat(nomes(com.dat.dateca.avaliacoes.application.RegistroAoVivo.Fase.values()))
+                .containsExactly("PERGUNTA", "RESULTADO", "ENCERRADA");
+        assertThat(campos(com.dat.dateca.avaliacoes.application.AulaAoVivo.Questao.class))
+                .containsExactly("id", "numero", "enunciado", "imagens", "alternativas");
+        assertThat(campos(com.dat.dateca.avaliacoes.application.AulaAoVivo.Alternativa.class))
+                .containsExactly("letra", "texto", "imagens", "marcacoes", "correta");
+        assertThat(campos(com.dat.dateca.avaliacoes.application.AulaAoVivo.Colocacao.class))
+                .containsExactly("posicao", "nome", "pontos", "acertos", "voce");
+    }
+
     private static String[] campos(Class<? extends Record> tipo) {
         return Arrays.stream(tipo.getRecordComponents()).map(RecordComponent::getName).toArray(String[]::new);
     }

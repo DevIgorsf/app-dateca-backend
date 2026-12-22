@@ -47,6 +47,9 @@ public interface RegistroAplicacoes extends ConvocacoesDoAluno {
     /** Alunos convocados e não dispensados. */
     List<UUID> destinatarios(UUID prova);
 
+    /** Acertos de cada aluno que entregou a prova. */
+    java.util.Map<UUID, Integer> acertos(UUID prova);
+
     List<ProvaDoAluno> doAluno(UUID aluno, LocalDate hoje);
 
     /** Convocados que ainda não entregaram uma prova que encerra no dia informado. */

@@ -123,6 +123,26 @@ public class TentativasProva {
         return finalizar(prova, tentativa, CorrecaoProva.ler(prova, form.respostas(), aluno), false, agora);
     }
 
+    /**
+     * Grava como entrega as respostas dadas na aula ao vivo, com as letras originais. Não exige a prova aberta: a aula
+     * pode usar uma aplicação agendada, para os alunos não verem as questões antes. Só vale para quem está convocado
+     * e ainda não entregou, e não lança exceção, para uma recusa não desfazer a gravação dos outros alunos.
+     *
+     * @return se a entrega foi gravada agora
+     */
+    @Transactional
+    public boolean registrarAoVivo(UUID id, UUID aluno, Map<UUID, Character> originais) {
+        Prova prova = registro.travarProva(id).orElse(null);
+        if (prova == null || aluno == null || !convocacoes.provas(aluno).contains(id) || registro.respondeu(id, aluno)) {
+            return false;
+        }
+        Instant agora = clock.instant();
+        ProvaTentativa tentativa = registro.tentativa(id, aluno)
+                .orElseGet(() -> registro.iniciar(new ProvaTentativa(prova, aluno, agora)));
+        finalizar(prova, tentativa, CorrecaoProva.exibidas(prova, aluno, originais), false, agora);
+        return true;
+    }
+
     /** Resultado da prova já respondida pelo aluno. No modo prova, o gabarito só vem depois do encerramento. */
     @Transactional
     public ProvaResultadoDTO resultado(UUID id, UUID aluno) {

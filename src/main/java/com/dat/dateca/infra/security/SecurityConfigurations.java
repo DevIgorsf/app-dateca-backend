@@ -98,6 +98,7 @@ public class SecurityConfigurations implements WebMvcConfigurer {
                         .requestMatchers(HttpMethod.GET, "/aluno", "/aluno/dados").hasAuthority("ADMIN")
                         .requestMatchers("/aluno/perfil", "/aluno/ranking", "/aluno/ranking-geral").hasAuthority("STUDENT")
                         .requestMatchers("/turmas/minhas", "/turmas/entrar", "/turmas/{id}/matricula").hasAuthority("STUDENT")
+                        .requestMatchers("/ao-vivo", "/ao-vivo/**").hasAuthority("STUDENT")
                         .requestMatchers(HttpMethod.GET, "/turmas/instituicao").hasAuthority("GESTOR")
                         .requestMatchers(HttpMethod.GET, "/turmas/{id}").hasAnyAuthority("ADMIN", "PROFESSOR", "GESTOR")
                         .requestMatchers("/turmas", "/turmas/**").hasAnyAuthority("ADMIN", "PROFESSOR")
@@ -139,7 +140,7 @@ public class SecurityConfigurations implements WebMvcConfigurer {
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
                 .allowedOrigins("*")
-                .exposedHeaders("X-Request-Id")
+                .exposedHeaders("X-Request-Id", "Content-Disposition")
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD", "TRACE", "CONNECT");
     }
 

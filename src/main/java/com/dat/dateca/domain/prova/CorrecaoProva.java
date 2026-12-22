@@ -53,6 +53,16 @@ public final class CorrecaoProva {
         return validas;
     }
 
+    /** Converte letras originais para a ordem que o aluno veria, a entrada de {@link #corrigir}. */
+    public static Map<UUID, Character> exibidas(Prova prova, UUID aluno, Map<UUID, Character> originais) {
+        Map<UUID, Character> exibidas = new HashMap<>();
+        for (ProvaQuestao questao : prova.getQuestoes()) {
+            Character letra = OrdemAlternativas.de(questao, aluno).exibida(originais.get(questao.getId()));
+            if (letra != null) exibidas.put(questao.getId(), letra);
+        }
+        return exibidas;
+    }
+
     /** Questão em branco não pontua. A pontuação é o número de acertos vezes o peso da dificuldade. */
     public static Nota corrigir(Prova prova, UUID aluno, Map<UUID, Character> exibidas) {
         List<ProvaResposta> respostas = new ArrayList<>();

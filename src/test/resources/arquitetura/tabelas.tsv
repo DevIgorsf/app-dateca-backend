@@ -1,5 +1,7 @@
 tabela	modulo
 alternative_drafts	importacao
+aula_ao_vivo	avaliacoes
+aula_ao_vivo_resposta	avaliacoes
 banco_editorial	questoes
 caderno_item	aprendizado
 conquista_aluno	gamificacao

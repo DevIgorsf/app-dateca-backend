@@ -15,6 +15,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class AplicacaoTurmaController {
     private final AplicacaoTurma aplicacoes;
+    private final com.dat.dateca.avaliacoes.application.PlanilhaDaTurma planilhas;
 
     @GetMapping("/{id}")
     public AplicacaoTurma.Detalhe detalhe(ContaAutenticada conta, @PathVariable UUID id) {
@@ -36,6 +37,16 @@ public class AplicacaoTurmaController {
     public void incluir(ContaAutenticada conta, @PathVariable UUID id, @PathVariable UUID prova,
                         @PathVariable UUID aluno) {
         aplicacoes.ajustar(conta, id, prova, aluno, false);
+    }
+
+    /** Relatório da turma em CSV, para abrir na planilha. */
+    @GetMapping(value = "/{id}/planilha", produces = "text/csv;charset=UTF-8")
+    public org.springframework.http.ResponseEntity<String> planilha(ContaAutenticada conta, @PathVariable UUID id) {
+        var arquivo = planilhas.gerar(conta, id);
+        return org.springframework.http.ResponseEntity.ok()
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
+                        org.springframework.http.ContentDisposition.attachment().filename(arquivo.nome()).build().toString())
+                .body(arquivo.conteudo());
     }
 
     @DeleteMapping("/{id}/aplicacoes/{prova}/alunos/{aluno}")
