@@ -311,6 +311,27 @@ try {
     await aluna.getByText('Simulados criados').waitFor();
   });
 
+  await passo('administração marca o plano do piloto e acompanha os participantes e a cobertura do banco', async () => {
+    const painel = await abrir('piloto', PAINEL, 'admin@jornada.test');
+    await painel.goto(PAINEL + '/admin/planos');
+    await painel.locator('.linha', { hasText: 'Piloto da Jornada' }).click();
+    await painel.getByRole('heading', { name: 'Piloto da Jornada' }).waitFor();
+    await painel.locator('input[name=piloto]').check();
+    await painel.getByRole('button', { name: 'Salvar' }).click();
+    await painel.getByText('A mudança já vale para as contas.').waitFor();
+    await painel.locator('.linha', { hasText: 'Piloto da Jornada' }).locator('.selo.piloto').waitFor();
+
+    await painel.goto(PAINEL + '/admin/piloto');
+    await painel.getByRole('row').filter({ hasText: 'Piloto da Jornada' }).filter({ hasText: 'Sem resposta' }).waitFor();
+    await painel.getByRole('heading', { name: 'Disposição a pagar' }).waitFor();
+    await painel.getByRole('textbox', { name: 'Faixa 1' }).waitFor();
+
+    await painel.goto(PAINEL + '/admin/cobertura');
+    await painel.getByRole('rowheader', { name: /Clínica médica/ }).waitFor();
+    await painel.getByRole('textbox', { name: 'Área 1' }).waitFor();
+    await painel.context().close();
+  });
+
   await passo('professor acompanha a entrega', async () => {
     await docente.getByRole('link', { name: 'Acompanhar entregas' }).click();
     await docente.getByText('1 de 1 entregas').waitFor();

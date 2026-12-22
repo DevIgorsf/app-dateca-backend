@@ -61,3 +61,7 @@ plano_segmento	acesso
 conta_comercial	acesso
 concessao_acesso	acesso
 acesso_historico	acesso
+pesquisa_faixa	acesso
+pesquisa_resposta	acesso
+cobertura_meta	avaliacoes
+gabarito_conferido	avaliacoes

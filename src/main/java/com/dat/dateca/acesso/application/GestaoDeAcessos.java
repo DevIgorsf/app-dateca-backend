@@ -40,9 +40,10 @@ public class GestaoDeAcessos {
     }
 
     public record PlanoItem(long id, Publico publico, String nome, String descricao, boolean gratuito, boolean ativo,
-                            long revisao, List<BeneficioItem> beneficios, List<Long> segmentos, long contas) {}
+                            boolean piloto, long revisao, List<BeneficioItem> beneficios, List<Long> segmentos, long contas) {}
 
-    public record Edicao(String nome, String descricao, boolean ativo, long revisao, List<Beneficio> beneficios,
+    /** {@code piloto} nulo mantém a marcação atual. */
+    public record Edicao(String nome, String descricao, boolean ativo, Boolean piloto, long revisao, List<Beneficio> beneficios,
                          Set<Long> segmentos) {}
 
     public record RecursoDaConta(Recurso recurso, String rotulo, Janela janela, Modo modo, Integer limite,
@@ -96,7 +97,8 @@ public class GestaoDeAcessos {
         return registro.reservarPlano(id).map(atual -> {
             var nomes = registro.segmentos();
             if (!nomes.keySet().containsAll(e.segmentos())) throw new ConflitoDeAcesso("Um dos segmentos escolhidos não existe mais. Atualize a página.");
-            var novo = atual.editar(e.nome(), e.descricao(), e.ativo(), e.beneficios(), e.segmentos(), e.revisao());
+            var novo = atual.editar(e.nome(), e.descricao(), e.ativo(), e.piloto() == null ? atual.piloto() : e.piloto(),
+                    e.beneficios(), e.segmentos(), e.revisao());
             registro.salvar(novo);
             registro.registrar(Alvo.PLANO, id, autor, "EDITAR", atual.resumo(nomes), novo.resumo(nomes));
             return planos().stream().filter(p -> p.id() == id).findFirst().orElseThrow();
@@ -244,7 +246,7 @@ public class GestaoDeAcessos {
     }
 
     private static PlanoItem item(Plano p, long contas) {
-        return new PlanoItem(p.id(), p.publico(), p.nome(), p.descricao(), p.gratuito(), p.ativo(), p.revisao(),
+        return new PlanoItem(p.id(), p.publico(), p.nome(), p.descricao(), p.gratuito(), p.ativo(), p.piloto(), p.revisao(),
                 p.beneficios().values().stream().map(BeneficioItem::de).toList(),
                 p.segmentos().stream().sorted().toList(), contas);
     }

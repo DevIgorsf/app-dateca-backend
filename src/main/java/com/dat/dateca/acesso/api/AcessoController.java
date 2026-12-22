@@ -36,7 +36,7 @@ public class AcessoController {
 
     public record Novo(@NotNull Publico publico, @NotBlank @Size(max = 80) String nome, @Size(max = 300) String descricao) {}
     public record BeneficioPedido(@NotNull Recurso recurso, @NotNull Modo modo, Integer limite) {}
-    public record Mudanca(@NotBlank @Size(max = 80) String nome, @Size(max = 300) String descricao, @NotNull Boolean ativo,
+    public record Mudanca(@NotBlank @Size(max = 80) String nome, @Size(max = 300) String descricao, @NotNull Boolean ativo, Boolean piloto,
                           @NotNull Long revisao, @NotNull @Size(max = 20) List<@Valid @NotNull BeneficioPedido> beneficios,
                           @NotNull @Size(max = 100) List<@NotNull Long> segmentos) {}
     public record LiberacaoPedido(@NotNull Long plano, @NotNull LocalDate ate, @NotBlank @Size(max = 300) String motivo) {}
@@ -66,7 +66,7 @@ public class AcessoController {
     @PutMapping("/planos/{id}")
     public PlanoItem editar(ContaAutenticada conta, @PathVariable long id, @RequestBody @Valid Mudanca m) {
         var beneficios = m.beneficios().stream().map(b -> new Beneficio(b.recurso(), b.modo(), b.limite())).toList();
-        return acessos.editar(id, new Edicao(m.nome(), m.descricao(), m.ativo(), m.revisao(), beneficios,
+        return acessos.editar(id, new Edicao(m.nome(), m.descricao(), m.ativo(), m.piloto(), m.revisao(), beneficios,
                         new HashSet<>(m.segmentos())), conta.contaId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }

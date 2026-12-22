@@ -52,10 +52,10 @@ class RegistroAcessosSql implements RegistroAcessos {
     }
 
     private List<Plano> carregar(String consulta, Object... parametros) {
-        record Linha(long id, Publico publico, String nome, String descricao, boolean gratuito, boolean ativo, long revisao) {}
+        record Linha(long id, Publico publico, String nome, String descricao, boolean gratuito, boolean ativo, boolean piloto, long revisao) {}
         var linhas = db.query(consulta, (rs, n) -> new Linha(rs.getLong("id"), Publico.valueOf(rs.getString("publico")),
                 rs.getString("nome"), rs.getString("descricao"), rs.getBoolean("gratuito"), rs.getBoolean("ativo"),
-                rs.getLong("revisao")), parametros);
+                rs.getBoolean("piloto"), rs.getLong("revisao")), parametros);
         if (linhas.isEmpty()) return List.of();
         var beneficios = new HashMap<Long, Map<Recurso, Beneficio>>();
         db.query("select plano_id,recurso,modo,limite from plano_beneficio", rs -> {
@@ -70,7 +70,7 @@ class RegistroAcessosSql implements RegistroAcessos {
             segmentos.computeIfAbsent(rs.getLong("plano_id"), k -> new HashSet<>()).add(rs.getLong("segmento_id"));
         });
         return linhas.stream().map(l -> new Plano(l.id(), l.publico(), l.nome(), l.descricao(), l.gratuito(), l.ativo(),
-                l.revisao(), beneficios.getOrDefault(l.id(), Map.of()), segmentos.getOrDefault(l.id(), Set.of()))).toList();
+                l.piloto(), l.revisao(), beneficios.getOrDefault(l.id(), Map.of()), segmentos.getOrDefault(l.id(), Set.of()))).toList();
     }
 
     @Override
@@ -92,8 +92,8 @@ class RegistroAcessosSql implements RegistroAcessos {
 
     @Override
     public void salvar(Plano p) {
-        semNomeRepetido(() -> db.update("update plano set nome=?,descricao=?,ativo=?,revisao=? where id=?",
-                p.nome(), p.descricao(), p.ativo(), p.revisao(), p.id()));
+        semNomeRepetido(() -> db.update("update plano set nome=?,descricao=?,ativo=?,piloto=?,revisao=? where id=?",
+                p.nome(), p.descricao(), p.ativo(), p.piloto(), p.revisao(), p.id()));
         db.update("delete from plano_beneficio where plano_id=?", p.id());
         db.update("delete from plano_segmento where plano_id=?", p.id());
         gravarDetalhes(p.id(), p);

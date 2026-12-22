@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
  * liberados manualmente pela administração enquanto não há pagamento.
  */
 public record Plano(long id, Publico publico, String nome, String descricao, boolean gratuito, boolean ativo,
-                    long revisao, Map<Recurso, Beneficio> beneficios, Set<Long> segmentos) {
+                    boolean piloto, long revisao, Map<Recurso, Beneficio> beneficios, Set<Long> segmentos) {
     public Plano {
         nome = nome == null ? "" : nome.strip();
         descricao = descricao == null ? "" : descricao.strip();
@@ -22,14 +22,16 @@ public record Plano(long id, Publico publico, String nome, String descricao, boo
         beneficios = Collections.unmodifiableMap(completos);
         segmentos = segmentos == null ? Set.of() : Set.copyOf(segmentos);
         if (gratuito && !ativo) throw new ConflitoDeAcesso("O plano gratuito é a base das contas e não pode ser desativado.");
+        if (piloto && (gratuito || publico != Publico.ALUNO))
+            throw new ConflitoDeAcesso("Só um plano de aluno liberado manualmente pode ser do piloto.");
     }
 
     /** Novo plano, com os benefícios e segmentos do gratuito como ponto de partida. */
     public static Plano novo(String nome, String descricao, Plano gratuito) {
-        return new Plano(0, gratuito.publico(), nome, descricao, false, true, 0, gratuito.beneficios(), gratuito.segmentos());
+        return new Plano(0, gratuito.publico(), nome, descricao, false, true, false, 0, gratuito.beneficios(), gratuito.segmentos());
     }
 
-    public Plano editar(String nome, String descricao, boolean ativo, Collection<Beneficio> beneficios,
+    public Plano editar(String nome, String descricao, boolean ativo, boolean piloto, Collection<Beneficio> beneficios,
                         Set<Long> segmentos, long revisaoVista) {
         if (revisaoVista != revisao)
             throw new ConflitoDeAcesso("O plano mudou depois que a página foi aberta. Atualize a lista e confira antes de salvar.");
@@ -40,7 +42,7 @@ public record Plano(long id, Publico publico, String nome, String descricao, boo
             if (porRecurso.put(b.recurso(), b) != null) throw new ConflitoDeAcesso(b.recurso().rotulo() + " aparece duas vezes.");
         }
         if (!porRecurso.keySet().containsAll(Recurso.de(publico))) throw new ConflitoDeAcesso("Informe o modo de todos os recursos.");
-        return new Plano(id, publico, nome, descricao, gratuito, ativo, revisao + 1, porRecurso, segmentos);
+        return new Plano(id, publico, nome, descricao, gratuito, ativo, piloto, revisao + 1, porRecurso, segmentos);
     }
 
     public Beneficio beneficio(Recurso recurso) {
@@ -50,7 +52,7 @@ public record Plano(long id, Publico publico, String nome, String descricao, boo
     /** Texto do histórico. Os segmentos aparecem pelo nome. */
     public String resumo(Map<Long, String> nomes) {
         String lista = segmentos.stream().map(s -> nomes.getOrDefault(s, "#" + s)).sorted().collect(Collectors.joining(", "));
-        return nome + " · " + (ativo ? "ativo" : "inativo") + " · "
+        return nome + " · " + (ativo ? "ativo" : "inativo") + (piloto ? " · piloto" : "") + " · "
                 + beneficios.values().stream().map(Beneficio::resumo).collect(Collectors.joining("; "))
                 + " · Segmentos: " + (lista.isEmpty() ? "nenhum" : lista);
     }

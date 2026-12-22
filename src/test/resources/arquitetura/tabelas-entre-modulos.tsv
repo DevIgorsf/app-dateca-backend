@@ -27,3 +27,9 @@ com.dat.dateca.acesso.infrastructure.ConsumoSql	student	LEITURA	Consumo medido n
 com.dat.dateca.acesso.infrastructure.ConsumoSql	desempenho_questao	LEITURA	Consumo medido nos registros existentes, como no inventário B0.
 com.dat.dateca.acesso.infrastructure.ConsumoSql	prova	LEITURA	Consumo medido nos registros existentes, como no inventário B0.
 com.dat.dateca.acesso.infrastructure.ConsumoSql	turma	LEITURA	Consumo medido nos registros existentes, como no inventário B0.
+com.dat.dateca.acesso.infrastructure.RegistroPilotoSql	desempenho_questao	LEITURA	Uso dos participantes do piloto, como no inventário B0.
+com.dat.dateca.acesso.infrastructure.RegistroPilotoSql	student	LEITURA	Uso dos participantes do piloto, como no inventário B0.
+com.dat.dateca.acesso.infrastructure.RegistroPilotoSql	simulado	LEITURA	Uso dos participantes do piloto, como no inventário B0.
+com.dat.dateca.acesso.infrastructure.RegistroPilotoSql	questao_revisao	LEITURA	Erros relatados pelos participantes do piloto.
+com.dat.dateca.avaliacoes.infrastructure.CoberturaSql	tax_questao	LEITURA	Área e classificação das questões na cobertura do banco.
+com.dat.dateca.avaliacoes.infrastructure.CoberturaSql	banco_editorial	LEITURA	Comentário editorial conta como questão comentada na cobertura.

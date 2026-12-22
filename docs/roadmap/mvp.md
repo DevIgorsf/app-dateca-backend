@@ -2,7 +2,7 @@
 
 [Mapa geral](README.md) · [Planos e cobrança](cobranca.md) · [Inventário comercial](../inventario-comercial.md)
 
-**Situação em 21/12/2026.** Decisões, ordem das etapas e recorte do MVP aprovados. A M1 está concluída e a M2, a M3 e a M4 estão implementadas.
+**Situação em 22/12/2026.** Decisões, ordem das etapas e recorte do MVP aprovados. A M1 está concluída e a M2 a M5 estão implementadas. Falta conduzir o piloto.
 
 **Produto.** Um banco de questões mantido pela administração, vendido por segmento. O primeiro segmento é Medicina, com foco inicial em processos seletivos de residência médica. Quem contrata um segmento encontra apenas o conteúdo dele.
 
@@ -110,6 +110,17 @@ As regras estão em [Acessos e planos](../acessos-api.md).
 - [ ] Definir os limites do gratuito com o uso real e ligar a aplicação dos limites. Hoje eles só são medidos.
 - [ ] Restringir o banco aos segmentos do plano quando houver um segundo segmento ativo.
 
+## Andamento da M5
+
+As regras estão em [Piloto e cobertura do banco](../piloto-e-cobertura.md).
+
+- [x] Plano de aluno marcado como do piloto em Planos. Participa quem tem liberação manual vigente dele.
+- [x] Painel do piloto: participantes, dias ativos, questões, simulados e erros relatados desde a entrada.
+- [x] Pesquisa de disposição a pagar no início do aplicativo, uma vez, a partir de 7 dias no piloto. Faixas editáveis até a primeira resposta.
+- [x] Cobertura do banco por área, banca e ano, com meta editável por área e gabarito conferido marcado na página da prova.
+- [ ] Escolher o grupo, liberar o plano do piloto e acompanhar por pelo menos duas semanas.
+- [ ] Com os resultados, definir os limites do gratuito e o preço.
+
 ## Depois do MVP
 
 | Etapa | Entrega |
@@ -122,7 +133,7 @@ M4 cumpre B1 e B2 com o novo catálogo. P1 e os demais itens do professor entram
 
 ## Cobertura do banco
 
-O valor do MVP depende do conteúdo. Antes do piloto, definir e acompanhar no painel:
+O valor do MVP depende do conteúdo. Antes do piloto, definir e acompanhar no painel, em Cobertura do banco:
 
 - as cinco grandes áreas: clínica médica, cirurgia, pediatria, ginecologia e obstetrícia, medicina preventiva e social;
 - as bancas e os anos prioritários;

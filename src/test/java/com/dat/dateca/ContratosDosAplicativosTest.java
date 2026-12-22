@@ -1,6 +1,9 @@
 package com.dat.dateca;
 
+import com.dat.dateca.acesso.api.PilotoController;
+import com.dat.dateca.acesso.application.AcompanhamentoDoPiloto;
 import com.dat.dateca.acesso.application.GestaoDeAcessos;
+import com.dat.dateca.acesso.application.RegistroPiloto;
 import com.dat.dateca.acesso.domain.Direitos;
 import com.dat.dateca.acesso.domain.Janela;
 import com.dat.dateca.acesso.domain.Modo;
@@ -66,6 +69,14 @@ class ContratosDosAplicativosTest {
         assertThat(nomes(Modo.values())).containsExactlyInAnyOrder("LIVRE", "LIMITADO", "BLOQUEADO");
         assertThat(nomes(Janela.values())).containsExactlyInAnyOrder("DIA", "MES", "TOTAL");
         assertThat(nomes(Direitos.TipoOrigem.values())).containsExactlyInAnyOrder("GRATUITO", "LEGADO", "MANUAL");
+    }
+
+    /** Cartão da pesquisa do piloto no início do aplicativo do aluno. */
+    @Test
+    void pesquisaDoPiloto() {
+        assertThat(campos(AcompanhamentoDoPiloto.Pesquisa.class)).contains("pendente", "faixas");
+        assertThat(campos(RegistroPiloto.Faixa.class)).contains("id", "ordem", "rotulo");
+        assertThat(campos(PilotoController.Resposta.class)).contains("faixa", "comentario");
     }
 
     @Test
