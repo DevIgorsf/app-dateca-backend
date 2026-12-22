@@ -184,6 +184,13 @@ class PermissoesIntegracaoTest {
     }
 
     @Test
+    void revisaoAtribuidaEDoProfessor() throws Exception {
+        String aplicacao = "/turmas/" + UUID.randomUUID() + "/aplicacoes/" + UUID.randomUUID();
+        assertThat(status(get(aplicacao + "/topicos"), aluno)).isEqualTo(PROIBIDO);
+        assertThat(status(post(aplicacao + "/revisao"), aluno)).isEqualTo(PROIBIDO);
+    }
+
+    @Test
     void soOAdminExcluiProfessorEMateria() throws Exception {
         var outroProfessor = new Professor(new ProfessorCreate(matricula(), "Outro", null, "outro@example.org"));
         em.persist(outroProfessor);

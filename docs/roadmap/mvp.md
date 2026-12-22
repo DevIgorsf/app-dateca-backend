@@ -148,7 +148,8 @@ Recursos além do banco, priorizados na análise de mercado de dezembro de 2026.
 - [x] G2 · Professor: planilha da turma em CSV e aula ao vivo em sala. Veja [Aula ao vivo e planilha](../aula-ao-vivo-api.md).
 - [x] G3 · Colegas: desafio rápido com amigos, meta coletiva da turma e sequência com folga. Veja
   [Progresso](../progresso-api.md) e [Provas de alunos](../provas-de-alunos-api.md#desafio-rápido).
-- [ ] G4 · Revisão atribuída pelo professor.
+- [x] G4 · Revisão atribuída: do relatório da prova aplicada, o professor manda questões do tópico mais errado para
+  quem errou. Veja [Revisão atribuída](../revisao-atribuida-api.md).
 - [ ] G5 · Gestor: placar entre turmas e relatório semanal por e-mail.
 
 ## Cobertura do banco

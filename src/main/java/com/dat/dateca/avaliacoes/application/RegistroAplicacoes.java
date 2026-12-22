@@ -21,6 +21,10 @@ public interface RegistroAplicacoes extends ConvocacoesDoAluno {
     record Lembrete(UUID aluno, UUID prova, String titulo) {
     }
 
+    /** Alternativa marcada, na letra original, numa entrega. */
+    record Marcacao(UUID aluno, UUID questao, char alternativa) {
+    }
+
     void aplicar(UUID prova, UUID turma);
 
     boolean aplicada(UUID prova, UUID turma);
@@ -49,6 +53,9 @@ public interface RegistroAplicacoes extends ConvocacoesDoAluno {
 
     /** Acertos de cada aluno que entregou a prova. */
     java.util.Map<UUID, Integer> acertos(UUID prova);
+
+    /** Alternativas marcadas nas entregas da prova, sem as questões em branco. */
+    List<Marcacao> marcacoes(UUID prova);
 
     List<ProvaDoAluno> doAluno(UUID aluno, LocalDate hoje);
 

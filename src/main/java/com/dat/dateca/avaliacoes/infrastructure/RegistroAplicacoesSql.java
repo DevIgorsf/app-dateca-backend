@@ -122,6 +122,16 @@ class RegistroAplicacoesSql implements RegistroAplicacoes {
     }
 
     @Override
+    public List<Marcacao> marcacoes(UUID prova) {
+        return db.query("""
+                select bin_to_uuid(s.student_id), bin_to_uuid(r.prova_questao_id), r.resposta_escolhida
+                from prova_submissao s join prova_submissao_respostas r on r.submissao_id = s.id
+                where s.prova_id = uuid_to_bin(?) and r.resposta_escolhida is not null
+                """, (r, i) -> new Marcacao(UUID.fromString(r.getString(1)), UUID.fromString(r.getString(2)),
+                Character.toUpperCase(r.getString(3).charAt(0))), prova.toString());
+    }
+
+    @Override
     public List<ProvaDoAluno> doAluno(UUID aluno, LocalDate hoje) {
         return db.query("""
                 select bin_to_uuid(p.id),x.turma_id,p.titulo,p.data_abertura,p.data_encerramento,p.duracao_minutos,
