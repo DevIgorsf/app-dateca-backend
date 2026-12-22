@@ -41,7 +41,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Gestores, convites por e-mail, aceite e saída (M6, I2) e o acesso que a vaga dá (I3). Cada teste é desfeito no fim. */
+/** Gestores, convites por e-mail, aceite e saída (M6, I2), o acesso que a vaga dá (I3) e as turmas da instituição (I4). Cada teste é desfeito no fim. */
 @SpringBootTest(properties = "DATECA_METRICS_TOKEN=teste-coleta")
 @Transactional
 class PessoasIntegracaoTest {
@@ -328,5 +328,98 @@ class PessoasIntegracaoTest {
 
         pedir(ana, HttpMethod.POST, "/convites/sair", null).andExpect(status().isOk());
         pedir(ana, HttpMethod.GET, "/acessos/me", null).andExpect(jsonPath("$.instituicao").value(nullValue()));
+    }
+
+    /** Gestora que criou a conta pelo link do convite. */
+    private User gestoraPeloLink() throws Exception {
+        String gestora = email("gestora");
+        convidar(admin, "/instituicoes/" + instituicao, gestora, "GESTOR").andExpect(status().isOk());
+        pedir(null, HttpMethod.POST, "/convites/cadastro", """
+                {"token":"%s","nome":"Gestora Geral","senha":"%s"}""".formatted(token(gestora), SENHA)).andExpect(status().isOk());
+        em.flush();
+        return (User) usuarios.findByLogin(gestora);
+    }
+
+    private User professorPeloLink(User gestor) throws Exception {
+        String prof = email("prof");
+        convidar(gestor, "/gestao", prof, "PROFESSOR").andExpect(status().isOk());
+        long matricula = ThreadLocalRandom.current().nextLong(100_000_000_000L, 999_999_999_999L);
+        pedir(null, HttpMethod.POST, "/convites/cadastro", """
+                {"token":"%s","nome":"Professor Novo","telefone":"11988887777","matricula":%d,"senha":"%s"}
+                """.formatted(token(prof), matricula, SENHA)).andExpect(status().isOk());
+        em.flush();
+        return (User) usuarios.findByLogin(Long.toString(matricula));
+    }
+
+    private String ler(ResultActions resultado) throws Exception {
+        return resultado.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+    }
+
+    @Test
+    void turmaDaInstituicaoSoAceitaAlunosComVagaEOGestorAcompanha() throws Exception {
+        String nome = "Hospital " + sufixo;
+        var gestora = gestoraPeloLink();
+        var professor = professorPeloLink(gestora);
+        var ana = aluno(email("ana"));
+        var bia = aluno(email("bia"));
+        convidar(gestora, "/gestao", email("ana"), "ALUNO").andExpect(status().isOk());
+        int convite = idDoConvite(gestora, "/gestao");
+        pedir(ana, HttpMethod.POST, "/convites/" + convite + "/aceitar", null).andExpect(status().isOk());
+
+        pedir(professor, HttpMethod.GET, "/turmas/opcoes", null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.instituicao.id").value((int) instituicao))
+                .andExpect(jsonPath("$.instituicao.nome").value(nome));
+        String daInstituicao = JsonPath.read(ler(pedir(professor, HttpMethod.POST, "/turmas", """
+                {"nome":"R1 Clínica","disciplina":"Clínica médica","periodo":"2027","daInstituicao":true}""")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.instituicao").value((int) instituicao))
+                .andExpect(jsonPath("$.nomeDaInstituicao").value(nome))), "$.id");
+        String propria = JsonPath.read(ler(pedir(professor, HttpMethod.POST, "/turmas", """
+                {"nome":"Particular","disciplina":"Cirurgia","periodo":"2027"}""")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.instituicao").value(nullValue()))), "$.id");
+        var avulso = usuarios.save(new User(null, UUID.randomUUID().toString(), "hash", RoleEnum.PROFESSOR));
+        pedir(avulso, HttpMethod.GET, "/turmas/opcoes", null).andExpect(jsonPath("$.instituicao").value(nullValue()));
+        pedir(avulso, HttpMethod.POST, "/turmas", """
+                {"nome":"X","disciplina":"Y","periodo":"2027","daInstituicao":true}""").andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message", startsWith("Para criar uma turma da instituição")));
+
+        pedir(professor, HttpMethod.POST, "/turmas/" + daInstituicao + "/convite",
+                "{\"validade\":\"" + hoje.plusDays(5) + "\"}").andExpect(status().isOk());
+        String codigo = JsonPath.read(ler(pedir(professor, HttpMethod.GET, "/turmas/" + daInstituicao, null)), "$.turma.convite");
+        pedir(bia, HttpMethod.POST, "/turmas/entrar", "{\"codigo\":\"" + codigo + "\"}").andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Esta turma é de " + nome + " e só aceita alunos com vaga nela e contrato vigente."));
+        pedir(ana, HttpMethod.POST, "/turmas/entrar", "{\"codigo\":\"" + codigo + "\"}").andExpect(status().isOk());
+        pedir(ana, HttpMethod.GET, "/turmas/minhas", null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.turmas[0].nomeDaInstituicao").value(nome));
+
+        pedir(gestora, HttpMethod.GET, "/turmas/instituicao", null).andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].turma.nome").value("R1 Clínica"))
+                .andExpect(jsonPath("$[0].turma.convite").value(nullValue()))
+                .andExpect(jsonPath("$[0].professor").value("Professor Novo"))
+                .andExpect(jsonPath("$[0].alunos").value(1));
+        pedir(gestora, HttpMethod.GET, "/turmas/" + daInstituicao, null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.turma.convite").value(nullValue()))
+                .andExpect(jsonPath("$.alunos[0].nome").value("Aluna " + sufixo));
+        pedir(gestora, HttpMethod.GET, "/turmas/" + propria, null).andExpect(status().isForbidden());
+        pedir(gestora, HttpMethod.GET, "/turmas", null).andExpect(status().isForbidden());
+        pedir(gestora, HttpMethod.POST, "/turmas/" + daInstituicao + "/convite",
+                "{\"validade\":\"" + hoje.plusDays(5) + "\"}").andExpect(status().isForbidden());
+        pedir(professor, HttpMethod.GET, "/turmas/instituicao", null).andExpect(status().isForbidden());
+
+        pedir(ana, HttpMethod.POST, "/convites/sair", null).andExpect(status().isOk());
+        pedir(gestora, HttpMethod.GET, "/turmas/instituicao", null).andExpect(jsonPath("$[0].alunos").value(0));
+        pedir(gestora, HttpMethod.GET, "/turmas/" + daInstituicao, null)
+                .andExpect(jsonPath("$.alunos", hasSize(0)))
+                .andExpect(jsonPath("$.historico[0].entrada").value(false));
+
+        java.util.List<Integer> professores = JsonPath.read(ler(pedir(gestora, HttpMethod.GET, "/gestao", null)),
+                "$.membros[?(@.papel=='PROFESSOR')].id");
+        pedir(gestora, HttpMethod.POST, "/gestao/membros/" + professores.getFirst() + "/remover", null).andExpect(status().isOk());
+        pedir(professor, HttpMethod.GET, "/turmas", null).andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].nome").value("Particular"));
+        pedir(professor, HttpMethod.GET, "/turmas/" + daInstituicao, null).andExpect(status().isForbidden());
+        pedir(gestora, HttpMethod.GET, "/turmas/" + daInstituicao, null).andExpect(status().isOk());
     }
 }

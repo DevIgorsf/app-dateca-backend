@@ -7,7 +7,7 @@ M6 do [MVP](roadmap/mvp.md), depois do piloto. A instituição contrata vagas de
 | I1 | Cadastro da instituição e do contrato pela administração | Implementada |
 | I2 | Gestores (papel próprio no painel), convites por e-mail com aceite, saída. Convite pendente reserva a vaga | Implementada |
 | I3 | A vaga aceita dá o acesso do contrato, visível no diagnóstico da conta | Implementada |
-| I4 | Turmas da instituição, que só aceitam alunos com vaga dela, e relatórios para o gestor | A fazer |
+| I4 | Turmas da instituição, que só aceitam alunos com vaga dela, e relatórios para o gestor | Implementada |
 
 ## I1 · Cadastro e contrato
 
@@ -73,3 +73,23 @@ As rotas públicas têm limite de tentativas por IP, como o cadastro de alunos.
 | Gestor | Não ocupa vaga e fica fora do catálogo de planos |
 
 O acesso é calculado na consulta, a partir da participação e do contrato vigente, sem gravar concessão: o módulo Acesso lê `VagasInstitucionais`, o contrato do módulo Instituições. A origem `INSTITUICAO` aparece em cada recurso e segmento do diagnóstico, e o campo `instituicao` diz qual é a instituição, se o contrato está vigente e quando termina. A simulação do gratuito conta como mantidas as contas cobertas pela vaga. `GET /convites` informa em `participacao.acessoAte` o último dia de acesso.
+
+## I4 · Turmas da instituição e relatórios
+
+| Conceito | Regra |
+|---|---|
+| Criação | Ao criar a turma, o professor com vaga e contrato vigente escolhe se ela é dele ou da instituição. `GET /turmas/opcoes` diz se ele pode. O professor avulso só cria turmas próprias |
+| Entrada | A turma da instituição só aceita, pelo código do convite, alunos com vaga nela e contrato vigente. Os demais recebem 409 com o motivo |
+| Saída do aluno | Quem sai da instituição ou é removido sai também das turmas dela, com o movimento no histórico da turma |
+| Saída do professor | A turma fica com a instituição: o professor que sai deixa de vê-la e de administrá-la. A gestão continua acompanhando |
+| Gestor | Vê as turmas da instituição, os alunos, o histórico de matrículas e as entregas das provas aplicadas, sem alterar nada e sem o estudo pessoal do aluno. Não vê o código de convite |
+| Provas | Continuam do professor que as montou. A instituição mantém o acompanhamento das já aplicadas nas turmas dela |
+
+A coluna `turma.instituicao_id` (V36) marca a turma da instituição. Acadêmico decide as regras pela porta `InstituicoesDasTurmas`, que o módulo Instituições implementa, e Instituições encerra as matrículas pelo contrato `Turmas`. A turma responde `instituicao` e `nomeDaInstituicao`, nulos na turma própria.
+
+| Rota | Quem | Faz |
+|---|---|---|
+| `GET /turmas/opcoes` | Professor | `{ instituicao: { id, nome } }`, ou nulo sem vaga com contrato vigente |
+| `POST /turmas` | Professor | Aceita `daInstituicao: true` |
+| `GET /turmas/instituicao` | Gestor | Turmas da instituição com o professor e quantos alunos estão matriculados |
+| `GET /turmas/{id}` | Professor ou gestor | O detalhe da turma. O gestor só lê as da própria instituição |

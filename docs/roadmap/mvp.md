@@ -2,7 +2,7 @@
 
 [Mapa geral](README.md) · [Planos e cobrança](cobranca.md) · [Inventário comercial](../inventario-comercial.md)
 
-**Situação em 22/12/2026.** Decisões, ordem das etapas e recorte do MVP aprovados. A M1 está concluída e a M2 a M5 estão implementadas. Falta conduzir o piloto. A M6 tem a I1, a I2 e a I3 implementadas.
+**Situação em 22/12/2026.** Decisões, ordem das etapas e recorte do MVP aprovados. A M1 está concluída e a M2 a M5 estão implementadas. Falta conduzir o piloto. A M6 está implementada, com as quatro entregas.
 
 **Produto.** Um banco de questões mantido pela administração, vendido por segmento. O primeiro segmento é Medicina, com foco inicial em processos seletivos de residência médica. Quem contrata um segmento encontra apenas o conteúdo dele.
 
@@ -138,7 +138,7 @@ Dividida em quatro entregas em [Instituições](../instituicoes.md). Gestor com 
 - [x] I1 · Cadastro da instituição e do contrato pela administração: vagas de professor e de aluno, segmentos, período, encerramento e histórico.
 - [x] I2 · Gestores, convites por e-mail com aceite e saída. Convite pendente reserva a vaga.
 - [x] I3 · A vaga aceita dá o acesso do contrato: todos os recursos sem limite e os segmentos do contrato, enquanto ele vigora.
-- [ ] I4 · Turmas da instituição e relatórios para o gestor.
+- [x] I4 · Turmas da instituição, que só aceitam alunos com vaga nela, e relatório das turmas para o gestor.
 
 ## Cobertura do banco
 

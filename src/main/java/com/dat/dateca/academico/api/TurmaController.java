@@ -30,6 +30,17 @@ public class TurmaController {
         return turmas.listar(conta);
     }
 
+    @GetMapping("/opcoes")
+    public GestaoDeTurmas.Opcoes opcoes(ContaAutenticada conta) {
+        return turmas.opcoes(conta);
+    }
+
+    /** Relatório do gestor. O detalhe de cada turma é o mesmo do docente, em {@code GET /turmas/{id}}. */
+    @GetMapping("/instituicao")
+    public List<GestaoDeTurmas.TurmaDaInstituicao> daInstituicao(ContaAutenticada conta) {
+        return turmas.daInstituicao(conta);
+    }
+
     @PostMapping
     public TurmaDocente criar(ContaAutenticada conta, @Valid @RequestBody GestaoDeTurmas.Cadastro cadastro) {
         return turmas.criar(conta, cadastro);

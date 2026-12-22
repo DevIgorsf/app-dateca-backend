@@ -2,6 +2,7 @@ package com.dat.dateca.instituicoes.application;
 
 import com.dat.dateca.academico.contracts.CadastroDeProfessores;
 import com.dat.dateca.academico.contracts.PerfilAcademico;
+import com.dat.dateca.academico.contracts.Turmas;
 import com.dat.dateca.academico.contracts.VinculosAcademicos;
 import com.dat.dateca.comunicacao.contracts.Email;
 import com.dat.dateca.comunicacao.contracts.EntregaEmail;
@@ -46,6 +47,7 @@ public class PessoasDaInstituicao {
     private final AcessoContas acessos;
     private final CadastroDeContas contas;
     private final CadastroDeProfessores professores;
+    private final Turmas turmas;
     private final Clock clock;
     private final SecureRandom aleatorio = new SecureRandom();
 
@@ -147,6 +149,7 @@ public class PessoasDaInstituicao {
             if (peloGestor && m.conta() == autor)
                 throw new ConflitoInstitucional("Para deixar a gestão, use Sair da instituição.");
             pessoas.sair(m.id(), Membro.Saida.REMOVIDO, autor, clock.instant());
+            deixarTurmas(m, autor);
             instituicoes.registrar(id, autor, "REMOVER", m.resumo(), "Removido");
             return pessoas(inst);
         }));
@@ -200,6 +203,7 @@ public class PessoasDaInstituicao {
                 .noneMatch(m -> m.papel() == PapelNaInstituicao.GESTOR && m.id() != membro.id()))
             throw new ConflitoInstitucional("Você é o único gestor. Convide outro gestor antes de sair.");
         pessoas.sair(membro.id(), Membro.Saida.SAIU, conta.contaId(), clock.instant());
+        deixarTurmas(membro, conta.contaId());
         instituicoes.registrar(membro.instituicao(), conta.contaId(), "SAIR", membro.resumo(), "Saiu");
         return minha(conta);
     }
@@ -306,6 +310,11 @@ public class PessoasDaInstituicao {
             default -> pessoas.ultimoNome(conta.contaId());
         };
         return nome.filter(n -> !n.isBlank()).orElse(email);
+    }
+
+    /** O aluno que deixa a vaga sai das turmas da instituição. O professor perde o acesso a elas em Acadêmico. */
+    private void deixarTurmas(Membro membro, long autor) {
+        if (membro.papel() == PapelNaInstituicao.ALUNO) turmas.encerrarMatriculasNaInstituicao(membro.instituicao(), membro.conta(), autor);
     }
 
     private Optional<Contrato> vigente(long instituicao) {

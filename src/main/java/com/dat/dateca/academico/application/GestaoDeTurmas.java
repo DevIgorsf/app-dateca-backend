@@ -2,6 +2,9 @@ package com.dat.dateca.academico.application;
 
 import com.dat.dateca.academico.contracts.AlunoDaTurma;
 import com.dat.dateca.academico.contracts.AlunosDaConta;
+import com.dat.dateca.academico.contracts.InstituicoesDasTurmas;
+import com.dat.dateca.academico.contracts.PerfilAcademico;
+import com.dat.dateca.academico.contracts.VinculosAcademicos;
 import com.dat.dateca.academico.contracts.MovimentoDaTurma;
 import com.dat.dateca.academico.contracts.TurmaDocente;
 import com.dat.dateca.academico.contracts.Turmas;
@@ -24,7 +27,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Turmas do docente e matrículas dos alunos. As avaliações aplicadas à turma ficam em Avaliações. */
+/**
+ * Turmas do docente e matrículas dos alunos. As avaliações aplicadas à turma ficam em Avaliações.
+ *
+ * <p>A turma da instituição (M6, I4) é criada por um professor com vaga e contrato vigente. Só aceita alunos com vaga
+ * na mesma instituição e contrato vigente, e só o docente que ainda participa dela a administra. O gestor da
+ * instituição acompanha as turmas dela sem alterá-las.
+ */
+
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -33,10 +43,26 @@ public class GestaoDeTurmas implements Turmas {
 
     private final RegistroTurmas registro;
     private final AlunosDaConta alunos;
+    private final InstituicoesDasTurmas instituicoes;
+    private final VinculosAcademicos vinculos;
     private final Clock clock;
 
     public record Cadastro(@NotBlank @Size(max = 120) String nome, @NotBlank @Size(max = 120) String disciplina,
-                           @NotBlank @Size(max = 60) String periodo) {
+                           @NotBlank @Size(max = 60) String periodo, Boolean daInstituicao) {
+        public Cadastro(String nome, String disciplina, String periodo) {
+            this(nome, disciplina, periodo, null);
+        }
+    }
+
+    /** A instituição em que o professor pode criar turmas agora, ou nula. */
+    public record Opcoes(InstituicaoDaTurma instituicao) {
+    }
+
+    public record InstituicaoDaTurma(long id, String nome) {
+    }
+
+    /** Linha do relatório do gestor. */
+    public record TurmaDaInstituicao(TurmaDocente turma, String professor, int alunos) {
     }
 
     private UUID aluno(ContaAutenticada conta) {
@@ -52,7 +78,21 @@ public class GestaoDeTurmas implements Turmas {
 
     private TurmaDocente propria(ContaAutenticada conta, UUID turma) {
         exigirDocente(conta);
-        return registro.travarDoDocente(turma, conta.contaId())
+        var achada = registro.travarDoDocente(turma, conta.contaId())
+                .orElseThrow(() -> new AcessoNegadoException("Turma indisponível."));
+        if (achada.instituicao() == null) return achada;
+        // Quem saiu da instituição deixa de administrar as turmas dela.
+        var vinculo = instituicoes.vaga(conta.contaId()).filter(v -> v.instituicao() == achada.instituicao())
+                .orElseThrow(() -> new AcessoNegadoException("Turma indisponível."));
+        return achada.comInstituicao(vinculo.nome());
+    }
+
+    /** Turma da instituição gerida pela conta, só para leitura. */
+    private TurmaDocente daGestao(ContaAutenticada conta, UUID turma) {
+        var gestao = instituicoes.gestao(conta.contaId())
+                .orElseThrow(() -> new AcessoNegadoException("Turma indisponível."));
+        return registro.travarPorId(turma).filter(t -> t.instituicao() != null && t.instituicao() == gestao.instituicao())
+                .map(t -> t.semConvite().comInstituicao(gestao.nome()))
                 .orElseThrow(() -> new AcessoNegadoException("Turma indisponível."));
     }
 
@@ -62,16 +102,45 @@ public class GestaoDeTurmas implements Turmas {
         return turma;
     }
 
+    /** Turmas do docente. As da instituição de que ele saiu ficam de fora. */
     public List<TurmaDocente> listar(ContaAutenticada conta) {
         exigirDocente(conta);
-        return registro.doDocente(conta.contaId());
+        var vinculo = instituicoes.vaga(conta.contaId());
+        return registro.doDocente(conta.contaId()).stream()
+                .filter(t -> t.instituicao() == null || vinculo.filter(v -> v.instituicao() == t.instituicao()).isPresent())
+                .map(t -> t.instituicao() == null ? t : t.comInstituicao(vinculo.get().nome())).toList();
+    }
+
+    public Opcoes opcoes(ContaAutenticada conta) {
+        exigirDocente(conta);
+        return new Opcoes(instituicoes.vaga(conta.contaId()).filter(InstituicoesDasTurmas.Vinculo::vigente)
+                .map(v -> new InstituicaoDaTurma(v.instituicao(), v.nome())).orElse(null));
     }
 
     public TurmaDocente criar(ContaAutenticada conta, Cadastro dados) {
         exigirDocente(conta);
+        Long instituicao = null;
+        if (Boolean.TRUE.equals(dados.daInstituicao())) {
+            instituicao = instituicoes.vaga(conta.contaId()).filter(InstituicoesDasTurmas.Vinculo::vigente)
+                    .map(InstituicoesDasTurmas.Vinculo::instituicao)
+                    .orElseThrow(() -> new ConflitoException("Para criar uma turma da instituição, você precisa de uma vaga de professor com contrato vigente."));
+        }
         var id = UUID.randomUUID();
-        registro.criar(id, conta.contaId(), dados.nome().strip(), dados.disciplina().strip(), dados.periodo().strip());
+        registro.criar(id, conta.contaId(), dados.nome().strip(), dados.disciplina().strip(), dados.periodo().strip(), instituicao);
         return propria(conta, id);
+    }
+
+    /** Relatório do gestor: as turmas da instituição, com o professor e os alunos matriculados. */
+    @Transactional(readOnly = true)
+    public List<TurmaDaInstituicao> daInstituicao(ContaAutenticada conta) {
+        if (conta.papel() != Papel.GESTOR) throw new AcessoNegadoException("Acesso restrito à gestão da instituição.");
+        var gestao = instituicoes.gestao(conta.contaId())
+                .orElseThrow(() -> new AcessoNegadoException("Sua conta não gerencia nenhuma instituição."));
+        var nomes = new java.util.HashMap<Long, String>();
+        return registro.daInstituicao(gestao.instituicao()).stream().map(d -> new TurmaDaInstituicao(
+                d.turma().semConvite().comInstituicao(gestao.nome()),
+                nomes.computeIfAbsent(d.docente(), c -> vinculos.nome(c, PerfilAcademico.PROFESSOR).orElse("Professor #" + c)),
+                d.alunos())).toList();
     }
 
     public void arquivar(ContaAutenticada conta, UUID id, boolean arquivada) {
@@ -91,6 +160,13 @@ public class GestaoDeTurmas implements Turmas {
         var aluno = aluno(conta);
         var turma = registro.travarPeloConvite(codigo, LocalDate.now(clock))
                 .orElseThrow(() -> new RequisicaoInvalidaException("Convite inválido, revogado ou expirado."));
+        if (turma.instituicao() != null) {
+            var vinculo = instituicoes.vaga(conta.contaId());
+            if (vinculo.filter(v -> v.instituicao() == turma.instituicao() && v.vigente()).isEmpty()) {
+                String nome = instituicoes.nomes(List.of(turma.instituicao())).getOrDefault(turma.instituicao(), "uma instituição");
+                throw new ConflitoException("Esta turma é de " + nome + " e só aceita alunos com vaga nela e contrato vigente.");
+            }
+        }
         matricular(conta, turma.id(), aluno, true);
     }
 
@@ -115,13 +191,18 @@ public class GestaoDeTurmas implements Turmas {
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public TurmaDocente reservar(ContaAutenticada conta, UUID turma) {
-        return propria(conta, turma);
+        return conta.papel() == Papel.GESTOR ? daGestao(conta, turma) : propria(conta, turma);
     }
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public TurmaDocente reservarAtiva(ContaAutenticada conta, UUID turma) {
         return ativa(conta, turma);
+    }
+
+    @Override
+    public void encerrarMatriculasNaInstituicao(long instituicao, long contaAluno, long autor) {
+        for (var m : registro.matriculasNaInstituicao(instituicao, contaAluno)) registro.matricular(m.turma(), m.aluno(), autor, false);
     }
 
     @Override
@@ -136,11 +217,18 @@ public class GestaoDeTurmas implements Turmas {
 
     @Override
     public List<TurmaDocente> doAluno(UUID aluno) {
-        return registro.doAluno(aluno);
+        return comNomes(registro.doAluno(aluno));
     }
 
     @Override
     public Map<UUID, String> nomes(Collection<UUID> turmas) {
         return turmas.isEmpty() ? Map.of() : registro.nomes(turmas);
+    }
+
+    private List<TurmaDocente> comNomes(List<TurmaDocente> lista) {
+        var ids = lista.stream().map(TurmaDocente::instituicao).filter(java.util.Objects::nonNull).distinct().toList();
+        if (ids.isEmpty()) return lista;
+        var nomes = instituicoes.nomes(ids);
+        return lista.stream().map(t -> t.instituicao() == null ? t : t.comInstituicao(nomes.get(t.instituicao()))).toList();
     }
 }

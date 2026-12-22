@@ -26,7 +26,7 @@ class RegistroTurmasSql implements RegistroTurmas {
     private static final RowMapper<TurmaDocente> MAPA = (r, i) -> new TurmaDocente(
             UUID.fromString(r.getString("id")), r.getString("nome"), r.getString("disciplina"),
             r.getString("periodo"), r.getBoolean("ativa"), r.getString("convite"),
-            r.getObject("validade", LocalDate.class));
+            r.getObject("validade", LocalDate.class), r.getObject("instituicao_id", Long.class), null);
 
     private final JdbcTemplate db;
 
@@ -43,6 +43,11 @@ class RegistroTurmasSql implements RegistroTurmas {
     }
 
     @Override
+    public Optional<TurmaDocente> travarPorId(UUID turma) {
+        return db.query(BASE + "where t.id=? for update", MAPA, turma.toString()).stream().findFirst();
+    }
+
+    @Override
     public void travar(UUID turma) {
         db.queryForList("select id from turma where id=? for update", String.class, turma.toString());
     }
@@ -53,9 +58,9 @@ class RegistroTurmasSql implements RegistroTurmas {
     }
 
     @Override
-    public void criar(UUID turma, long conta, String nome, String disciplina, String periodo) {
-        db.update("insert into turma(id,docente_id,nome,disciplina,periodo) values (?,?,?,?,?)",
-                turma.toString(), conta, nome, disciplina, periodo);
+    public void criar(UUID turma, long conta, String nome, String disciplina, String periodo, Long instituicao) {
+        db.update("insert into turma(id,docente_id,nome,disciplina,periodo,instituicao_id) values (?,?,?,?,?,?)",
+                turma.toString(), conta, nome, disciplina, periodo, instituicao);
     }
 
     @Override
@@ -105,10 +110,28 @@ class RegistroTurmasSql implements RegistroTurmas {
     @Override
     public List<TurmaDocente> doAluno(UUID aluno) {
         return db.query("""
-                select t.id,t.nome,t.disciplina,t.periodo,t.ativa from turma t
+                select t.id,t.nome,t.disciplina,t.periodo,t.ativa,t.instituicao_id from turma t
                 join turma_matricula m on m.turma_id=t.id where m.aluno_id=uuid_to_bin(?) and m.ativa order by t.nome
                 """, (r, i) -> new TurmaDocente(UUID.fromString(r.getString(1)), r.getString(2), r.getString(3),
-                r.getString(4), r.getBoolean(5), null, null), aluno.toString());
+                r.getString(4), r.getBoolean(5), null, null, r.getObject(6, Long.class), null), aluno.toString());
+    }
+
+    @Override
+    public List<DaInstituicao> daInstituicao(long instituicao) {
+        return db.query("""
+                select t.*, (select count(*) from turma_matricula m where m.turma_id=t.id and m.ativa) alunos
+                from turma t where t.instituicao_id=? order by t.ativa desc, t.nome, t.criada_em
+                """, (r, i) -> new DaInstituicao(MAPA.mapRow(r, i), r.getLong("docente_id"), r.getInt("alunos")), instituicao);
+    }
+
+    @Override
+    public List<Matricula> matriculasNaInstituicao(long instituicao, long contaAluno) {
+        return db.query("""
+                select m.turma_id, bin_to_uuid(m.aluno_id) from turma_matricula m join turma t on t.id=m.turma_id
+                join student s on s.id=m.aluno_id where t.instituicao_id=? and s.usuario_id=? and m.ativa
+                order by m.turma_id for update
+                """, (r, i) -> new Matricula(UUID.fromString(r.getString(1)), UUID.fromString(r.getString(2))),
+                instituicao, contaAluno);
     }
 
     @Override

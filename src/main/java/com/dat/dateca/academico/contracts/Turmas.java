@@ -27,4 +27,7 @@ public interface Turmas {
     List<TurmaDocente> doAluno(UUID aluno);
 
     Map<UUID, String> nomes(Collection<UUID> turmas);
+
+    /** Encerra as matrículas do aluno da conta nas turmas da instituição, quando ele deixa a vaga. */
+    void encerrarMatriculasNaInstituicao(long instituicao, long contaAluno, long autor);
 }

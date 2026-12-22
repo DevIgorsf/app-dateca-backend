@@ -31,6 +31,6 @@ suporte	auditoria	ALVO	Atendimento registra e consulta o histórico pelo contrat
 suporte	identidade	ALVO	Atendimento solicita ações de acesso ao dono da conta.
 acesso	identidade	ALVO	Conta autenticada e papel definem o público do plano.
 instituicoes	identidade	ALVO	Administrador autenticado registra cadastros e contratos.
-instituicoes	academico	ALVO	E-mail e nome do perfil de quem aceita; professor cria a conta pelo convite.
+instituicoes	academico	ALVO	E-mail e nome do perfil de quem aceita; professor cria a conta pelo convite; implementa a porta das turmas da instituição e encerra as matrículas de quem sai.
 instituicoes	comunicacao	ALVO	Convite enviado por e-mail.
 acesso	instituicoes	ALVO	A vaga aceita numa instituição soma o acesso do contrato.

@@ -18,11 +18,15 @@ public interface RegistroTurmas {
     /** Turma ativa cujo convite ainda vale no dia informado. */
     Optional<TurmaDocente> travarPeloConvite(UUID convite, LocalDate hoje);
 
+    /** Qualquer turma, para o gestor da instituição dona dela. */
+    Optional<TurmaDocente> travarPorId(UUID turma);
+
     void travar(UUID turma);
 
     List<TurmaDocente> doDocente(long conta);
 
-    void criar(UUID turma, long conta, String nome, String disciplina, String periodo);
+    /** {@code instituicao} nula na turma do próprio professor. */
+    void criar(UUID turma, long conta, String nome, String disciplina, String periodo, Long instituicao);
 
     /** Também revoga o convite. */
     void arquivar(UUID turma, boolean arquivada);
@@ -41,5 +45,15 @@ public interface RegistroTurmas {
 
     List<TurmaDocente> doAluno(UUID aluno);
 
+    /** Turmas da instituição, ativas primeiro, com o docente e quantos alunos estão matriculados. */
+    List<DaInstituicao> daInstituicao(long instituicao);
+
+    /** Matrículas ativas do aluno da conta nas turmas da instituição, bloqueadas. */
+    List<Matricula> matriculasNaInstituicao(long instituicao, long contaAluno);
+
     Map<UUID, String> nomes(Collection<UUID> turmas);
+
+    record DaInstituicao(TurmaDocente turma, long docente, int alunos) {}
+
+    record Matricula(UUID turma, UUID aluno) {}
 }
