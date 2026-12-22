@@ -24,6 +24,7 @@ Uma classe pertence ao módulo da entrada mais específica que a cobre. Uma clas
 | Aprendizado | aprendizado | domain.desempenho, domain.caderno e seus controllers | Desempenho e revisão espaçada |
 | Gamificação | gamificacao | domain.gamificacao, domain.ranking e seus controllers | Pontos, metas e ranking |
 | Suporte | suporte | suporte, com api, application, domain e infrastructure desde a AR3 | Atendimento administrativo de contas |
+| Acesso | acesso | acesso, criado na M4 com api, application, domain e infrastructure | Planos, conta comercial, liberações manuais e diagnóstico de acesso. Mede o consumo lendo os registros dos outros módulos, sem depender deles |
 
 A AR2 divide dois contextos do [mapa de negócio](contextos.md) em módulos separados, porque suas partes ficam em posições diferentes no grafo. **Operação** registra métricas solicitadas por outros módulos e fica na base. **Suporte** coordena ações sobre contas e fica no topo. Juntos, formariam um ciclo com Identidade. **Comunicação** entrega e-mails e não lê dados acadêmicos. **Avisos** recebe conteúdo e destinatários prontos do módulo que conhece o fato. Com Comunicação separada, Identidade pode enviar convites sem depender de Acadêmico.
 

@@ -1,5 +1,9 @@
 package com.dat.dateca;
 
+import com.dat.dateca.acesso.application.GestaoDeAcessos;
+import com.dat.dateca.acesso.domain.Direitos;
+import com.dat.dateca.acesso.domain.Janela;
+import com.dat.dateca.acesso.domain.Modo;
 import com.dat.dateca.domain.desempenho.EvolucaoDTO;
 import com.dat.dateca.domain.prova.ProvaRankingDTO;
 import com.dat.dateca.infra.security.DadosTokenJWT;
@@ -48,6 +52,20 @@ class ContratosDosAplicativosTest {
         assertThat(campos(EvolucaoDTO.PontoFraco.class)).contains("topico", "total", "taxa", "tendencia");
         assertThat(nomes(EvolucaoDTO.Tendencia.values()))
                 .containsExactlyInAnyOrder("SUBINDO", "ESTAVEL", "CAINDO", "INSUFICIENTE");
+    }
+
+    @Test
+    void acesso() {
+        assertThat(campos(GestaoDeAcessos.Diagnostico.class)).contains(
+                "conta", "publico", "observacao", "recursos", "segmentos", "concessoes");
+        assertThat(campos(GestaoDeAcessos.RecursoDaConta.class)).contains(
+                "recurso", "rotulo", "janela", "modo", "limite", "consumo", "renovaEm", "origem", "excedido");
+        assertThat(campos(Direitos.Origem.class)).contains("nome", "tipo", "fim");
+        assertThat(campos(GestaoDeAcessos.SegmentoDaConta.class)).contains("id", "nome", "origens");
+        assertThat(campos(GestaoDeAcessos.ConcessaoItem.class)).contains("id", "nomePlano", "tipo", "situacao", "inicio", "fim");
+        assertThat(nomes(Modo.values())).containsExactlyInAnyOrder("LIVRE", "LIMITADO", "BLOQUEADO");
+        assertThat(nomes(Janela.values())).containsExactlyInAnyOrder("DIA", "MES", "TOTAL");
+        assertThat(nomes(Direitos.TipoOrigem.values())).containsExactlyInAnyOrder("GRATUITO", "LEGADO", "MANUAL");
     }
 
     @Test

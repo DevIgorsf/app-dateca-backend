@@ -279,6 +279,38 @@ try {
     assert(!publicas.some(p => p.id === desafio.id), 'a prova retirada some para os participantes');
   });
 
+  await passo('administração limita o gratuito, libera um plano com prazo e a aluna vê o próprio uso', async () => {
+    const painel = await abrir('planos', PAINEL, 'admin@jornada.test');
+    await painel.goto(PAINEL + '/admin/planos');
+    await painel.getByLabel('Modo de Simulados criados').selectOption('LIMITADO');
+    await painel.getByLabel('Limite de Simulados criados').fill('1');
+    await painel.getByRole('button', { name: 'Salvar' }).click();
+    await painel.getByText('A mudança já vale para as contas.').waitFor();
+    await painel.getByRole('button', { name: 'Novo plano' }).click();
+    await painel.locator('input[name=novoNome]').fill('Piloto da Jornada');
+    await painel.getByRole('button', { name: 'Criar', exact: true }).click();
+    await painel.getByText('Plano criado com os benefícios do gratuito.', { exact: false }).waitFor();
+    await painel.getByRole('heading', { name: 'Piloto da Jornada' }).waitFor();
+    await painel.getByLabel('Modo de Simulados criados').selectOption('LIVRE');
+    await painel.getByRole('button', { name: 'Salvar' }).click();
+    await painel.getByText('A mudança já vale para as contas.').waitFor();
+
+    await painel.goto(PAINEL + '/admin/contas');
+    await painel.getByLabel('Buscar conta').fill('900000002@jornada.test');
+    await painel.getByRole('button', { name: 'Buscar' }).click();
+    await painel.locator('.linha', { hasText: 'Aluno' }).first().click();
+    await painel.getByText('Pelo plano gratuito do público.').first().waitFor();
+    await painel.locator('select[name=plano]').selectOption({ label: 'Piloto da Jornada' });
+    await painel.locator('input[name=motivo]').fill('Piloto da jornada');
+    await painel.getByRole('button', { name: 'Liberar', exact: true }).click();
+    await painel.getByText('Pela liberação do plano Piloto da Jornada', { exact: false }).first().waitFor();
+    await painel.context().close();
+
+    await aluna.goto(ALUNO + '/client/plano');
+    await aluna.getByText('Piloto da Jornada, até', { exact: false }).waitFor();
+    await aluna.getByText('Simulados criados').waitFor();
+  });
+
   await passo('professor acompanha a entrega', async () => {
     await docente.getByRole('link', { name: 'Acompanhar entregas' }).click();
     await docente.getByText('1 de 1 entregas').waitFor();

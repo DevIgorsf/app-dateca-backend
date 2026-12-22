@@ -33,7 +33,7 @@ Obtenha os IDs com [auditar_vinculos.sql](../scripts/auditar_vinculos.sql) e sig
 
 ## Transição aprovada
 
-Aprovada em 21/12/2026. A B1 deve aplicar estas regras.
+Aprovada em 21/12/2026 e aplicada pela migração V32 na M4 ([Acessos e planos](acessos-api.md)). Os itens 3 e 5 continuam pendentes: a conta em revisão ainda não é marcada, porque não há contratação.
 
 1. Toda conta regular de aluno ou professor entra no plano gratuito do seu perfil. ADMIN fica fora do catálogo.
 2. As contas existentes na data da B1 recebem uma concessão "legado", que preserva o que já usam, sem cobrança e sem data de fim. Encerrar a concessão exige decisão e aviso prévio.

@@ -20,3 +20,10 @@ com.dat.dateca.operacao.Operacao	import_jobs	LEITURA	Tamanho da fila de importa�
 com.dat.dateca.suporte.infrastructure.BuscaContasSql	professors	LEITURA	Busca paginada de contas por login, nome ou matrícula.
 com.dat.dateca.suporte.infrastructure.BuscaContasSql	student	LEITURA	Busca paginada de contas por login, nome ou matrícula.
 com.dat.dateca.suporte.infrastructure.BuscaContasSql	usuarios	LEITURA	Busca paginada de contas por login, nome ou matrícula.
+com.dat.dateca.acesso.infrastructure.RegistroAcessosSql	segmento	LEITURA	Nomes dos segmentos no diagnóstico e no histórico dos planos.
+com.dat.dateca.acesso.infrastructure.RegistroAcessosSql	usuarios	LEITURA	Papel da conta define o público do plano.
+com.dat.dateca.acesso.infrastructure.ConsumoSql	simulado	LEITURA	Consumo medido nos registros existentes, como no inventário B0.
+com.dat.dateca.acesso.infrastructure.ConsumoSql	student	LEITURA	Consumo medido nos registros existentes, como no inventário B0.
+com.dat.dateca.acesso.infrastructure.ConsumoSql	desempenho_questao	LEITURA	Consumo medido nos registros existentes, como no inventário B0.
+com.dat.dateca.acesso.infrastructure.ConsumoSql	prova	LEITURA	Consumo medido nos registros existentes, como no inventário B0.
+com.dat.dateca.acesso.infrastructure.ConsumoSql	turma	LEITURA	Consumo medido nos registros existentes, como no inventário B0.

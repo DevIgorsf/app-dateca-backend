@@ -2,7 +2,7 @@
 
 [Mapa geral](README.md) · [Planos e cobrança](cobranca.md) · [Inventário comercial](../inventario-comercial.md)
 
-**Situação em 21/12/2026.** Decisões, ordem das etapas e recorte do MVP aprovados. A M1 está concluída e a M2 e a M3 estão implementadas.
+**Situação em 21/12/2026.** Decisões, ordem das etapas e recorte do MVP aprovados. A M1 está concluída e a M2, a M3 e a M4 estão implementadas.
 
 **Produto.** Um banco de questões mantido pela administração, vendido por segmento. O primeiro segmento é Medicina, com foco inicial em processos seletivos de residência médica. Quem contrata um segmento encontra apenas o conteúdo dele.
 
@@ -97,6 +97,18 @@ O recorte aprovado começa pelo aluno que se prepara para a residência, porque 
 - [x] Os pontos de provas e desafios de alunos ficam no ranking da prova e não mudam o ranking geral.
 - [x] Denúncia pelo aplicativo e fila no painel para retirar, arquivar ou devolver. O autor recebe o motivo.
 - [x] "Grupo específico" saiu da tela. As provas antigas com essa opção passaram para Somente amigos.
+
+## Andamento da M4
+
+As regras estão em [Acessos e planos](../acessos-api.md).
+
+- [x] Planos por público no painel, com limite editável por recurso e segmentos do banco. A mudança vale na hora e fica no histórico.
+- [x] Toda conta de aluno ou professor tem o gratuito. As contas existentes receberam a Transição, sem limite e sem prazo.
+- [x] Liberação manual de um plano com prazo e motivo, revogável, na ficha de Contas e suporte.
+- [x] Diagnóstico de cada conta: limite, uso no período e de onde vem cada acesso. Aluno e professor veem o próprio plano.
+- [x] Simulação do gratuito: quantas contas passariam do limite e quantas a Transição ou uma liberação mantêm.
+- [ ] Definir os limites do gratuito com o uso real e ligar a aplicação dos limites. Hoje eles só são medidos.
+- [ ] Restringir o banco aos segmentos do plano quando houver um segundo segmento ativo.
 
 ## Depois do MVP
 

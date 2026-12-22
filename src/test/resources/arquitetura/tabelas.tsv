@@ -55,3 +55,9 @@ turma_convocacao	avaliacoes
 turma_matricula	academico
 turma_movimento	academico
 usuarios	identidade
+plano	acesso
+plano_beneficio	acesso
+plano_segmento	acesso
+conta_comercial	acesso
+concessao_acesso	acesso
+acesso_historico	acesso
