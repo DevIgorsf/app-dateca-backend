@@ -151,6 +151,8 @@ Recursos além do banco, priorizados na análise de mercado de dezembro de 2026.
 - [x] G4 · Revisão atribuída: do relatório da prova aplicada, o professor manda questões do tópico mais errado para
   quem errou. Veja [Revisão atribuída](../revisao-atribuida-api.md).
 - [x] G5 · Gestor: placar entre turmas e relatório semanal por e-mail.
+- [x] G6 · Placar faculdade contra faculdade, na semana e no mês. O aluno informa a faculdade no perfil, pelo catálogo
+  do painel ou por sugestão aprovada pela administração. Veja [Progresso](../progresso-api.md#faculdade-do-aluno).
 
 ## Cobertura do banco
 

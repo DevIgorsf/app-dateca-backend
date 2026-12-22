@@ -122,6 +122,53 @@ a meta mostra só o total.
 - O professor consulta em `GET /turmas/{id}/meta` e define em `PUT /turmas/{id}/meta` com `{ "questoes": 120 }`, de 1
   a 100000; fora disso responde **400**. A turma precisa ser dele e estar ativa. As rotas são de ADMIN e PROFESSOR.
 
+### `GET /progresso/faculdades?periodo=SEMANA|MES`
+
+```json
+{ "periodo": "SEMANA", "inicio": "2026-12-21", "fim": "2026-12-27", "minimo": 3,
+  "linhas": [ { "posicao": 1, "faculdade": 7, "nome": "Universidade Federal de Pernambuco", "sigla": "UFPE", "uf": "PE",
+                "alunos": 3, "ativos": 2, "pontos": 36, "pontosPorAluno": 12.0, "sua": true } ],
+  "sua": { "faculdade": 7, "nome": "Universidade Federal de Pernambuco", "aprovada": true, "linha": { "...": "..." }, "faltam": 0 } }
+```
+
+Placar faculdade contra faculdade, com os pontos do ranking do mês. `SEMANA`, o padrão, vai de segunda a domingo e
+`MES` vai do dia 1 ao último dia do mês. A ordem é pelos pontos por aluno que escolheu a faculdade, com uma casa
+decimal, depois por `ativos` (quem pontuou no período) e pelo nome. Assim uma faculdade pequena disputa com uma grande.
+
+- Entram só as faculdades aprovadas com pelo menos `minimo` (3) alunos. Vêm as 50 primeiras.
+- O placar mostra só totais. Quem saiu dos rankings também soma para a faculdade.
+- `sua` vem nula para quem não informou a faculdade. A `linha` dela vem nula enquanto a faculdade está fora do placar:
+  `aprovada = false` para a sugestão em análise, ou `faltam` colegas para chegar ao mínimo. Fora das 50 primeiras, a
+  `linha` vem mesmo assim.
+- A rota é só de STUDENT.
+
+## Faculdade do aluno
+
+O aluno informa no perfil onde estuda ou se formou. A administração mantém o catálogo no painel, em Faculdades.
+
+| Rota | Quem | Faz |
+|---|---|---|
+| `GET /faculdades?busca=` | Aluno | Até 20 faculdades aprovadas cujo nome, sigla ou cidade contém o texto, em ordem de nome |
+| `GET /aluno/faculdade` | Aluno | `{ "faculdade": { id, nome, sigla, cidade, uf, aprovada } }`, ou `faculdade` nula |
+| `PUT /aluno/faculdade` | Aluno | `{ "faculdade": 7 }` escolhe uma aprovada. `{ "sugestao": { nome, sigla, cidade, uf } }` sugere outra. Responde a escolha |
+| `DELETE /aluno/faculdade` | Aluno | Tira a faculdade do perfil |
+| `GET /faculdades/catalogo?situacao=` | Admin | Todas, ou só `ATIVA` ou `SUGERIDA`, com quantos alunos escolheram cada uma. Sugestões mais antigas primeiro |
+| `POST /faculdades/catalogo` | Admin | Cadastra aprovada |
+| `PUT /faculdades/catalogo/{id}` | Admin | Corrige nome, sigla, cidade e UF |
+| `POST /faculdades/catalogo/{id}/aprovar` | Admin | Aprova a sugestão com os dados corrigidos |
+| `POST /faculdades/catalogo/{id}/juntar` | Admin | `{ "destino": 7 }` leva os alunos para a faculdade aprovada e apaga a origem |
+| `DELETE /faculdades/catalogo/{id}` | Admin | Recusa a sugestão ou apaga a faculdade. Quem a escolheu fica sem faculdade |
+
+Regras:
+
+- O nome é único sem diferenciar maiúsculas nem acentos. A sugestão com o nome de uma faculdade que já existe,
+  aprovada ou sugerida, leva o aluno para ela. Cadastrar ou corrigir para um nome que já existe responde **409**.
+- Nome de 3 a 160 caracteres, sigla até 30, cidade até 80 e UF com a sigla do estado. Fora disso, **400**.
+- Escolher uma faculdade sugerida ou que não existe responde **404**.
+- A sugestão que fica sem nenhum aluno é apagada, para a fila do painel não acumular nomes abandonados.
+- Uma faculdade aprovada com alunos não pode ser apagada (**409**): junte a outra.
+- Juntar exige um destino aprovado e diferente da origem.
+
 ## Sair dos rankings
 
 `PUT /aluno/ranking` com `{ "aparecer": false }` responde **204** e grava `student.ranking_oculto`. Todo aluno aparece
@@ -190,3 +237,8 @@ Sequência, meta feita e rankings não têm tabela: são calculados a partir de 
 ## Tabelas (V39)
 
 - `meta_turma(turma_id PK, questoes, definida_por, definida_em)`: a meta coletiva definida pelo professor.
+
+## Tabelas (V40)
+
+- `faculdade(id, nome único, sigla, cidade, uf, situacao ATIVA ou SUGERIDA, sugerida_por, criada_em)`: o catálogo.
+- `student.faculdade_id`, nulo para quem não informou.

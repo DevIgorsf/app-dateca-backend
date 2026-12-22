@@ -184,6 +184,21 @@ class PermissoesIntegracaoTest {
     }
 
     @Test
+    void faculdadesSeparamAlunoDaAdministracao() throws Exception {
+        for (String rota : List.of("/faculdades", "/aluno/faculdade", "/progresso/faculdades")) {
+            assertThat(status(get(rota), professor)).as(rota).isEqualTo(PROIBIDO);
+            assertThat(status(get(rota), admin)).as(rota).isEqualTo(PROIBIDO);
+        }
+        assertThat(status(put("/aluno/faculdade"), admin)).isEqualTo(PROIBIDO);
+        assertLiberado(status(get("/faculdades"), aluno));
+        assertThat(status(get("/faculdades/catalogo"), aluno)).isEqualTo(PROIBIDO);
+        assertThat(status(post("/faculdades/catalogo"), aluno)).isEqualTo(PROIBIDO);
+        assertThat(status(post("/faculdades/catalogo/1/aprovar"), aluno)).isEqualTo(PROIBIDO);
+        assertThat(status(delete("/faculdades/catalogo/1"), professor)).isEqualTo(PROIBIDO);
+        assertLiberado(status(get("/faculdades/catalogo"), admin));
+    }
+
+    @Test
     void revisaoAtribuidaEDoProfessor() throws Exception {
         String aplicacao = "/turmas/" + UUID.randomUUID() + "/aplicacoes/" + UUID.randomUUID();
         assertThat(status(get(aplicacao + "/topicos"), aluno)).isEqualTo(PROIBIDO);
