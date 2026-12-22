@@ -29,6 +29,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.HashSet;
+import java.util.Comparator;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
@@ -52,6 +54,42 @@ public class SimuladoService {
     @Transactional(readOnly = true)
     public SimuladoOpcoesDTO opcoes(UUID current, FiltroSimulado filtro) {
         return Simulados.opcoes(candidatas(exigirAluno(current)), filtro);
+    }
+
+    static final int TAMANHO_PAGINA_BANCO = 20;
+
+    /** Banco liberado ao aluno para montar uma prova: o mesmo do simulado, com o enunciado e sem o gabarito. */
+    @Transactional(readOnly = true)
+    public BancoParaProvaDTO bancoParaProva(UUID current, FiltroSimulado filtro, String texto, int pagina) {
+        var todas = candidatas(exigirAluno(current));
+        var vistas = new HashSet<UUID>();
+        List<Simulados.Candidata> encontradas = Simulados.filtrar(todas, filtro).stream()
+                .filter(q -> vistas.add(q.chave()))
+                .sorted(Comparator.comparing(Simulados.Candidata::ano, Comparator.nullsLast(Comparator.reverseOrder()))
+                        .thenComparing(q -> q.banca() == null ? "" : q.banca())
+                        .thenComparing(Simulados.Candidata::id))
+                .toList();
+        String busca = texto == null ? "" : texto.strip();
+        if (!busca.isEmpty() && !encontradas.isEmpty()) {
+            String padrao = "%" + busca.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
+            Set<UUID> comTexto = provaQuestoes.comTexto(encontradas.stream().map(Simulados.Candidata::id).toList(), padrao);
+            encontradas = encontradas.stream().filter(q -> comTexto.contains(q.id())).toList();
+        }
+        int inicio = Math.min(Math.max(pagina, 0) * TAMANHO_PAGINA_BANCO, encontradas.size());
+        var trecho = encontradas.subList(inicio, Math.min(inicio + TAMANHO_PAGINA_BANCO, encontradas.size()));
+        Map<UUID, ProvaQuestao> textos = provaQuestoes.findAllById(trecho.stream().map(Simulados.Candidata::id).toList())
+                .stream().collect(Collectors.toMap(ProvaQuestao::getId, q -> q));
+        var itens = trecho.stream().filter(q -> textos.containsKey(q.id())).map(q -> {
+            var questao = textos.get(q.id());
+            var alternativas = new ArrayList<String>();
+            for (char letra = 'A'; letra <= 'E'; letra++) {
+                alternativas.add(questao.possuiAlternativa(letra) ? questao.alternativa(letra) : null);
+            }
+            return new BancoParaProvaDTO.Item(q.id(), questao.getStatement(), alternativas, q.banca(), q.ano(),
+                    q.disciplina(), q.especialidade(), q.assunto());
+        }).toList();
+        return new BancoParaProvaDTO(encontradas.size(), Math.max(pagina, 0), TAMANHO_PAGINA_BANCO, itens,
+                Simulados.opcoes(todas, filtro));
     }
 
     @Transactional

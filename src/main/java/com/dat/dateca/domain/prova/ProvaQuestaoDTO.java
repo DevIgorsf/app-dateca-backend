@@ -12,7 +12,8 @@ public record ProvaQuestaoDTO(
         String alternativeE,
         Character correctAnswer,
         String comment,
-        int ordem
+        int ordem,
+        UUID bancoId
 ) {
     public ProvaQuestaoDTO(ProvaQuestao questao) {
         this(
@@ -23,9 +24,11 @@ public record ProvaQuestaoDTO(
                 questao.getAlternativeC(),
                 questao.getAlternativeD(),
                 questao.getAlternativeE(),
-                questao.getCorrectAnswer(),
-                questao.getComment(),
-                questao.getOrdem()
+                // O gabarito do banco só sai para quem responde, no encerramento: nem o autor o vê na montagem.
+                questao.getBancoQuestaoId() == null ? questao.getCorrectAnswer() : null,
+                questao.getBancoQuestaoId() == null ? questao.getComment() : null,
+                questao.getOrdem(),
+                questao.getBancoQuestaoId()
         );
     }
 }

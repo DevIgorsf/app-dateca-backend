@@ -54,6 +54,25 @@ public class ProvaService {
     @Autowired
     private ProvaTentativaRepository tentativaRepository;
 
+    @Autowired
+    private com.dat.dateca.domain.simulado.BancoDeTreino bancoDeTreino;
+
+    @Autowired
+    private ProvaQuestaoRepository provaQuestoes;
+
+    @Autowired
+    private CorrecoesPublicadas correcoes;
+
+    @Autowired
+    private com.dat.dateca.questoes.contracts.Classificacoes classificacoes;
+
+    @Autowired
+    private java.time.Clock clock;
+
+    private QuestoesDoBancoNaProva banco() {
+        return new QuestoesDoBancoNaProva(bancoDeTreino, segmentos, provaQuestoes, correcoes, classificacoes, clock);
+    }
+
 
     public List<ProvaResumoDTO> listarMinhas(UUID current) {
         if (current == null) {
@@ -72,6 +91,7 @@ public class ProvaService {
         var recebidas = current == null ? java.util.Set.<UUID>of() : convocacoes.provas(current);
         return provaRepository.publicasPara(current, segmentos.liberados()).stream()
                 .filter(prova -> prova.getVisibilidade() != VisibilidadeProva.TURMA || recebidas.contains(prova.getId()))
+                .filter(prova -> !prova.isRetirada())
                 .filter(prova -> current == null || !prova.getCriadorId().equals(current))
                 .filter(prova -> prova.getVisibilidade() != VisibilidadeProva.AMIGOS
                         || (current != null && amizades.amigos(prova.getCriadorId(), current)))
@@ -120,8 +140,8 @@ public class ProvaService {
         validarQuestoesParaPublicacao(form.questoes(), publicar);
         validarModoProva(form);
 
-        Prova prova = new Prova(form, current, publicar);
-        provaRepository.save(prova);
+        Prova prova = new Prova(comQuestoesDoBanco(form, current), current, publicar);
+        gravar(prova);
         if (publicar) {
             eventos.publishEvent(new ProvaPublicadaEvent(prova.getId()));
         }
@@ -138,8 +158,8 @@ public class ProvaService {
         validarModoProva(form);
 
         boolean jaPublicada = prova.isPublicada();
-        prova.atualizar(form, publicar);
-        provaRepository.save(prova);
+        prova.atualizar(comQuestoesDoBanco(form, current), publicar);
+        gravar(prova);
         if (publicar && !jaPublicada) {
             eventos.publishEvent(new ProvaPublicadaEvent(prova.getId()));
         }
@@ -149,7 +169,7 @@ public class ProvaService {
 
     @Transactional
     public void excluir(UUID id, UUID current) {
-        Prova prova = bloquearParaAlteracao(id, current);
+        Prova prova = bloquearParaAlteracao(id, current, true);
         provaRepository.delete(prova);
     }
 
@@ -166,7 +186,11 @@ public class ProvaService {
             throw new ProvaInvalidaException("Uma prova publicada precisa ter ao menos uma questão");
         }
 
+        if (prova.isRetirada()) {
+            throw new ProvaConflitoException("Esta prova foi retirada pela administração.");
+        }
         prova.publicar();
+        prova.exigirRegrasDoDesafio();
         provaRepository.save(prova);
         eventos.publishEvent(new ProvaPublicadaEvent(prova.getId()));
 
@@ -266,11 +290,18 @@ public class ProvaService {
     }
 
     private Prova bloquearParaAlteracao(UUID id, UUID current) {
+        return bloquearParaAlteracao(id, current, false);
+    }
+
+    private Prova bloquearParaAlteracao(UUID id, UUID current, boolean excluir) {
         Prova prova = provaRepository.findLockedById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Prova não encontrada"));
         checkEdicao(prova, current);
         if (prova.importadaComOrigem()) {
             throw new ProvaConflitoException("Edite provas importadas pelo editor de versões.");
+        }
+        if (prova.isRetirada() && !excluir) {
+            throw new ProvaConflitoException("Esta prova foi retirada pela administração. Você ainda pode excluí-la.");
         }
         if (tentativaRepository.countByProvaIdAndFinalizadaEmIsNull(id) > 0
                 || provaSubmissaoRepository.countByProva_Id(id) > 0) {
@@ -285,9 +316,28 @@ public class ProvaService {
         }
     }
 
+    /** Troca as questões do banco pelo conteúdo atual, que o aluno não informa. */
+    private ProvaForm comQuestoesDoBanco(ProvaForm form, UUID autor) {
+        var questoes = banco().preencher(form.questoes(), autor);
+        return new ProvaForm(form.titulo(), form.descricao(), form.disciplina(), form.dificuldade(), form.capaUrl(),
+                questoes, form.dataAbertura(), form.horaAbertura(), form.dataEncerramento(), form.maxParticipantes(),
+                form.visibilidade(), form.status(), form.duracaoMinutos(), form.gabaritoAoFinal());
+    }
+
+    private void gravar(Prova prova) {
+        var banco = banco();
+        banco.vincular(prova);
+        prova.exigirRegrasDoDesafio();
+        provaRepository.saveAndFlush(prova);
+        banco.classificar(prova);
+    }
+
     /** Sem data de encerramento, o gabarito do modo prova nunca seria liberado. */
     private void validarModoProva(ProvaForm form) {
         if (form.visibilidade() == VisibilidadeProva.TURMA) throw new ProvaAccessDeniedException();
+        if (form.visibilidade() == VisibilidadeProva.GRUPO) {
+            throw new ProvaInvalidaException("Escolha entre Somente amigos e Desafio público.");
+        }
         if (Boolean.TRUE.equals(form.gabaritoAoFinal()) && form.dataEncerramento() == null) {
             throw new ProvaInvalidaException("O modo prova precisa de uma data de encerramento");
         }

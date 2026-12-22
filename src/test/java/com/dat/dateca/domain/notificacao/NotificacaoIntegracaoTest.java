@@ -79,15 +79,31 @@ class NotificacaoIntegracaoTest {
     }
 
     @Test
-    void publicacaoParaTodosNaoAvisaAAutora() {
+    void publicacaoOficialParaTodosNaoAvisaAAutora() {
         Student autora = aluno(990002011L);
         Student outra = aluno(990002012L);
         Prova prova = prova(autora, VisibilidadeProva.TODOS, null, null, 3, false, null);
+        prova.tornarOficial();
+        provas.saveAndFlush(prova);
 
         assertThat(avisos.avisarPublicacao(prova.getId())).isPositive();
 
         assertThat(doAluno(outra)).hasSize(1);
         assertThat(doAluno(autora)).isEmpty();
+    }
+
+    @Test
+    void desafioDeAlunoAvisaSoOsAmigosDaAutora() {
+        Student autora = aluno(990002013L);
+        Student amiga = aluno(990002014L);
+        Student outra = aluno(990002015L);
+        amizade(autora, amiga);
+        Prova prova = prova(autora, VisibilidadeProva.TODOS, null, null, 3, false, null);
+
+        assertThat(avisos.avisarPublicacao(prova.getId())).isEqualTo(1);
+
+        assertThat(doAluno(amiga)).hasSize(1);
+        assertThat(doAluno(outra)).isEmpty();
     }
 
     @Test

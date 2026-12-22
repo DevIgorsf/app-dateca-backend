@@ -116,7 +116,7 @@ class BancoOficialIntegracaoTest {
 
     private Publicada digitar(User conta) throws Exception {
         return publicada(JsonPath.read(pedir(conta, 201, HttpMethod.POST, "/prova", """
-                {"titulo":"Digitada","disciplina":"Digitada","dificuldade":"Fácil","visibilidade":"TODOS","questoes":[
+                {"titulo":"Digitada","disciplina":"Digitada","dificuldade":"Fácil","visibilidade":"AMIGOS","questoes":[
                  {"statement":"%s","alternativeA":"Sim","alternativeB":"Não","alternativeC":"3","alternativeD":"4","alternativeE":"5","correctAnswer":"A"}]}""".formatted(marca)), "$.id"));
     }
 

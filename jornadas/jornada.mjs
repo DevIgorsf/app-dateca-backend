@@ -224,6 +224,61 @@ try {
     await tela.context().close();
   });
 
+  await passo('aluna cria desafio público com o banco, outro aluno responde e denuncia, e o painel retira', async () => {
+    const autora = await abrir('desafio', ALUNO, '900000002');
+    await autora.goto(ALUNO + '/client/provas/criar/manual');
+    await autora.getByLabel('Título *').fill('Desafio da Jornada');
+    await autora.getByLabel('Disciplina *').selectOption('Clínica médica');
+    await autora.getByRole('button', { name: 'Próximo' }).click();
+    await autora.getByRole('button', { name: 'Escolher do banco' }).click();
+    await autora.getByLabel('Banca').selectOption('Banca da Jornada (1)');
+    await autora.getByText('1 questão encontrada.').waitFor();
+    await autora.getByRole('button', { name: 'Adicionar', exact: true }).click();
+    await autora.getByText('Questão 1 · do banco').waitFor();
+    await autora.getByRole('button', { name: 'Próximo' }).click();
+    await autora.getByRole('button', { name: /Desafio público/ }).click();
+    await autora.getByLabel('Tempo para responder (minutos)').fill('10');
+    const encerramento = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+    await autora.getByLabel('Data de Encerramento').fill(encerramento);
+    await autora.getByRole('button', { name: 'Próximo' }).click();
+    await autora.getByText('Prova pronta para publicação!').waitFor();
+    await autora.getByRole('button', { name: 'Publicar Prova' }).last().click();
+    await autora.waitForURL('**/client/provas');
+    await autora.context().close();
+
+    const deFora = await entrar('900000003');
+    const pontos = async () => (await api('GET', '/aluno/perfil', { token: deFora })).dados.points;
+    const antes = await pontos();
+    const desafio = (await api('GET', '/prova/publicas', { token: deFora })).dados.find(p => p.titulo === 'Desafio da Jornada');
+    assert(desafio?.desafio, 'o desafio aparece para quem não é amigo da autora');
+    assert.equal((await api('POST', `/prova/${desafio.id}/iniciar`, { token: await entrar('900000002') })).status, 409);
+
+    const tela = await abrir('participante', ALUNO, '900000003');
+    await tela.goto(ALUNO + '/client/provas/responder/' + desafio.id);
+    await tela.getByText(/Desafio público criado por um aluno/).waitFor();
+    await tela.getByRole('button', { name: 'Iniciar prova' }).click();
+    await tela.locator('app-questao-alternativas').filter({ hasText: '4 + 4' }).locator('label', { hasText: 'oito' }).click();
+    await tela.getByRole('button', { name: 'Enviar respostas' }).click();
+    await tela.getByRole('heading', { name: 'Respostas enviadas' }).waitFor();
+    await tela.getByRole('button', { name: 'Denunciar prova' }).click();
+    await tela.getByLabel('Motivo').selectOption({ label: 'Propaganda ou spam' });
+    await tela.getByRole('button', { name: 'Enviar denúncia' }).click();
+    await tela.getByText('Denúncia enviada. A administração vai analisar.').waitFor();
+    await tela.context().close();
+    assert.equal(await pontos(), antes, 'o desafio não soma pontos no ranking geral');
+
+    const painel = await abrir('denuncias', PAINEL, 'admin@jornada.test');
+    await painel.goto(PAINEL + '/admin/denuncias');
+    await painel.getByText('1 pendente').waitFor();
+    await painel.getByRole('button', { name: 'Retirar prova' }).click();
+    await painel.getByLabel('Motivo para o autor').fill('Teste da jornada');
+    await painel.getByRole('button', { name: 'Retirar', exact: true }).click();
+    await painel.getByText('Desafio da Jornada foi retirada.', { exact: false }).waitFor();
+    await painel.context().close();
+    const publicas = (await api('GET', '/prova/publicas', { token: deFora })).dados;
+    assert(!publicas.some(p => p.id === desafio.id), 'a prova retirada some para os participantes');
+  });
+
   await passo('professor acompanha a entrega', async () => {
     await docente.getByRole('link', { name: 'Acompanhar entregas' }).click();
     await docente.getByText('1 de 1 entregas').waitFor();

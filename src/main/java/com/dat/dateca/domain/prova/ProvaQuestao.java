@@ -67,6 +67,14 @@ public class ProvaQuestao {
     @ManyToOne(fetch = FetchType.LAZY)
     private ExamQuestion origem;
 
+    /** Questão do banco oficial que esta copia, na prova de um aluno. O gabarito dela não é mostrado ao autor. */
+    @Column(name = "banco_questao_id")
+    private UUID bancoQuestaoId;
+
+    public void vincularBanco(UUID questao) {
+        this.bancoQuestaoId = questao;
+    }
+
     @jakarta.persistence.ElementCollection
     @jakarta.persistence.CollectionTable(name = "prova_questao_imagem", joinColumns = @JoinColumn(name = "questao_id"))
     @jakarta.persistence.OrderColumn(name = "ordem")
@@ -109,6 +117,7 @@ public class ProvaQuestao {
         this.correctAnswer = form.correctAnswer();
         this.comment = form.comment();
         this.ordem = ordem;
+        this.bancoQuestaoId = form.bancoId();
     }
 
     public static final String SEM_TOPICO = QuestaoAplicada.SEM_TOPICO;

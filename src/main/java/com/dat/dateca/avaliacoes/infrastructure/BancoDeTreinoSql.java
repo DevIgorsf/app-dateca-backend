@@ -59,7 +59,8 @@ class BancoDeTreinoSql implements BancoDeTreino {
         return new HashSet<>(db.query("select distinct " + CHAVE + """
                 \sfrom prova p join prova_questao q on q.prova_id = p.id
                 left join exam_questions o on o.id = q.origem_id
-                where p.publicada and (p.data_encerramento is null or p.data_encerramento >= :hoje)
+                where p.publicada and p.retirada_em is null
+                  and (p.data_encerramento is null or p.data_encerramento >= :hoje)
                   and (p.gabarito_ao_final or not exists (
                        select 1 from prova_submissao s where s.prova_id = p.id and s.student_id = uuid_to_bin(:aluno)))
                   and ((p.oficial and (p.gabarito_ao_final or p.duracao_minutos is not null or p.data_abertura > :hoje

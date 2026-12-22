@@ -12,5 +12,7 @@ public enum TipoNotificacao {
     /** Um amigo fez mais pontos que você numa prova. */
     AMIGO_SUPEROU_PROVA,
     /** Um amigo passou você no ranking semanal de acertos. */
-    AMIGO_SUPEROU_SEMANA
+    AMIGO_SUPEROU_SEMANA,
+    /** A administração retirou uma prova do aluno depois de uma denúncia. */
+    PROVA_RETIRADA
 }

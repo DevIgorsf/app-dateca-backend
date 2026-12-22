@@ -125,12 +125,15 @@ public class AvisosDeProva {
                 "SUPEROU:" + alunoId + ":PROVA:" + provaId));
     }
 
-    /** TODOS e GRUPO: todos os alunos menos o autor. AMIGOS: só os amigos do autor. */
+    /**
+     * TODOS: todos os alunos menos o autor. AMIGOS e provas de alunos, mesmo os desafios públicos: só os amigos do
+     * autor, para que um aluno não envie avisos a toda a plataforma.
+     */
     private int enviarAoPublico(Prova prova, Aviso n) {
         if (prova.getVisibilidade() == VisibilidadeProva.TURMA) {
             return avisos.enviar(aplicacoes.destinatarios(prova.getId()), n);
         }
-        if (prova.getVisibilidade() == VisibilidadeProva.AMIGOS) {
+        if (prova.getVisibilidade() == VisibilidadeProva.AMIGOS || prova.isDeAluno()) {
             return avisos.enviar(amizades.amigosDe(prova.getCriadorId()), n);
         }
         return avisos.enviarATodos(prova.getCriadorId(), n);

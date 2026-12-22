@@ -25,7 +25,8 @@ public record ProvaDetalheDTO(
         LocalDateTime criadaEm,
         List<ProvaQuestaoDTO> questoes,
         Integer duracaoMinutos,
-        boolean gabaritoAoFinal
+        boolean gabaritoAoFinal,
+        String retiradaMotivo
 ) {
     public ProvaDetalheDTO(Prova prova, long participantes) {
         this(
@@ -47,7 +48,8 @@ public record ProvaDetalheDTO(
                 prova.getCriadaEm(),
                 prova.getQuestoes().stream().map(ProvaQuestaoDTO::new).toList(),
                 prova.getDuracaoMinutos(),
-                prova.isGabaritoAoFinal()
+                prova.isGabaritoAoFinal(),
+                prova.getRetiradaMotivo()
         );
     }
 }

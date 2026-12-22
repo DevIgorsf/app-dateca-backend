@@ -107,6 +107,55 @@ public class Prova {
         return oficial && !liberados.contains(segmentoId);
     }
 
+    /** Retirada pela administração. Só o autor continua vendo a prova, com o motivo. */
+    private LocalDateTime retiradaEm;
+    private String retiradaMotivo;
+    private Long retiradaPor;
+
+    public boolean isRetirada() {
+        return retiradaEm != null;
+    }
+
+    public void retirar(String motivo, long admin, LocalDateTime agora) {
+        if (!isDeAluno()) throw new ProvaConflitoException("Só provas criadas por alunos são retiradas por denúncia.");
+        if (isRetirada()) throw new ProvaConflitoException("Esta prova já foi retirada.");
+        retiradaEm = agora;
+        retiradaMotivo = motivo;
+        retiradaPor = admin;
+    }
+
+    public void restaurar() {
+        if (!isRetirada()) throw new ProvaConflitoException("Esta prova não está retirada.");
+        retiradaEm = null;
+        retiradaMotivo = null;
+        retiradaPor = null;
+    }
+
+    /** Criada por um aluno no aplicativo. Professores e administração montam ou importam pelo painel. */
+    public boolean isDeAluno() {
+        return usuarioImportadorId == null && !oficial;
+    }
+
+    /** Desafio público: aberto a todos, por isso com as mesmas condições para todos. */
+    public boolean isDesafio() {
+        return isDeAluno() && visibilidade == VisibilidadeProva.TODOS;
+    }
+
+    /**
+     * Regras do desafio público: só questões do banco oficial, tempo definido, modo prova e encerramento. Todos
+     * recebem as mesmas questões, com uma tentativa, e o gabarito sai no encerramento.
+     */
+    public void exigirRegrasDoDesafio() {
+        if (!isDesafio() || !publicada) return;
+        if (questoes.stream().anyMatch(q -> q.getBancoQuestaoId() == null)) {
+            throw new ProvaInvalidaException("O desafio público usa só questões do banco. Remova as questões digitadas ou escolha Somente amigos.");
+        }
+        if (duracaoMinutos == null) throw new ProvaInvalidaException("Defina o tempo para responder o desafio.");
+        if (!gabaritoAoFinal || dataEncerramento == null) {
+            throw new ProvaInvalidaException("O desafio público precisa do modo prova e de uma data de encerramento.");
+        }
+    }
+
     public void tornarOficial() {
         this.oficial = true;
     }
@@ -214,6 +263,9 @@ public class Prova {
         if (!publicada) {
             return "Rascunho";
         }
+        if (isRetirada()) {
+            return "Retirada";
+        }
 
         LocalDate hoje = LocalDate.now(clock);
 
@@ -262,7 +314,7 @@ public class Prova {
         if (aluno != null && aluno.equals(getCriadorId())) {
             return;
         }
-        if (!isPublicada()) {
+        if (!isPublicada() || isRetirada()) {
             throw new ProvaAccessDeniedException();
         }
         if (getVisibilidade() == VisibilidadeProva.TURMA && (aluno == null || !convocado.getAsBoolean())) {

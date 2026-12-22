@@ -49,6 +49,7 @@ public class TentativasProva {
         }
         Prova prova = registro.travarProva(id).orElseThrow(() -> naoEncontrada(id));
         exigirVisivel(prova, aluno);
+        exigirParticipante(prova, aluno);
         exigirSemSubmissao(prova, aluno);
         ProvaTentativa tentativa = registro.tentativa(id, aluno).orElse(null);
         if (tentativa == null) exigirNovasTentativas(prova);
@@ -67,6 +68,7 @@ public class TentativasProva {
         }
         Prova prova = registro.travarProva(id).orElseThrow(() -> naoEncontrada(id));
         exigirVisivel(prova, aluno);
+        exigirParticipante(prova, aluno);
         exigirSemSubmissao(prova, aluno);
         return abrirTentativa(prova, registro.tentativa(id, aluno).orElse(null), aluno);
     }
@@ -101,6 +103,7 @@ public class TentativasProva {
             throw new ProvaAccessDeniedException("Apenas alunos podem responder provas");
         }
         exigirVisivel(prova, aluno);
+        exigirParticipante(prova, aluno);
         exigirSemSubmissao(prova, aluno);
 
         Instant agora = clock.instant();
@@ -192,6 +195,13 @@ public class TentativasProva {
                 nota.respostas(), nota.pontuacao(), nota.acertos()));
         eventos.publishEvent(new ProvaRespondidaEvent(submissao.getId(), prova.getId(), tentativa.getStudentId()));
         return comComentarios(ProvaResultadoDTO.de(prova, submissao, automatico, clock));
+    }
+
+    /** Quem cria a prova de aluno conhece o gabarito: não entra no ranking dela. */
+    private static void exigirParticipante(Prova prova, UUID aluno) {
+        if (prova.isDeAluno() && prova.getCriadorId().equals(aluno)) {
+            throw new ProvaConflitoException("Você criou esta prova. Ela é respondida pelos participantes.");
+        }
     }
 
     private void exigirVisivel(Prova prova, UUID aluno) {

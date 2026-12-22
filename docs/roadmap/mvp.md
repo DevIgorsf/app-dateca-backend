@@ -2,7 +2,7 @@
 
 [Mapa geral](README.md) · [Planos e cobrança](cobranca.md) · [Inventário comercial](../inventario-comercial.md)
 
-**Situação em 21/12/2026.** Decisões, ordem das etapas e recorte do MVP aprovados. A M1 está concluída e a M2 está implementada.
+**Situação em 21/12/2026.** Decisões, ordem das etapas e recorte do MVP aprovados. A M1 está concluída e a M2 e a M3 estão implementadas.
 
 **Produto.** Um banco de questões mantido pela administração, vendido por segmento. O primeiro segmento é Medicina, com foco inicial em processos seletivos de residência médica. Quem contrata um segmento encontra apenas o conteúdo dele.
 
@@ -89,6 +89,14 @@ O recorte aprovado começa pelo aluno que se prepara para a residência, porque 
 - [x] Questões de provas em aplicação ficam fora do simulado e do quiz até a entrega ou o encerramento.
 - [x] A nova versão de uma prova mantém a classificação das questões e o histórico do aluno.
 - [ ] Informar banca e ano e classificar as provas já importadas. Sem isso, os filtros ficam vazios.
+
+## Andamento da M3
+
+- [x] O aluno escolhe questões do banco para a prova, com os filtros do simulado e busca no enunciado. O servidor copia o conteúdo e o gabarito, que nem o autor vê.
+- [x] Desafio público só com o banco, tempo, modo prova e encerramento. Quem cria não participa e o aviso vai só aos amigos.
+- [x] Os pontos de provas e desafios de alunos ficam no ranking da prova e não mudam o ranking geral.
+- [x] Denúncia pelo aplicativo e fila no painel para retirar, arquivar ou devolver. O autor recebe o motivo.
+- [x] "Grupo específico" saiu da tela. As provas antigas com essa opção passaram para Somente amigos.
 
 ## Depois do MVP
 

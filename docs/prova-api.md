@@ -60,9 +60,11 @@ Aceito como string exatamente nesse formato (com acento), tanto no envio quanto 
 
 | Valor | Significado |
 |---|---|
-| `"TODOS"` | qualquer usuário autenticado pode ver/responder |
+| `"TODOS"` | qualquer usuário autenticado pode ver/responder. Na prova de um aluno, é o desafio público: só questões do banco, tempo, modo prova e encerramento |
 | `"AMIGOS"` | somente amigos do criador (usa o sistema de amizades já existente) |
-| `"GRUPO"` | reservado para o futuro — **hoje o backend trata `GRUPO` exatamente como `TODOS`**, pois ainda não existe entidade de grupo |
+| `"GRUPO"` | não é mais aceito. As provas antigas passaram para `AMIGOS` (V31) |
+
+Questões do banco, desafio público, denúncia e retirada: [provas-de-alunos-api.md](provas-de-alunos-api.md).
 
 ### `status` (sempre calculado pelo backend, nunca enviado em request além do caso "Rascunho")
 

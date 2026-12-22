@@ -30,6 +30,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @SpringBootTest
 class TentativaProvaIntegracaoTest extends CenarioHttp {
     @Autowired ProvaService provas;
+    @Autowired com.dat.dateca.domain.prova.ProvaRepository repositorio;
 
     @Test
     void doisEnviosSimultaneosDoMesmoAlunoGravamUmaSubmissao() throws Exception {
@@ -113,14 +114,15 @@ class TentativaProvaIntegracaoTest extends CenarioHttp {
                 .content(corpo), token)).andReturn().getResponse();
     }
 
-    /** Prova pública de duas questões com gabarito A, criada por um aluno à parte. */
+    /** Prova de duas questões com gabarito A, aberta a todos, de antes das regras do desafio público. */
     private UUID prova(UUID respondente, boolean modoProva, LocalDate encerramento) {
         var criador = aluno();
         var questoes = List.of(new ProvaQuestaoForm("Q1", "a", "b", null, null, null, 'A', null),
                 new ProvaQuestaoForm("Q2", "a", "b", null, null, null, 'A', null));
         var form = new ProvaForm("AR4 " + respondente, null, "Arquitetura", PointsEnum.EASY, null, questoes, null, null,
                 encerramento, null, VisibilidadeProva.TODOS, null, null, modoProva);
-        UUID id = transacao.execute(s -> provas.criar(form, criador.perfil()).id());
+        UUID id = transacao.execute(s -> repositorio.saveAndFlush(
+                new com.dat.dateca.domain.prova.Prova(form, criador.perfil(), true)).getId());
         provasCriadas.add(id);
         return id;
     }

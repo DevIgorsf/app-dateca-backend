@@ -22,7 +22,9 @@ public record ProvaResumoDTO(
         LocalDateTime criadaEm,
         Integer duracaoMinutos,
         boolean gabaritoAoFinal,
-        boolean historica
+        boolean historica,
+        boolean desafio,
+        String retiradaMotivo
 ) {
     public ProvaResumoDTO(Prova prova, long participantes) {
         this(
@@ -42,7 +44,9 @@ public record ProvaResumoDTO(
                 prova.getCriadaEm(),
                 prova.getDuracaoMinutos(),
                 prova.isGabaritoAoFinal(),
-                prova.getProximaVersaoId() != null
+                prova.getProximaVersaoId() != null,
+                prova.isDesafio(),
+                prova.getRetiradaMotivo()
         );
     }
 }

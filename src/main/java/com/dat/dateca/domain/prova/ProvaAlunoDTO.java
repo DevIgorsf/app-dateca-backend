@@ -24,7 +24,9 @@ public record ProvaAlunoDTO(
         Integer duracaoMinutos,
         boolean gabaritoAoFinal,
         LocalDateTime gabaritoLiberadoEm,
-        ProvaTentativaDTO tentativa
+        ProvaTentativaDTO tentativa,
+        boolean deAluno,
+        boolean desafio
 ) {
     public ProvaAlunoDTO(Prova prova, FileStoragePort storage) {
         this(prova, storage, null, null);
@@ -43,7 +45,9 @@ public record ProvaAlunoDTO(
                 prova.getDuracaoMinutos(),
                 prova.isGabaritoAoFinal(),
                 prova.getGabaritoLiberadoEm(),
-                tentativa
+                tentativa,
+                prova.isDeAluno(),
+                prova.isDesafio()
         );
     }
 
@@ -51,6 +55,7 @@ public record ProvaAlunoDTO(
     public static ProvaAlunoDTO naoIniciada(Prova prova) {
         return new ProvaAlunoDTO(prova.getId(), prova.tituloComVersao(), prova.getDescricao(), prova.getDisciplina(),
                 prova.getDificuldade().getDescription(), prova.getCapaUrl(), List.of(), prova.getQuestoes().size(),
-                prova.getDuracaoMinutos(), prova.isGabaritoAoFinal(), prova.getGabaritoLiberadoEm(), null);
+                prova.getDuracaoMinutos(), prova.isGabaritoAoFinal(), prova.getGabaritoLiberadoEm(), null,
+                prova.isDeAluno(), prova.isDesafio());
     }
 }

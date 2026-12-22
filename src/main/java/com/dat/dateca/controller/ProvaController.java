@@ -10,6 +10,11 @@ import com.dat.dateca.domain.prova.ProvaRankingDTO;
 import com.dat.dateca.domain.prova.ProvaRelatorioDTO;
 import com.dat.dateca.domain.prova.ProvaResumoDTO;
 import com.dat.dateca.domain.prova.MontagemProvaService;
+import com.dat.dateca.avaliacoes.application.DenunciasDeProvas;
+import com.dat.dateca.domain.simulado.BancoParaProvaDTO;
+import com.dat.dateca.domain.simulado.FiltroSimulado;
+import com.dat.dateca.domain.simulado.SimuladoService;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import com.dat.dateca.domain.prova.ProvaService;
 import com.dat.dateca.identidade.contracts.ContaAutenticada;
 import com.dat.dateca.academico.contracts.AlunosDaConta;
@@ -44,6 +49,51 @@ public class ProvaController {
 
     @Autowired
     private MontagemProvaService montagem;
+
+    @Autowired
+    private SimuladoService simulados;
+
+    @Autowired
+    private DenunciasDeProvas denuncias;
+
+    /** Questões do banco oficial para o aluno montar a prova dele, sem o gabarito. */
+    @GetMapping("/banco")
+    public BancoParaProvaDTO banco(ContaAutenticada conta, @ModelAttribute FiltroSimulado filtro,
+                                   @RequestParam(defaultValue = "") String texto,
+                                   @RequestParam(defaultValue = "0") int pagina) {
+        return simulados.bancoParaProva(alunos.idDoAluno(conta), filtro, texto, pagina);
+    }
+
+    @PostMapping("/{id}/denuncia")
+    public ResponseEntity<Void> denunciar(ContaAutenticada conta, @PathVariable UUID id,
+                                          @Valid @RequestBody DenunciasDeProvas.Pedido pedido) {
+        denuncias.denunciar(id, pedido, alunos.idDoAluno(conta));
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @GetMapping("/admin/denuncias")
+    public DenunciasDeProvas.Fila denuncias() {
+        return denuncias.listar();
+    }
+
+    @PostMapping("/admin/{id}/retirar")
+    public ResponseEntity<Void> retirar(@PathVariable UUID id, @Valid @RequestBody DenunciasDeProvas.Retirada retirada,
+                                        ContaAutenticada admin) {
+        denuncias.retirar(id, retirada, admin);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/admin/{id}/restaurar")
+    public ResponseEntity<Void> restaurar(@PathVariable UUID id) {
+        denuncias.restaurar(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/admin/{id}/denuncias/arquivar")
+    public ResponseEntity<Void> arquivar(@PathVariable UUID id, ContaAutenticada admin) {
+        denuncias.arquivar(id, admin);
+        return ResponseEntity.noContent().build();
+    }
 
     @PostMapping("/montar")
     public ResponseEntity<MontagemProvaService.Publicada> montar(@Valid @RequestBody MontagemProvaService.Pedido pedido,
