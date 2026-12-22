@@ -2,6 +2,7 @@ package com.dat.dateca.infra.security;
 
 import jakarta.servlet.http.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -15,14 +16,16 @@ import java.util.Map;
 @RequiredArgsConstructor
 class AttemptLimiter implements HandlerInterceptor {
     private static final Map<String, Integer> LIMITS = Map.of(
-            "/login", 10, "/aluno/cadastrar", 5, "/login/recuperar", 5, "/login/redefinir", 10);
+            "/aluno/cadastrar", 5, "/login/recuperar", 5, "/login/redefinir", 10);
     private final JdbcTemplate db;
+    /** Só a jornada do CI aumenta: todas as telas entram pelo mesmo IP. */
+    @Value("${dateca.limite.login:10}") private int limiteLogin;
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         if (!"POST".equals(request.getMethod())) return true;
         String route = String.valueOf(request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE));
-        Integer limit = LIMITS.get(route);
+        Integer limit = "/login".equals(route) ? Integer.valueOf(limiteLogin) : LIMITS.get(route);
         if (limit == null) return true;
 
         long now = Instant.now().getEpochSecond();

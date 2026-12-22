@@ -37,7 +37,7 @@ async function api(metodo, rota, { token, corpo } = {}) {
   const texto = await resposta.text();
   return { status: resposta.status, dados: texto.startsWith('{') || texto.startsWith('[') ? JSON.parse(texto) : texto };
 }
-// A API aceita 10 logins por IP a cada 15 minutos, somando os das telas. Por isso, um só por conta aqui.
+// O CI aumenta o limite de logins por IP (DATECA_LIMITE_LOGIN). Mesmo assim, um só por conta pela API.
 const tokens = new Map();
 async function entrar(login) {
   if (!tokens.has(login)) {

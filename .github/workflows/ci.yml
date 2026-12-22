@@ -81,6 +81,8 @@ jobs:
           DATABASE_PASSWORD: ephemeral-ci-only
           DATECA_FLYWAY_ENABLED: "true"
           DATECA_DDL_AUTO: validate
+          # A jornada entra com várias contas, todas do mesmo IP. Em produção o limite segue 10.
+          DATECA_LIMITE_LOGIN: "100"
           MYSQL_ID: ${{ job.services.mysql.id }}
         run: |
           export JWT_SECRET="$(openssl rand -hex 32)"

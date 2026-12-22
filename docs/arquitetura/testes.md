@@ -58,7 +58,7 @@ npm ci --prefix jornadas
 API_URL=http://localhost:8080 PAINEL_DIST=<build do painel> ALUNO_DIST=<build do aluno> npm test --prefix jornadas
 ~~~
 
-O roteiro usa o Chrome instalado ou o executável em `CHROME_BIN`. Recrie o banco antes de repetir.
+O roteiro usa o Chrome instalado ou o executável em `CHROME_BIN`. Recrie o banco antes de repetir. A API aceita 10 logins por IP a cada 15 minutos e a jornada faz mais que isso: inicie a API com `DATECA_LIMITE_LOGIN=100`, como no CI.
 
 ## Tratar uma falha
 
