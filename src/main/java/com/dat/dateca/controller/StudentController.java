@@ -42,8 +42,18 @@ public class StudentController {
     }
 
     @GetMapping("/ranking-geral")
-    public ResponseEntity<List<StudentWithIndex>> rankingAll() {
-        return ResponseEntity.status(HttpStatus.OK).body(studentService.rankingAll());
+    public ResponseEntity<List<StudentWithIndex>> rankingAll(ContaAutenticada conta) {
+        return ResponseEntity.status(HttpStatus.OK).body(studentService.rankingAll(conta.contaId()));
+    }
+
+    /** Corpo: {@code {"aparecer": false}}. Quem sai continua vendo a própria posição. */
+    @PutMapping("/ranking")
+    public ResponseEntity<Void> aparecerNoRanking(ContaAutenticada conta, @RequestBody AparecerNoRanking pedido) {
+        studentService.aparecerNoRanking(conta.contaId(), pedido.aparecer());
+        return ResponseEntity.noContent().build();
+    }
+
+    public record AparecerNoRanking(boolean aparecer) {
     }
 
     @GetMapping("/perfil")

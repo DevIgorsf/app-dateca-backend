@@ -25,6 +25,7 @@ public class RankingService {
         if (aluno == null) throw new AcessoNegadoException("Apenas alunos participam do ranking");
         List<UUID> participantes = new ArrayList<>(amizades.amigosDe(aluno));
         participantes.add(aluno);
+        participantes = new ArrayList<>(perfis.visiveisNoRanking(participantes, aluno));
 
         var pagina = pontuacao.ranking(participantes, pageable.getPageNumber(), pageable.getPageSize());
         List<RankingItemDTO> itens = new ArrayList<>(pagina.alunos().size());

@@ -121,7 +121,25 @@ public class QuestionService {
         if (deProvas.isEmpty()) {
             throw new EntityNotFoundException("Nenhuma questão disponível para o quiz");
         }
-        var questao = questaoDeProva(deProvas.get(ThreadLocalRandom.current().nextInt(deProvas.size())), aluno, agora);
+        return paraResponder(questaoDeProva(deProvas.get(ThreadLocalRandom.current().nextInt(deProvas.size())), aluno, agora));
+    }
+
+    /** Questão do quiz já escolhida, sem o gabarito. Vazio se ela não estiver mais aberta ao quiz para o aluno. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<QuestionMultipleChoiceRandDTO> doQuiz(UUID id, UUID aluno) {
+        return questoesDeProva.abertaAoQuiz(id, aluno, LocalDateTime.now()).map(this::paraResponder);
+    }
+
+    /** Gabarito e comentário de uma questão do quiz já respondida. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<QuestionAnswerDTO> correcao(UUID id, UUID aluno, char escolhida) {
+        return questoesDeProva.abertaAoQuiz(id, aluno, LocalDateTime.now()).map(q -> new QuestionAnswerDTO(
+                Character.toUpperCase(q.gabarito()), escolhida,
+                Character.toUpperCase(q.gabarito()) == Character.toUpperCase(escolhida),
+                editorial.comentarios(java.util.List.of(id.toString())).get(id.toString())));
+    }
+
+    private QuestionMultipleChoiceRandDTO paraResponder(QuestaoDeProva questao) {
         return new QuestionMultipleChoiceRandDTO(questao, questoesDeProva.imagens(questao.id()).stream()
                 .map(i -> i.chave() == null ? new ImageQuestionDTO(null, null, i.conteudo(), "image/jpeg", null)
                         : new ImageQuestionDTO(null, null, storage.load(i.chave()), i.contentType(), i.alternativa()))

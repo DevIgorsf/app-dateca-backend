@@ -140,6 +140,16 @@ Dividida em quatro entregas em [Instituições](../instituicoes.md). Gestor com 
 - [x] I3 · A vaga aceita dá o acesso do contrato: todos os recursos sem limite e os segmentos do contrato, enquanto ele vigora.
 - [x] I4 · Turmas da instituição, que só aceitam alunos com vaga nela, e relatório das turmas para o gestor.
 
+## Gamificação e professor
+
+Recursos além do banco, priorizados na análise de mercado de dezembro de 2026. Cada entrega é um commit, nesta ordem:
+
+- [x] G1 · Aluno: ranking do mês, liga da turma, sair dos rankings e questão do dia. Veja [Progresso](../progresso-api.md).
+- [ ] G2 · Professor: exportar o relatório em CSV e modo ao vivo em sala.
+- [ ] G3 · Colegas: desafio rápido com um amigo, meta coletiva da turma e sequência com folga.
+- [ ] G4 · Revisão atribuída pelo professor.
+- [ ] G5 · Gestor: placar entre turmas e relatório semanal por e-mail.
+
 ## Cobertura do banco
 
 O valor do MVP depende do conteúdo. Antes do piloto, definir e acompanhar no painel, em Cobertura do banco:

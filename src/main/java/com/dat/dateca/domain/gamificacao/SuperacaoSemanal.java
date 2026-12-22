@@ -47,7 +47,7 @@ public class SuperacaoSemanal {
             return 0;
         }
         List<UUID> amigos = amizades.amigosDe(alunoId);
-        if (amigos.isEmpty()) {
+        if (amigos.isEmpty() || !alunos.ocultosNoRanking(List.of(alunoId)).isEmpty()) {
             return 0;
         }
         long antes = estudo.acertosExceto(alunoId, inicio, fim, hoje, novas);

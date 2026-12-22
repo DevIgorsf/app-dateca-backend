@@ -2,9 +2,11 @@ package com.dat.dateca.academico.contracts;
 
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface PerfisDeAlunos {
@@ -26,6 +28,19 @@ public interface PerfisDeAlunos {
         Map<UUID, String> nomes = new HashMap<>();
         perfis(alunos).forEach(p -> nomes.put(p.id(), p.nome()));
         return nomes;
+    }
+
+    /** Quem, entre os pedidos, escolheu não aparecer nos rankings vistos por outros alunos. */
+    default Set<UUID> ocultosNoRanking(Collection<UUID> alunos) {
+        Set<UUID> ocultos = new HashSet<>();
+        perfis(alunos).stream().filter(PerfilAluno::rankingOculto).forEach(p -> ocultos.add(p.id()));
+        return ocultos;
+    }
+
+    /** Os pedidos sem quem saiu do ranking, mantendo {@code atual}, que sempre vê a própria posição. */
+    default List<UUID> visiveisNoRanking(Collection<UUID> alunos, UUID atual) {
+        Set<UUID> ocultos = ocultosNoRanking(alunos);
+        return alunos.stream().filter(a -> a.equals(atual) || !ocultos.contains(a)).toList();
     }
 
     /** Para citar o aluno num aviso a um amigo. */

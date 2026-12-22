@@ -1,6 +1,8 @@
 package com.dat.dateca.domain.gamificacao;
 
 import com.dat.dateca.shared.erro.AcessoNegadoException;
+import com.dat.dateca.shared.erro.NaoEncontradoException;
+import com.dat.dateca.academico.contracts.Turmas;
 import com.dat.dateca.academico.contracts.PerfisDeAlunos;
 import com.dat.dateca.aprendizado.contracts.DesempenhoRegistrado;
 import com.dat.dateca.aprendizado.contracts.EstudoDoAluno;
@@ -17,6 +19,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -36,6 +39,7 @@ public class GamificacaoService {
     private final MetaSemanalRepository metas;
     private final Amizades amizades;
     private final PerfisDeAlunos alunos;
+    private final Turmas turmas;
     private final EntityManager entityManager;
     private final Clock clock;
 
@@ -89,6 +93,7 @@ public class GamificacaoService {
         Set<UUID> participantes = new LinkedHashSet<>();
         participantes.add(aluno);
         participantes.addAll(amizades.amigosDe(aluno));
+        participantes.retainAll(alunos.visiveisNoRanking(participantes, aluno));
 
         Map<UUID, EstudoDoAluno.Periodo> contagens = estudo.noPeriodo(participantes, inicio, fim, hoje).stream()
                 .collect(Collectors.toMap(EstudoDoAluno.Periodo::aluno, Function.identity()));
@@ -103,6 +108,85 @@ public class GamificacaoService {
                         nomes.getOrDefault(id, "Aluno"), acertos(contagens.get(id)), respondidas(contagens.get(id)),
                         id.equals(aluno))));
         return new RankingSemanalDTO(inicio, fim, linhas);
+    }
+
+    /** Linhas mostradas no ranking do mês. A linha do aluno vem à parte quando fica fora. */
+    static final int LINHAS_DO_MES = 100;
+
+    /** Pontos do mês corrente, de todos os alunos que pontuaram. Zera no dia 1, no fuso de Brasília. */
+    @Transactional(readOnly = true)
+    public RankingDePontosDTO rankingDoMes(UUID current) {
+        UUID aluno = exigirAluno(current);
+        LocalDate hoje = LocalDate.now(clock);
+        LocalDate inicio = hoje.withDayOfMonth(1);
+        LocalDate fim = hoje.with(TemporalAdjusters.lastDayOfMonth());
+        Map<UUID, EstudoDoAluno.Pontos> pontos = porAluno(estudo.pontos(null, inicio, fim, hoje));
+        Set<UUID> participantes = new LinkedHashSet<>(pontos.keySet());
+        participantes.add(aluno);
+        return ranking(inicio, fim, alunos.visiveisNoRanking(participantes, aluno), pontos, aluno, LINHAS_DO_MES);
+    }
+
+    /**
+     * Pontos da semana dos alunos matriculados na turma, que precisa ser do aluno. Sem turma pedida, usa a primeira
+     * em ordem de nome.
+     */
+    @Transactional(readOnly = true)
+    public LigaDaTurmaDTO liga(UUID current, UUID turma) {
+        UUID aluno = exigirAluno(current);
+        List<LigaDaTurmaDTO.Turma> minhas = turmas.doAluno(aluno).stream()
+                .map(t -> new LigaDaTurmaDTO.Turma(t.id(), t.nome())).toList();
+        if (minhas.isEmpty()) {
+            if (turma != null) throw new NaoEncontradoException("Turma não encontrada");
+            return new LigaDaTurmaDTO(minhas, null, null);
+        }
+        LigaDaTurmaDTO.Turma escolhida = turma == null ? minhas.getFirst() : minhas.stream()
+                .filter(t -> t.id().equals(turma)).findFirst()
+                .orElseThrow(() -> new NaoEncontradoException("Turma não encontrada"));
+        LocalDate hoje = LocalDate.now(clock);
+        LocalDate inicio = inicioDaSemana(hoje);
+        LocalDate fim = inicio.plusDays(6);
+        Set<UUID> membros = new LinkedHashSet<>();
+        turmas.matriculados(escolhida.id()).forEach(m -> membros.add(m.id()));
+        membros.add(aluno);
+        List<UUID> visiveis = alunos.visiveisNoRanking(membros, aluno);
+        Map<UUID, EstudoDoAluno.Pontos> pontos = porAluno(estudo.pontos(visiveis, inicio, fim, hoje));
+        return new LigaDaTurmaDTO(minhas, escolhida,
+                ranking(inicio, fim, visiveis, pontos, aluno, Integer.MAX_VALUE));
+    }
+
+    private RankingDePontosDTO ranking(LocalDate inicio, LocalDate fim, Collection<UUID> participantes,
+                                       Map<UUID, EstudoDoAluno.Pontos> pontos, UUID aluno, int limite) {
+        Map<UUID, String> nomes = alunos.nomes(participantes);
+        List<UUID> ordem = participantes.stream()
+                .sorted(Comparator.comparingLong((UUID id) -> total(pontos.get(id))).reversed()
+                        .thenComparing(Comparator.comparingLong(
+                                (UUID id) -> pontos.containsKey(id) ? pontos.get(id).acertosDePrimeira() : 0).reversed())
+                        .thenComparing(id -> nomes.getOrDefault(id, "")))
+                .toList();
+        List<RankingDePontosDTO.Linha> linhas = new ArrayList<>();
+        RankingDePontosDTO.Linha voce = null;
+        for (int i = 0; i < ordem.size(); i++) {
+            UUID id = ordem.get(i);
+            var linha = linha(i + 1, id, nomes.getOrDefault(id, "Aluno"), pontos.get(id), id.equals(aluno));
+            if (i < limite) linhas.add(linha);
+            if (linha.voce()) voce = linha;
+        }
+        return new RankingDePontosDTO(inicio, fim, linhas, voce);
+    }
+
+    private static RankingDePontosDTO.Linha linha(int posicao, UUID id, String nome, EstudoDoAluno.Pontos p,
+                                                  boolean voce) {
+        if (p == null) return new RankingDePontosDTO.Linha(posicao, id, nome, 0, 0, 0, 0, 0, voce);
+        return new RankingDePontosDTO.Linha(posicao, id, nome, p.total(), p.primeiras(), p.acertosDePrimeira(),
+                p.revisoes(), p.dias(), voce);
+    }
+
+    private static long total(EstudoDoAluno.Pontos pontos) {
+        return pontos == null ? 0 : pontos.total();
+    }
+
+    private static Map<UUID, EstudoDoAluno.Pontos> porAluno(List<EstudoDoAluno.Pontos> pontos) {
+        return pontos.stream().collect(Collectors.toMap(EstudoDoAluno.Pontos::aluno, Function.identity()));
     }
 
     /**

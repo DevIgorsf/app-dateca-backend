@@ -1,4 +1,4 @@
-# Progresso do aluno: sequência, meta semanal, conquistas e ranking semanal
+# Progresso do aluno: sequência, meta semanal, conquistas e rankings
 
 Todos os endpoints usam o aluno do token (`StudentService.getAuthenticatedStudent()`). Nenhum recebe id de aluno:
 cada um só lê e altera os próprios dados. Quem não é aluno recebe **403**.
@@ -16,7 +16,7 @@ Provas em **modo prova ainda abertas** contam para a sequência e para a meta. E
 não revelar o gabarito antes da hora:
 
 - da conquista "Gabaritou";
-- do ranking semanal;
+- do ranking semanal, do ranking do mês e da liga da turma;
 - da evolução do aluno (`/desempenho/me`).
 
 ## Endpoints
@@ -59,6 +59,84 @@ Corpo: `{ "questoes": 50 }`. Aceita de 5 a 1000; fora disso responde **400**. De
   posição própria, mesmo quando empata.
 - Revisões do caderno não contam, porque repetem questões já respondidas.
 
+### `GET /progresso/ranking-mensal`
+
+```json
+{ "inicio": "2026-12-01", "fim": "2026-12-31",
+  "linhas": [ { "posicao": 1, "studentId": "...", "nome": "Ana", "pontos": 212, "primeiras": 14,
+                "acertosDePrimeira": 11, "revisoes": 6, "dias": 9, "voce": false } ],
+  "voce": { "posicao": 37, "...": "..." } }
+```
+
+Ranking de todos os alunos no mês do calendário, que recomeça no dia 1. O ranking geral, de pontos acumulados, continua
+existindo. Os pontos do mês vêm de `desempenho_questao` (`EstudoDoAluno.pontos`):
+
+| Ação | Pontos |
+|---|---:|
+| Acerto na primeira vez que responde a questão | 10 |
+| Erro na primeira vez que responde a questão | 3 |
+| Revisão do caderno certa | 4 |
+| Revisão do caderno errada | 1 |
+| Dia com pelo menos uma questão respondida | 5 |
+
+- Só a primeira resposta de cada questão pontua. Ela é procurada em todo o histórico pela origem da questão, então
+  responder de novo, em outro simulado ou no quiz, não soma.
+- Provas criadas por alunos ficam fora, porque o autor conhece o gabarito. Provas em modo prova ainda abertas também
+  ficam fora até encerrar.
+- A revisão só é possível nas questões que vencem no dia, por isso não dá para repetir revisões para ganhar pontos.
+- `linhas` traz até 100 alunos. `voce` traz sempre a linha do aluno, mesmo fora das 100 ou com zero pontos.
+- Ordem: pontos, depois acertos de primeira, depois nome.
+
+### `GET /progresso/liga?turma={id}`
+
+```json
+{ "turmas": [ { "id": "...", "nome": "Turma A" } ], "turma": { "id": "...", "nome": "Turma A" },
+  "ranking": { "inicio": "2026-12-21", "fim": "2026-12-27", "linhas": [ "..." ], "voce": { "...": "..." } } }
+```
+
+Liga semanal da turma, com os pontos do ranking do mês contados de segunda a domingo. Entram todos os alunos com
+matrícula ativa na turma, inclusive os que têm zero pontos.
+
+- Sem `turma`, vale a primeira turma do aluno em ordem de nome. `turmas` lista as opções para o aluno trocar.
+- Uma turma que não é do aluno responde **404**.
+- O aluno sem turma recebe `turmas` vazia e `turma` e `ranking` nulos.
+
+## Sair dos rankings
+
+`PUT /aluno/ranking` com `{ "aparecer": false }` responde **204** e grava `student.ranking_oculto`. Todo aluno aparece
+por padrão. Quem sai deixa de aparecer para os outros nestes lugares:
+
+- o ranking geral, o do mês e a liga;
+- os rankings de amigos;
+- o ranking das provas.
+
+Os amigos também deixam de receber o aviso de que foram superados por ele. O próprio aluno continua vendo a sua
+posição, calculada como se aparecesse. `{ "aparecer": true }` desfaz.
+
+O painel do professor e da administração mostra o ranking geral sem os alunos que saíram. O relatório de cada prova
+continua mostrando todos.
+
+`GET /aluno/perfil` traz `rankingOculto`. A lista de amigos traz `apareceNoRanking` em cada amigo. O ranking geral
+marca com `voce` a linha do próprio aluno.
+
+## Questão do dia
+
+`GET /questao/do-dia` devolve a questão do dia e, se o aluno já respondeu, a correção:
+
+```json
+{ "dia": "2026-12-22", "questao": { "id": "...", "statement": "...", "alternativeA": "..." },
+  "resposta": { "answerCorrect": "C", "answer": "A", "result": false, "comment": "..." } }
+```
+
+`POST /questao/do-dia/responder` com `{ "resposta": "A" }` registra a resposta e devolve o mesmo formato. Uma segunda
+resposta no mesmo dia responde **409**.
+
+- Quem vê o mesmo banco recebe a mesma questão o dia todo. Ela é escolhida entre as questões abertas ao quiz, pelo
+  menor resumo de "dia + id".
+- A resposta passa pelo quiz: pontua no ranking geral, entra no desempenho e conta como dia de estudo.
+- `resposta` é nula enquanto o aluno não responde. Depois da resposta, `questao` pode vir nula se a questão saiu do quiz.
+- Sem questão disponível, responde **404**. As rotas são só de STUDENT.
+
 ## Conquistas
 
 O catálogo é fixo: o enum `Conquista`, que tem 12 conquistas. O código de cada uma é gravado em `conquista_aluno`,
@@ -81,4 +159,9 @@ mudar o nome faz os alunos perderem as conquistas já gravadas.
 - `conquista_aluno(student_id, codigo, desbloqueada_em)`.
 - `meta_semanal(student_id PK, questoes, atualizada_em)`.
 
-Sequência, meta feita e ranking não têm tabela: são calculados a partir de `desempenho_questao`.
+Sequência, meta feita e rankings não têm tabela: são calculados a partir de `desempenho_questao`.
+
+## Tabelas (V37)
+
+- `student.ranking_oculto`, falso por padrão.
+- `questao_do_dia_resposta`, com chave primária `(student_id, dia)`, guarda a questão, a alternativa, o acerto e a hora.

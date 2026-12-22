@@ -78,10 +78,39 @@ class RankingIntegracaoTest {
         aluno(2, "Primeiro", BASE + 30);
         aluno(3, "Segundo", BASE + 20);
 
-        List<StudentWithIndex> geral = estudantes.rankingAll();
+        List<StudentWithIndex> geral = estudantes.rankingAll(null);
 
         assertThat(geral.subList(0, 3)).extracting(s -> s.student().name()).containsExactly("Primeiro", "Segundo", "Terceiro");
         assertThat(geral.subList(0, 3)).extracting(StudentWithIndex::index).containsExactly(1, 2, 3);
+        assertThat(geral.subList(0, 3)).noneMatch(s -> s.student().voce());
+    }
+
+    @Test
+    void quemSaiDoRankingSomeParaOsOutrosMasSeVe() {
+        var primeiro = aluno(1, "Primeiro", BASE + 30);
+        var oculto = aluno(2, "Oculto", BASE + 20);
+        var terceiro = aluno(3, "Terceiro", BASE + 10);
+        amizade(primeiro, oculto);
+        amizade(terceiro, oculto);
+        estudantes.aparecerNoRanking(oculto.getUsuarioId(), false);
+
+        assertThat(estudantes.rankingAll(primeiro.getUsuarioId()).subList(0, 2))
+                .extracting(s -> s.student().name()).containsExactly("Primeiro", "Terceiro");
+        List<StudentWithIndex> visto = estudantes.rankingAll(oculto.getUsuarioId());
+        assertThat(visto.subList(0, 3)).extracting(s -> s.student().name())
+                .containsExactly("Primeiro", "Oculto", "Terceiro");
+        assertThat(visto.get(1).student().voce()).isTrue();
+        assertThat(visto.get(1).index()).isEqualTo(2);
+
+        assertThat(ranking.getFriendsRanking(primeiro.getId(), PageRequest.of(0, 20)).content().getContent())
+                .extracting(RankingItemDTO::name).containsExactly("Primeiro");
+        var proprio = ranking.getFriendsRanking(oculto.getId(), PageRequest.of(0, 20));
+        assertThat(proprio.content().getContent()).extracting(RankingItemDTO::name)
+                .containsExactly("Primeiro", "Oculto", "Terceiro");
+
+        estudantes.aparecerNoRanking(oculto.getUsuarioId(), true);
+        assertThat(estudantes.rankingAll(primeiro.getUsuarioId()).subList(0, 3))
+                .extracting(s -> s.student().name()).containsExactly("Primeiro", "Oculto", "Terceiro");
     }
 
     @Test

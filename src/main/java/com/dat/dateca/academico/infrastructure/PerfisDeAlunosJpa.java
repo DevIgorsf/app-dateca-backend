@@ -23,7 +23,7 @@ class PerfisDeAlunosJpa implements PerfisDeAlunos, PontuacaoDeAlunos {
     private final StudentRepository alunos;
 
     private static PerfilAluno converter(Student s) {
-        return new PerfilAluno(s.getId(), s.getRegistrationNumber(), s.getName(), s.getPoints());
+        return new PerfilAluno(s.getId(), s.getRegistrationNumber(), s.getName(), s.getPoints(), s.isRankingOculto());
     }
 
     @Override

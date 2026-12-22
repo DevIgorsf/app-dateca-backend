@@ -86,6 +86,7 @@ public class SecurityConfigurations implements WebMvcConfigurer {
                         // Rotas que o app do aluno usa dentro de prefixos da gestão.
                         .requestMatchers(HttpMethod.POST, "/professor/updatePassword").authenticated()
                         .requestMatchers(HttpMethod.GET, "/questao/aluno").authenticated()
+                        .requestMatchers("/questao/do-dia", "/questao/do-dia/**").hasAuthority("STUDENT")
                         .requestMatchers(HttpMethod.POST, "/questao/answerQuestion/**").authenticated()
                         // Gestão (painel admin): cadastro de professores, matérias, questões e lista de alunos.
                         .requestMatchers(HttpMethod.PUT, "/professor/perfil").hasAnyAuthority("ADMIN", "PROFESSOR")

@@ -34,3 +34,4 @@ com.dat.dateca.acesso.infrastructure.RegistroPilotoSql	questao_revisao	LEITURA	E
 com.dat.dateca.avaliacoes.infrastructure.CoberturaSql	tax_questao	LEITURA	Área e classificação das questões na cobertura do banco.
 com.dat.dateca.avaliacoes.infrastructure.CoberturaSql	banco_editorial	LEITURA	Comentário editorial conta como questão comentada na cobertura.
 com.dat.dateca.instituicoes.infrastructure.RegistroInstituicoesSql	segmento	LEITURA	Nomes e existência dos segmentos do contrato.
+com.dat.dateca.aprendizado.infrastructure.EstudoDoAlunoJpa	prova	LEITURA	Pontos do mês e da liga: tira provas de alunos e gabarito retido, na mesma agregação.

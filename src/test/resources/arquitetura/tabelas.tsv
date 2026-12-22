@@ -28,6 +28,7 @@ prova_submissao	avaliacoes
 prova_submissao_respostas	avaliacoes
 prova_tentativa	avaliacoes
 prova_tentativa_resposta	avaliacoes
+questao_do_dia_resposta	questoes
 questao_revisao	questoes
 question	questoes
 question_answer_result	questoes

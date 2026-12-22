@@ -82,7 +82,7 @@ public class ProfessorController {
 
     @GetMapping("/ranking")
     public ResponseEntity<List<StudentWithIndex>> getRanking() {
-        return ResponseEntity.status(HttpStatus.OK).body(studentService.rankingAll());
+        return ResponseEntity.status(HttpStatus.OK).body(studentService.rankingAll(null));
     }
 
     @PostMapping("/updatePassword")

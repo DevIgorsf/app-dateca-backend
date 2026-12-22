@@ -229,8 +229,11 @@ public class ProvaService {
         }
 
         List<ProvaSubmissao> submissoes = provaSubmissaoRepository.findByProva_IdOrderByAcertosDescRespondidoEmAsc(id);
+        // Quem saiu do ranking não aparece para os outros alunos. O painel (rankingAdmin) continua vendo todos.
+        var ocultos = alunos.ocultosNoRanking(submissoes.stream().map(ProvaSubmissao::getStudentId).toList());
+        ocultos.remove(current);
 
-        return ranking(submissoes);
+        return ranking(submissoes.stream().filter(s -> !ocultos.contains(s.getStudentId())).toList());
     }
 
     @Transactional(readOnly = true)

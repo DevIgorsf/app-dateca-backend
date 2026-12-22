@@ -17,6 +17,38 @@ public interface EstudoDoAluno {
     record Totais(long respondidas, long provas, long simulados, long revisoes, boolean gabaritou, long dominadas) {
     }
 
+    /**
+     * Pontos do ranking do mês e da liga da turma no período.
+     *
+     * @param primeiras questões respondidas pela primeira vez no período (cada questão pontua uma vez na vida)
+     * @param acertosDePrimeira dessas, as acertadas
+     * @param revisoes respostas de revisão do caderno no período
+     * @param revisoesCertas dessas, as acertadas
+     * @param dias dias com pelo menos uma questão respondida no período
+     */
+    record Pontos(UUID aluno, long primeiras, long acertosDePrimeira, long revisoes, long revisoesCertas, long dias) {
+        public static final int ACERTO_DE_PRIMEIRA = 10;
+        public static final int ERRO_DE_PRIMEIRA = 3;
+        public static final int REVISAO_CERTA = 4;
+        public static final int REVISAO_ERRADA = 1;
+        public static final int DIA_DE_ESTUDO = 5;
+
+        public long total() {
+            return acertosDePrimeira * ACERTO_DE_PRIMEIRA + (primeiras - acertosDePrimeira) * ERRO_DE_PRIMEIRA
+                    + revisoesCertas * REVISAO_CERTA + (revisoes - revisoesCertas) * REVISAO_ERRADA
+                    + dias * DIA_DE_ESTUDO;
+        }
+    }
+
+    /**
+     * Pontos de cada aluno no período. A primeira resposta de cada questão (de prova, quiz ou simulado) conta uma vez,
+     * no dia em que foi dada; provas criadas por alunos e provas com gabarito ainda retido em {@code hoje} ficam de
+     * fora. Omite quem não pontuou.
+     *
+     * @param alunos {@code null} para todos os alunos
+     */
+    List<Pontos> pontos(Collection<UUID> alunos, LocalDate de, LocalDate ate, LocalDate hoje);
+
     /** Dias, sem ordem definida, em que o aluno respondeu ao menos uma questão. */
     List<LocalDate> diasDeEstudo(UUID aluno);
 

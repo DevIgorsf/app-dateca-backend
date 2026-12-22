@@ -38,7 +38,7 @@ public class Student {
     private int semester;
 
     public Student(UUID id, Long registrationNumber, String name, String phone, String email, int semester, int points) {
-        this(id, registrationNumber, null, name, phone, email, semester, points);
+        this(id, registrationNumber, null, name, phone, email, semester, points, false);
     }
 
     public Student(StudentCadastro studentCadastro) {
@@ -49,8 +49,16 @@ public class Student {
     }
     int points;
 
+    /** Fora dos rankings vistos por outros alunos. O próprio aluno continua vendo a posição dele. */
+    @jakarta.persistence.Column(name = "ranking_oculto", nullable = false)
+    private boolean rankingOculto;
+
     public void addPontuacao(int key) {
         this.points += key;
+    }
+
+    public void aparecerNoRanking(boolean aparecer) {
+        this.rankingOculto = !aparecer;
     }
 
     public void update(StudentCadastro studentCadastro) {

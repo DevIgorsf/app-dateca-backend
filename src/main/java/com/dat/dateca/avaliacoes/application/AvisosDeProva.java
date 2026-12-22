@@ -105,7 +105,7 @@ public class AvisosDeProva {
         }
         List<ProvaSubmissao> todas = registro.entregasPorAcertos(provaId);
         ProvaSubmissao minha = todas.stream().filter(s -> s.getStudentId().equals(alunoId)).findFirst().orElse(null);
-        if (minha == null) {
+        if (minha == null || !alunos.ocultosNoRanking(List.of(alunoId)).isEmpty()) {
             return 0;
         }
         Set<UUID> amigos = Set.copyOf(amizades.amigosDe(alunoId));
