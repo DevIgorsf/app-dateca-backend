@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.UUID;
 
+/** @param sorteada desafio rápido: questões sorteadas do banco, que o autor também responde */
 public record ProvaResumoDTO(
         UUID id,
         String titulo,
@@ -24,7 +25,8 @@ public record ProvaResumoDTO(
         boolean gabaritoAoFinal,
         boolean historica,
         boolean desafio,
-        String retiradaMotivo
+        String retiradaMotivo,
+        boolean sorteada
 ) {
     public ProvaResumoDTO(Prova prova, long participantes) {
         this(
@@ -46,7 +48,8 @@ public record ProvaResumoDTO(
                 prova.isGabaritoAoFinal(),
                 prova.getProximaVersaoId() != null,
                 prova.isDesafio(),
-                prova.getRetiradaMotivo()
+                prova.getRetiradaMotivo(),
+                prova.isSorteada()
         );
     }
 }

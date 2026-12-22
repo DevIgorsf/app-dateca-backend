@@ -149,6 +149,23 @@ public class ProvaService {
         return new ProvaDetalheDTO(prova, 0);
     }
 
+    /**
+     * Grava e publica o desafio rápido, com as questões do banco já sorteadas por quem chama. O autor também responde.
+     */
+    @Transactional
+    public UUID criarSorteada(ProvaForm form, UUID current) {
+        if (current == null) {
+            throw new ProvaAccessDeniedException("Apenas alunos criam desafios");
+        }
+        validarQuestoesParaPublicacao(form.questoes(), true);
+        validarModoProva(form);
+        Prova prova = new Prova(comQuestoesDoBanco(form, current), current, true);
+        prova.marcarSorteada();
+        gravar(prova);
+        eventos.publishEvent(new ProvaPublicadaEvent(prova.getId()));
+        return prova.getId();
+    }
+
     @Transactional
     public ProvaDetalheDTO atualizar(UUID id, ProvaForm form, UUID current) {
         Prova prova = bloquearParaAlteracao(id, current);

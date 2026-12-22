@@ -217,9 +217,12 @@ public class TentativasProva {
         return comComentarios(ProvaResultadoDTO.de(prova, submissao, automatico, clock));
     }
 
-    /** Quem cria a prova de aluno conhece o gabarito: não entra no ranking dela. */
+    /**
+     * Quem cria a prova de aluno escolheu as questões: não entra no ranking dela. No desafio rápido as questões são
+     * sorteadas, e o autor responde como os outros.
+     */
     private static void exigirParticipante(Prova prova, UUID aluno) {
-        if (prova.isDeAluno() && prova.getCriadorId().equals(aluno)) {
+        if (prova.isDeAluno() && !prova.isSorteada() && prova.getCriadorId().equals(aluno)) {
             throw new ProvaConflitoException("Você criou esta prova. Ela é respondida pelos participantes.");
         }
     }

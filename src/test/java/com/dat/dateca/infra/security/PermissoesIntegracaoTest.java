@@ -172,6 +172,18 @@ class PermissoesIntegracaoTest {
     }
 
     @Test
+    void metaDaTurmaEDesafioRapidoSeparamProfessorEAluno() throws Exception {
+        String turma = "/turmas/" + UUID.randomUUID();
+        assertThat(status(get(turma + "/meta"), aluno)).isEqualTo(PROIBIDO);
+        assertThat(status(put(turma + "/meta"), aluno)).isEqualTo(PROIBIDO);
+        String daLiga = "/progresso/liga/meta?turma=" + UUID.randomUUID();
+        assertThat(status(get(daLiga), professor)).isEqualTo(PROIBIDO);
+        assertThat(status(get(daLiga), admin)).isEqualTo(PROIBIDO);
+        assertThat(status(post("/prova/desafio-rapido"), professor)).isEqualTo(PROIBIDO);
+        assertThat(status(post("/prova/desafio-rapido"), admin)).isEqualTo(PROIBIDO);
+    }
+
+    @Test
     void soOAdminExcluiProfessorEMateria() throws Exception {
         var outroProfessor = new Professor(new ProfessorCreate(matricula(), "Outro", null, "outro@example.org"));
         em.persist(outroProfessor);

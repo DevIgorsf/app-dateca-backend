@@ -54,6 +54,45 @@ class SequenciaEstudoTest {
     }
 
     @Test
+    void seteDiasSeguidosGanhamUmaFolgaQueCobreUmDiaSemEstudo() {
+        var dias = new java.util.ArrayList<LocalDate>();
+        for (int i = 9; i >= 3; i--) dias.add(HOJE.minusDays(i));
+        dias.add(HOJE.minusDays(1));
+
+        var sequencia = SequenciaEstudo.calcular(dias, HOJE);
+
+        assertThat(sequencia.atual()).as("o dia de folga não conta como estudado").isEqualTo(8);
+        assertThat(sequencia.folgas()).isZero();
+        assertThat(sequencia.folgaUsadaEm()).isEqualTo(HOJE.minusDays(2));
+    }
+
+    @Test
+    void semFolgaQuebraEZeraAsFolgas() {
+        var dias = new java.util.ArrayList<LocalDate>();
+        for (int i = 12; i >= 6; i--) dias.add(HOJE.minusDays(i));
+        dias.add(HOJE.minusDays(3));
+
+        var sequencia = SequenciaEstudo.calcular(dias, HOJE);
+
+        assertThat(sequencia.atual()).as("gastou a folga no dia -5 e quebrou no -4").isZero();
+        assertThat(sequencia.melhor()).isEqualTo(7);
+        assertThat(sequencia.folgas()).isZero();
+        assertThat(sequencia.folgaUsadaEm()).isNull();
+    }
+
+    @Test
+    void acumulaNoMaximoDuasFolgasEHojeAindaNaoEFalta() {
+        var dias = new java.util.ArrayList<LocalDate>();
+        for (int i = 21; i >= 1; i--) dias.add(HOJE.minusDays(i));
+
+        var sequencia = SequenciaEstudo.calcular(dias, HOJE);
+
+        assertThat(sequencia.atual()).isEqualTo(21);
+        assertThat(sequencia.folgas()).isEqualTo(SequenciaEstudo.MAXIMO_FOLGAS);
+        assertThat(sequencia.folgaUsadaEm()).isNull();
+    }
+
+    @Test
     void atravessaViradaDeMesEAnoEIgnoraRepetidosEFuturos() {
         LocalDate primeiro = LocalDate.of(2027, 1, 1);
         var dias = List.of(LocalDate.of(2026, 12, 30), LocalDate.of(2026, 12, 31), primeiro, primeiro,

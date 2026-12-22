@@ -18,6 +18,7 @@ image_question	questoes
 import_jobs	importacao
 job_executado	plataforma
 meta_semanal	gamificacao
+meta_turma	gamificacao
 notificacao	avisos
 professors	academico
 professors_course_list	academico

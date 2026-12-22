@@ -25,7 +25,8 @@ não revelar o gabarito antes da hora:
 
 ```json
 {
-  "sequencia": { "atual": 3, "melhor": 7, "estudouHoje": false, "ultimoDia": "2026-12-15" },
+  "sequencia": { "atual": 9, "melhor": 9, "estudouHoje": false, "ultimoDia": "2026-12-15",
+                 "folgas": 1, "folgaUsadaEm": "2026-12-13" },
   "meta": { "questoes": 30, "definida": false, "feitas": 12, "semanaInicio": "2026-12-14", "semanaFim": "2026-12-20" },
   "conquistasDesbloqueadas": 4,
   "conquistasTotal": 12,
@@ -33,8 +34,13 @@ não revelar o gabarito antes da hora:
 }
 ```
 
-- `sequencia.atual` segue valendo enquanto o último dia de estudo foi hoje ou ontem. Ela zera na meia-noite de
-  Brasília do dia seguinte sem estudo.
+- `sequencia.atual` conta os dias estudados na sequência. Hoje ainda não é falta: a sequência vale até a meia-noite
+  de Brasília.
+- **Folga.** A cada 7 dias estudados na sequência o aluno ganha uma folga, até 2. Um dia sem estudo gasta uma folga
+  sozinho e a sequência continua; o dia coberto não soma em `atual`. Sem folga, a sequência zera e as folgas também.
+  `folgas` traz as guardadas e `folgaUsadaEm`, o último dia coberto na sequência atual, ou nulo.
+- As folgas são calculadas a partir dos dias de estudo, sem tabela. A conquista de sequência usa `melhor`, que também
+  conta a sequência mantida por folgas.
 - `meta.definida = false` quer dizer que vale a meta padrão de 30 questões.
 - `novasConquistas` traz as conquistas desbloqueadas nesta chamada. O app usa essa lista para avisar o aluno.
 
@@ -101,6 +107,21 @@ matrícula ativa na turma, inclusive os que têm zero pontos.
 - Uma turma que não é do aluno responde **404**.
 - O aluno sem turma recebe `turmas` vazia e `turma` e `ranking` nulos.
 
+### `GET /progresso/liga/meta?turma={id}`
+
+```json
+{ "questoes": 60, "definida": false, "feitas": 15, "alunos": 2, "semanaInicio": "2026-12-21", "semanaFim": "2026-12-27" }
+```
+
+Meta semanal coletiva da turma, que o app mostra na liga. `feitas` soma as questões respondidas de segunda a domingo
+por todos os matriculados, sem revisões, pelo mesmo critério do ranking semanal. Quem saiu dos rankings também soma:
+a meta mostra só o total.
+
+- Sem definição do professor (`definida = false`), a meta é 30 questões por aluno matriculado.
+- Uma turma que não é do aluno responde **404**. A rota é só de STUDENT.
+- O professor consulta em `GET /turmas/{id}/meta` e define em `PUT /turmas/{id}/meta` com `{ "questoes": 120 }`, de 1
+  a 100000; fora disso responde **400**. A turma precisa ser dele e estar ativa. As rotas são de ADMIN e PROFESSOR.
+
 ## Sair dos rankings
 
 `PUT /aluno/ranking` com `{ "aparecer": false }` responde **204** e grava `student.ranking_oculto`. Todo aluno aparece
@@ -165,3 +186,7 @@ Sequência, meta feita e rankings não têm tabela: são calculados a partir de 
 
 - `student.ranking_oculto`, falso por padrão.
 - `questao_do_dia_resposta`, com chave primária `(student_id, dia)`, guarda a questão, a alternativa, o acerto e a hora.
+
+## Tabelas (V39)
+
+- `meta_turma(turma_id PK, questoes, definida_por, definida_em)`: a meta coletiva definida pelo professor.

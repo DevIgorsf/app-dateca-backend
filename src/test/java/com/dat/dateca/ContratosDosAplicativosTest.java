@@ -100,6 +100,13 @@ class ContratosDosAplicativosTest {
                 .containsExactly("posicao", "nome", "pontos", "acertos", "voce");
     }
 
+    /** O painel define a meta coletiva e o aplicativo a mostra na liga: os dois leem o mesmo formato. */
+    @Test
+    void metaDaTurma() {
+        assertThat(campos(com.dat.dateca.gamificacao.application.MetaDaTurma.Meta.class))
+                .containsExactly("questoes", "definida", "feitas", "alunos", "semanaInicio", "semanaFim");
+    }
+
     private static String[] campos(Class<? extends Record> tipo) {
         return Arrays.stream(tipo.getRecordComponents()).map(RecordComponent::getName).toArray(String[]::new);
     }

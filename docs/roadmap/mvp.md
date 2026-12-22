@@ -146,7 +146,8 @@ Recursos além do banco, priorizados na análise de mercado de dezembro de 2026.
 
 - [x] G1 · Aluno: ranking do mês, liga da turma, sair dos rankings e questão do dia. Veja [Progresso](../progresso-api.md).
 - [x] G2 · Professor: planilha da turma em CSV e aula ao vivo em sala. Veja [Aula ao vivo e planilha](../aula-ao-vivo-api.md).
-- [ ] G3 · Colegas: desafio rápido com um amigo, meta coletiva da turma e sequência com folga.
+- [x] G3 · Colegas: desafio rápido com amigos, meta coletiva da turma e sequência com folga. Veja
+  [Progresso](../progresso-api.md) e [Provas de alunos](../provas-de-alunos-api.md#desafio-rápido).
 - [ ] G4 · Revisão atribuída pelo professor.
 - [ ] G5 · Gestor: placar entre turmas e relatório semanal por e-mail.
 

@@ -97,6 +97,14 @@ public class Prova {
     @Column(nullable = false)
     private boolean oficial;
 
+    /** Desafio rápido: as questões foram sorteadas do banco, nem o autor as escolheu. Por isso ele também responde. */
+    @Column(nullable = false)
+    private boolean sorteada;
+
+    public void marcarSorteada() {
+        sorteada = true;
+    }
+
     /** Veio de um arquivo. As provas montadas repetem questões que já estão no banco. */
     public boolean isImportada() {
         return usuarioImportadorId != null && embaralharAlternativas == null;

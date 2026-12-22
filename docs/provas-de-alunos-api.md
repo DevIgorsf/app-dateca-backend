@@ -39,9 +39,28 @@ ser denunciada.
 
 Regras de todas as provas de alunos:
 
-- quem criou não responde a própria prova (`409`);
+- quem criou não responde a própria prova (`409`), menos no desafio rápido;
 - os pontos não entram no ranking geral, só no ranking da prova;
 - o aviso de publicação vai só aos amigos do autor, mesmo no desafio.
+
+## Desafio rápido
+
+`POST /prova/desafio-rapido` com `{ "questoes": 5 }` (5 ou 10; sem corpo, 5) desafia os amigos num toque. Responde
+**201**:
+
+```json
+{ "id": "…", "questoes": 5, "minutos": 10, "encerramento": "2026-12-29" }
+```
+
+- O servidor sorteia as questões do banco oficial liberado, uma por questão de origem e fora das protegidas do autor,
+  como na montagem. Sem questões suficientes, responde **400**.
+- A prova sai publicada como `AMIGOS`, com 2 minutos por questão, gabarito na entrega e encerramento em 7 dias. Os
+  amigos recebem o aviso de publicação.
+- Como ninguém escolheu as questões, **o autor também responde**. O tempo dele começa na criação: o app abre a prova
+  em seguida. Ele entra no ranking da prova como os outros.
+- `ProvaResumoDTO.sorteada` marca o desafio rápido em `GET /prova/minhas`. A edição fica bloqueada, porque o autor já
+  começou.
+- A rota é só de STUDENT. Os pontos ficam no ranking da prova, como em toda prova de aluno.
 
 ## Denúncia e retirada
 
@@ -61,3 +80,7 @@ publica de novo, mas pode excluir a prova se ninguém a respondeu.
 - `prova_questao.banco_questao_id`: a questão do banco copiada.
 - `prova.retirada_em`, `retirada_motivo`, `retirada_por`.
 - `prova_denuncia`: aluno, motivo, detalhe, situação (`PENDENTE`, `ACEITA`, `ARQUIVADA`) e quem decidiu.
+
+## Tabelas (V39)
+
+- `prova.sorteada`: desafio rápido, que o autor também responde.
