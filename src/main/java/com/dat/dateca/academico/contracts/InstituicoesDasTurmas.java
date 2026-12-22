@@ -1,6 +1,7 @@
 package com.dat.dateca.academico.contracts;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -19,4 +20,10 @@ public interface InstituicoesDasTurmas {
     Optional<Vinculo> gestao(long conta);
 
     Map<Long, String> nomes(Collection<Long> instituicoes);
+
+    /** Gestor que recebe o relatório semanal da instituição. */
+    record Gestor(long instituicao, String nomeDaInstituicao, long conta, String nome, String email) {}
+
+    /** Gestores com e-mail das instituições com contrato vigente agora. */
+    List<Gestor> gestoresComContratoVigente();
 }

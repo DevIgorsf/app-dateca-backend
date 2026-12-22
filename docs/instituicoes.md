@@ -93,3 +93,18 @@ A coluna `turma.instituicao_id` (V36) marca a turma da instituição. Acadêmico
 | `POST /turmas` | Professor | Aceita `daInstituicao: true` |
 | `GET /turmas/instituicao` | Gestor | Turmas da instituição com o professor e quantos alunos estão matriculados |
 | `GET /turmas/{id}` | Professor ou gestor | O detalhe da turma. O gestor só lê as da própria instituição |
+
+## G5 · Placar entre turmas e relatório semanal
+
+| Conceito | Regra |
+|---|---|
+| Placar | Turmas ativas da instituição na semana corrente (segunda a domingo, horário de Brasília), ordenadas pelos pontos por aluno, depois por quantos alunos estudaram e pelo nome. Pontos por aluno dividem os pontos da semana pelos alunos matriculados, para a turma pequena competir com a grande |
+| Colunas | Professor, alunos, quantos estudaram, questões respondidas, acertos, taxa de acerto (nula sem respostas), meta da turma (a definida pelo professor ou 30 por aluno) e se ela foi batida |
+| Relatório | Na segunda, a partir das 7h, cada gestor de instituição com contrato vigente recebe por e-mail o placar da semana anterior com o link para Minha instituição. Cada gestor recebe uma vez por semana, mesmo com reinícios ou várias instâncias |
+| Liga | O placar é da gestão. O aluno continua vendo só a liga da própria turma |
+
+| Rota | Quem | Faz |
+|---|---|---|
+| `GET /turmas/instituicao/placar` | Gestor | `{ instituicao, nome, inicio, fim, turmas: [{ posicao, turma, nome, professor, alunos, ativos, respondidas, acertos, taxaAcerto, pontos, pontosPorAluno, meta, metaBatida }] }` |
+
+O envio fica desligado por padrão, para o ambiente de desenvolvimento não mandar e-mails. Ligue com `DATECA_RELATORIO_SEMANAL=true`. `dateca.gestao.relatorio` muda o intervalo da verificação (padrão `PT30M`) e `DATECA_ADMIN_URL` monta o link do painel.

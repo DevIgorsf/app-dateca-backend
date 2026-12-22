@@ -28,6 +28,13 @@ public interface Turmas {
 
     Map<UUID, String> nomes(Collection<UUID> turmas);
 
+    /** Turma da instituição, com o nome do professor dono. */
+    record DaInstituicao(TurmaDocente turma, String professor) {
+    }
+
+    /** Turmas da instituição, sem o convite, para relatórios da gestão. Não confere quem pede. */
+    List<DaInstituicao> turmasDaInstituicao(long instituicao);
+
     /** Encerra as matrículas do aluno da conta nas turmas da instituição, quando ele deixa a vaga. */
     void encerrarMatriculasNaInstituicao(long instituicao, long contaAluno, long autor);
 }

@@ -143,6 +143,17 @@ public class GestaoDeTurmas implements Turmas {
                 d.alunos())).toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<DaInstituicao> turmasDaInstituicao(long instituicao) {
+        var nomeDaInstituicao = instituicoes.nomes(List.of(instituicao)).get(instituicao);
+        var nomes = new java.util.HashMap<Long, String>();
+        return registro.daInstituicao(instituicao).stream().map(d -> new DaInstituicao(
+                d.turma().semConvite().comInstituicao(nomeDaInstituicao),
+                nomes.computeIfAbsent(d.docente(), c -> vinculos.nome(c, PerfilAcademico.PROFESSOR).orElse("Professor #" + c))))
+                .toList();
+    }
+
     public void arquivar(ContaAutenticada conta, UUID id, boolean arquivada) {
         propria(conta, id);
         registro.arquivar(id, arquivada);

@@ -15,6 +15,7 @@ avisos	identidade	ALVO	Conta autenticada localiza o destinatário dos avisos.
 gamificacao	academico	ALVO	Pontos e ranking por aluno.
 gamificacao	aprendizado	ALVO	Consome fatos de desempenho.
 gamificacao	avisos	ALVO	Solicita o aviso de superação no ranking semanal.
+gamificacao	comunicacao	ALVO	Relatório semanal do gestor por e-mail.
 gamificacao	identidade	ALVO	Autorização pela conta autenticada.
 gamificacao	social	ALVO	Ranking entre amigos.
 identidade	comunicacao	ALVO	Convite e recuperação solicitam envio de e-mail.

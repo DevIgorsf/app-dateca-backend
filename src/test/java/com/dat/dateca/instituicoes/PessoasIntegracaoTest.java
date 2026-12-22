@@ -54,6 +54,8 @@ class PessoasIntegracaoTest {
     @Autowired JdbcTemplate db;
     @Autowired jakarta.persistence.EntityManager em;
     @MockitoBean EntregaEmail correio;
+    @Autowired com.dat.dateca.gamificacao.application.RelatorioSemanal relatorioSemanal;
+    @Autowired java.time.Clock clock;
 
     private final LocalDate hoje = LocalDate.now(ClockConfig.FUSO);
     private MockMvc mvc;
@@ -398,6 +400,33 @@ class PessoasIntegracaoTest {
                 .andExpect(jsonPath("$[0].turma.convite").value(nullValue()))
                 .andExpect(jsonPath("$[0].professor").value("Professor Novo"))
                 .andExpect(jsonPath("$[0].alunos").value(1));
+        pedir(gestora, HttpMethod.GET, "/turmas/instituicao/placar", null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.nome").value(nome))
+                .andExpect(jsonPath("$.turmas", hasSize(1)))
+                .andExpect(jsonPath("$.turmas[0].posicao").value(1))
+                .andExpect(jsonPath("$.turmas[0].nome").value("R1 Clínica"))
+                .andExpect(jsonPath("$.turmas[0].professor").value("Professor Novo"))
+                .andExpect(jsonPath("$.turmas[0].alunos").value(1))
+                .andExpect(jsonPath("$.turmas[0].ativos").value(0))
+                .andExpect(jsonPath("$.turmas[0].meta").value(30))
+                .andExpect(jsonPath("$.turmas[0].taxaAcerto").value(nullValue()));
+        pedir(professor, HttpMethod.GET, "/turmas/instituicao/placar", null).andExpect(status().isForbidden());
+        var agora = java.time.LocalDateTime.now(clock);
+        var segunda = agora.toLocalDate().with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY));
+        if (!agora.isBefore(segunda.atTime(7, 0))) {
+            relatorioSemanal.enviarSemanaPassada();
+            var enviados = ArgumentCaptor.forClass(Email.class);
+            verify(correio, atLeastOnce()).enviar(enviados.capture());
+            var relatorio = enviados.getAllValues().stream().filter(e -> e.assunto().startsWith("DATECA • Semana das turmas de " + nome)).toList();
+            assertEquals(1, relatorio.size());
+            assertTrue(relatorio.getFirst().corpo().contains("1º R1 Clínica (Professor Novo): 0,0 pontos por aluno"), relatorio.getFirst().corpo());
+            assertTrue(relatorio.getFirst().corpo().contains("/admin/minha-instituicao"));
+            relatorioSemanal.enviarSemanaPassada();
+            var depois = ArgumentCaptor.forClass(Email.class);
+            verify(correio, atLeastOnce()).enviar(depois.capture());
+            assertEquals(1, depois.getAllValues().stream().filter(e -> e.assunto().startsWith("DATECA • Semana das turmas de " + nome)).count(),
+                    "uma vez por gestor e semana");
+        }
         pedir(gestora, HttpMethod.GET, "/turmas/" + daInstituicao, null).andExpect(status().isOk())
                 .andExpect(jsonPath("$.turma.convite").value(nullValue()))
                 .andExpect(jsonPath("$.alunos[0].nome").value("Aluna " + sufixo));

@@ -150,7 +150,7 @@ Recursos além do banco, priorizados na análise de mercado de dezembro de 2026.
   [Progresso](../progresso-api.md) e [Provas de alunos](../provas-de-alunos-api.md#desafio-rápido).
 - [x] G4 · Revisão atribuída: do relatório da prova aplicada, o professor manda questões do tópico mais errado para
   quem errou. Veja [Revisão atribuída](../revisao-atribuida-api.md).
-- [ ] G5 · Gestor: placar entre turmas e relatório semanal por e-mail.
+- [x] G5 · Gestor: placar entre turmas e relatório semanal por e-mail.
 
 ## Cobertura do banco
 

@@ -83,7 +83,11 @@ public class MetaDaTurma {
         long feitas = membros.isEmpty() ? 0 : estudo.noPeriodo(membros, inicio, fim, hoje).stream()
                 .mapToLong(EstudoDoAluno.Periodo::respondidas).sum();
         var definida = metas.questoes(turma);
-        int questoes = definida.orElse(Math.max(1, membros.size()) * POR_ALUNO);
-        return new Meta(questoes, definida.isPresent(), feitas, membros.size(), inicio, fim);
+        return new Meta(alvo(definida, membros.size()), definida.isPresent(), feitas, membros.size(), inicio, fim);
+    }
+
+    /** A meta definida ou, sem ela, o padrão por aluno matriculado. */
+    static int alvo(java.util.Optional<Integer> definida, int alunos) {
+        return definida.orElse(Math.max(1, alunos) * POR_ALUNO);
     }
 }
