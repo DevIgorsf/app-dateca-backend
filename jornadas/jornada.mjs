@@ -332,6 +332,27 @@ try {
     await painel.context().close();
   });
 
+  await passo('administração cadastra uma instituição com contrato de vagas e encerra', async () => {
+    const painel = await abrir('instituicoes', PAINEL, 'admin@jornada.test');
+    await painel.goto(PAINEL + '/admin/instituicoes');
+    await painel.getByRole('button', { name: 'Nova instituição' }).click();
+    await painel.locator('input[name=novoNome]').fill('Hospital da Jornada');
+    await painel.locator('input[name=novoDocumento]').fill('11.222.333/0001-81');
+    await painel.getByRole('button', { name: 'Cadastrar' }).click();
+    await painel.getByText('Agora cadastre o contrato.').waitFor();
+    await painel.getByRole('button', { name: 'Novo contrato' }).click();
+    await painel.locator('input[name=vagasAluno]').fill('40');
+    await painel.getByRole('button', { name: 'Salvar contrato' }).click();
+    await painel.getByText('Contrato cadastrado.').waitFor();
+    await painel.locator('.linha', { hasText: 'Hospital da Jornada' }).getByText('40 vagas de aluno', { exact: false }).waitFor();
+    await painel.locator('article', { hasText: 'Vigente' }).getByRole('button', { name: 'Encerrar' }).click();
+    await painel.locator('textarea[name=motivo]').fill('Fim da jornada');
+    await painel.locator('dialog[open]').getByRole('button', { name: 'Encerrar' }).click();
+    await painel.getByText('As vagas deixam de valer agora.').waitFor();
+    await painel.locator('.linha', { hasText: 'Hospital da Jornada' }).getByText('Sem contrato vigente').waitFor();
+    await painel.context().close();
+  });
+
   await passo('professor acompanha a entrega', async () => {
     await docente.getByRole('link', { name: 'Acompanhar entregas' }).click();
     await docente.getByText('1 de 1 entregas').waitFor();

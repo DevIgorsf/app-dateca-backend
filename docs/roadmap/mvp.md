@@ -2,7 +2,7 @@
 
 [Mapa geral](README.md) · [Planos e cobrança](cobranca.md) · [Inventário comercial](../inventario-comercial.md)
 
-**Situação em 22/12/2026.** Decisões, ordem das etapas e recorte do MVP aprovados. A M1 está concluída e a M2 a M5 estão implementadas. Falta conduzir o piloto.
+**Situação em 22/12/2026.** Decisões, ordem das etapas e recorte do MVP aprovados. A M1 está concluída e a M2 a M5 estão implementadas. Falta conduzir o piloto. A M6 começou pela I1.
 
 **Produto.** Um banco de questões mantido pela administração, vendido por segmento. O primeiro segmento é Medicina, com foco inicial em processos seletivos de residência médica. Quem contrata um segmento encontra apenas o conteúdo dele.
 
@@ -130,6 +130,15 @@ As regras estão em [Piloto e cobertura do banco](../piloto-e-cobertura.md).
 | M8 · Novo segmento | Ativação do segundo segmento, contratação adicional e troca de segmento na tela |
 
 M4 cumpre B1 e B2 com o novo catálogo. P1 e os demais itens do professor entram junto com a M6, quando o painel docente passa a servir às instituições.
+
+## Andamento da M6
+
+Dividida em quatro entregas em [Instituições](../instituicoes.md). Gestor com papel próprio no painel, convite por e-mail com aceite e turma da instituição escolhida pelo professor.
+
+- [x] I1 · Cadastro da instituição e do contrato pela administração: vagas de professor e de aluno, segmentos, período, encerramento e histórico.
+- [ ] I2 · Gestores, convites por e-mail com aceite e saída. Convite pendente reserva a vaga.
+- [ ] I3 · A vaga aceita dá o acesso do contrato.
+- [ ] I4 · Turmas da instituição e relatórios para o gestor.
 
 ## Cobertura do banco
 

@@ -52,7 +52,7 @@ class RegistroSegmentosSql implements RegistroSegmentos {
         try {
             db.update("delete from segmento where id=?", id);
         } catch (DataIntegrityViolationException e) {
-            throw new ConflitoDeSegmento("O segmento tem conteúdo ou planos vinculados. Para encerrar o uso, mude a situação para inativo.");
+            throw new ConflitoDeSegmento("O segmento tem conteúdo, planos ou contratos vinculados. Para encerrar o uso, mude a situação para inativo.");
         }
     }
 

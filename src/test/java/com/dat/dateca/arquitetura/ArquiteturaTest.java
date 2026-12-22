@@ -78,6 +78,7 @@ class ArquiteturaTest {
             Map.entry("suporte", "suporte"),
             Map.entry("auditoria", "auditoria"),
             Map.entry("acesso", "acesso"),
+            Map.entry("instituicoes", "instituicoes"),
             Map.entry("DatecaApplication", PLATAFORMA),
             Map.entry("controller.HomeController", PLATAFORMA),
             Map.entry("domain.Pagina", PLATAFORMA),

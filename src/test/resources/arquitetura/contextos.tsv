@@ -30,3 +30,4 @@ suporte	academico	ALVO	Atendimento confere vínculo e e-mail do perfil pelo cont
 suporte	auditoria	ALVO	Atendimento registra e consulta o histórico pelo contrato de Auditoria.
 suporte	identidade	ALVO	Atendimento solicita ações de acesso ao dono da conta.
 acesso	identidade	ALVO	Conta autenticada e papel definem o público do plano.
+instituicoes	identidade	ALVO	Administrador autenticado registra cadastros e contratos.

@@ -61,7 +61,7 @@ public class SecurityConfigurations implements WebMvcConfigurer {
                         .requestMatchers(HttpMethod.GET, "/acessos/me").hasAnyAuthority("STUDENT", "PROFESSOR")
                         .requestMatchers("/acessos", "/acessos/**").hasAuthority("ADMIN")
                         .requestMatchers("/piloto/pesquisa").hasAuthority("STUDENT")
-                        .requestMatchers("/piloto", "/piloto/**", "/cobertura", "/cobertura/**").hasAuthority("ADMIN")
+                        .requestMatchers("/piloto", "/piloto/**", "/cobertura", "/cobertura/**", "/instituicoes", "/instituicoes/**").hasAuthority("ADMIN")
                         .requestMatchers("/operacao", "/operacao/**").hasAuthority("ADMIN")
                         .requestMatchers("/actuator/prometheus").access((authentication, context) ->
                                 new org.springframework.security.authorization.AuthorizationDecision(

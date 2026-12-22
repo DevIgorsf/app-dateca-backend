@@ -33,3 +33,4 @@ com.dat.dateca.acesso.infrastructure.RegistroPilotoSql	simulado	LEITURA	Uso dos 
 com.dat.dateca.acesso.infrastructure.RegistroPilotoSql	questao_revisao	LEITURA	Erros relatados pelos participantes do piloto.
 com.dat.dateca.avaliacoes.infrastructure.CoberturaSql	tax_questao	LEITURA	Área e classificação das questões na cobertura do banco.
 com.dat.dateca.avaliacoes.infrastructure.CoberturaSql	banco_editorial	LEITURA	Comentário editorial conta como questão comentada na cobertura.
+com.dat.dateca.instituicoes.infrastructure.RegistroInstituicoesSql	segmento	LEITURA	Nomes e existência dos segmentos do contrato.
