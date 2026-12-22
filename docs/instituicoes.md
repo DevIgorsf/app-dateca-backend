@@ -6,7 +6,7 @@ M6 do [MVP](roadmap/mvp.md), depois do piloto. A instituição contrata vagas de
 |---|---|---|
 | I1 | Cadastro da instituição e do contrato pela administração | Implementada |
 | I2 | Gestores (papel próprio no painel), convites por e-mail com aceite, saída. Convite pendente reserva a vaga | Implementada |
-| I3 | A vaga aceita dá o acesso do contrato, visível no diagnóstico da conta | A fazer |
+| I3 | A vaga aceita dá o acesso do contrato, visível no diagnóstico da conta | Implementada |
 | I4 | Turmas da instituição, que só aceitam alunos com vaga dela, e relatórios para o gestor | A fazer |
 
 ## I1 · Cadastro e contrato
@@ -21,7 +21,7 @@ M6 do [MVP](roadmap/mvp.md), depois do piloto. A instituição contrata vagas de
 | Alteração | Agendado muda tudo. Vigente não muda o primeiro dia e não termina no passado: para isso existe Encerrar. Encerrado não muda |
 | Segmento | Um segmento presente em algum contrato não pode ser excluído |
 
-Cadastros, contratos, alterações e encerramentos ficam em `instituicao_historico`, com autor e estado anterior e posterior. As vagas ainda não dão acesso: isso chega com a I3.
+Cadastros, contratos, alterações e encerramentos ficam em `instituicao_historico`, com autor e estado anterior e posterior. As vagas dão acesso a partir da I3.
 
 | Rota | Faz |
 |---|---|
@@ -47,7 +47,7 @@ Todas são da administração. Regras recusadas respondem 409 com o motivo.
 | Uma por vez | Uma conta participa de uma instituição por vez. Para aceitar outro convite, sai antes |
 | Saída | A pessoa sai pelo aplicativo; o gestor e a administração removem. O gestor não remove a si mesmo e o único gestor não sai. A saída libera a vaga |
 
-Convites, aceites, recusas, cancelamentos, saídas e remoções entram no histórico da instituição. Participar ainda não dá acesso ao banco: isso chega com a I3. Os links levam a `/convite#token=…` no aplicativo do aluno ou no painel; a página tira o token da barra de endereço.
+Convites, aceites, recusas, cancelamentos, saídas e remoções entram no histórico da instituição. O acesso que a vaga dá está na I3. Os links levam a `/convite#token=…` no aplicativo do aluno ou no painel; a página tira o token da barra de endereço.
 
 | Rota | Quem | Faz |
 |---|---|---|
@@ -62,3 +62,14 @@ Convites, aceites, recusas, cancelamentos, saídas e remoções entram no histó
 | `POST /convites/cadastro` | Público, com o token | `{ token, nome, senha, telefone, matricula }`: cria a conta de professor ou gestor e aceita |
 
 As rotas públicas têm limite de tentativas por IP, como o cadastro de alunos.
+
+## I3 · Acesso pela vaga
+
+| Conceito | Regra |
+|---|---|
+| Acesso | Enquanto o contrato vigora, a vaga aceita de professor ou de aluno dá todos os recursos do público sem limite e os segmentos do contrato. Limites por contrato podem vir com o pagamento (M7) |
+| Período | Do aceite até o fim do último dia do contrato, no fuso dos alunos. Encerrar o contrato, sair ou ser removido tira o acesso na hora. Contrato agendado ainda não dá acesso |
+| União | A vaga soma ao gratuito e às liberações: em cada recurso vale o melhor benefício. No empate, explica o acesso a origem que dura mais |
+| Gestor | Não ocupa vaga e fica fora do catálogo de planos |
+
+O acesso é calculado na consulta, a partir da participação e do contrato vigente, sem gravar concessão: o módulo Acesso lê `VagasInstitucionais`, o contrato do módulo Instituições. A origem `INSTITUICAO` aparece em cada recurso e segmento do diagnóstico, e o campo `instituicao` diz qual é a instituição, se o contrato está vigente e quando termina. A simulação do gratuito conta como mantidas as contas cobertas pela vaga. `GET /convites` informa em `participacao.acessoAte` o último dia de acesso.

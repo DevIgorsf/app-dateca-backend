@@ -6,7 +6,7 @@ Etapas B1 e B2 de [Planos e cobrança](roadmap/cobranca.md), entregues na M4 do 
 
 | Conceito | Regra |
 |---|---|
-| Público | Aluno ou professor, pelo papel da conta. A administração fica fora do catálogo. Instituições chegam com a M6 |
+| Público | Aluno ou professor, pelo papel da conta. A administração e o gestor de instituição ficam fora do catálogo. A instituição não é um público: dá vagas a professores e alunos |
 | Plano gratuito | Um por público, base de toda conta. Não pode ser desativado nem excluído |
 | Outros planos | Criados no painel a partir do gratuito. Sem pagamento, só valem por liberação manual. Inativo não aceita novas liberações, e as existentes continuam |
 | Benefício | Por recurso: sem limite, limitado (1 a 100.000) ou bloqueado. Recurso que falta no plano conta como bloqueado |
@@ -14,7 +14,8 @@ Etapas B1 e B2 de [Planos e cobrança](roadmap/cobranca.md), entregues na M4 do 
 | Conta comercial | Uma por pessoa. É criada na migração para as contas existentes e na primeira consulta para as novas. Toda conta nova nasce no gratuito |
 | Transição | Concessão `LEGADO` sem fim, criada pela V32 para cada conta anterior aos planos. Usa o plano Transição do público, sem limite e com os segmentos que já eram visíveis. Não pode ser revogada pelo painel |
 | Liberação | Concessão `MANUAL` com plano, motivo, autor e último dia. Vale até o fim desse dia no fuso dos alunos. Pode ser revogada com motivo |
-| Direitos | Em cada recurso vale o melhor benefício entre o gratuito e as concessões vigentes. No empate, a origem mostrada é o gratuito. Os segmentos somam |
+| Vaga | Participação de professor ou aluno numa instituição com contrato vigente: todos os recursos sem limite e os segmentos do contrato, até o fim do último dia dele. Calculada na consulta, sem concessão gravada. Ver [Instituições](instituicoes.md#i3--acesso-pela-vaga) |
+| Direitos | Em cada recurso vale o melhor benefício entre o gratuito, as concessões vigentes e a vaga. No empate com o gratuito, a origem mostrada é ele; entre as demais, a que dura mais. Os segmentos somam |
 
 Mudanças de plano, liberações e revogações ficam em `acesso_historico`, com autor, estado anterior e posterior.
 

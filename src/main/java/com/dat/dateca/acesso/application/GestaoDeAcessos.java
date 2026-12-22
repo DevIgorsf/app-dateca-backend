@@ -7,6 +7,7 @@ import com.dat.dateca.acesso.domain.Direitos.Concedido;
 import com.dat.dateca.acesso.domain.Direitos.Origem;
 import com.dat.dateca.identidade.contracts.ContaAutenticada;
 import com.dat.dateca.identidade.contracts.Papel;
+import com.dat.dateca.instituicoes.contracts.VagasInstitucionais;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,7 +19,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Planos sem pagamento, liberação manual e diagnóstico de acesso (etapas B1 e B2 de docs/roadmap/cobranca.md).
+ * Planos sem pagamento, liberação manual e diagnóstico de acesso (etapas B1 e B2 de docs/roadmap/cobranca.md). A vaga
+ * aceita numa instituição soma o acesso do contrato (M6, entrega I3).
  * A política está em observação: o consumo é medido e comparado com os limites, mas nenhuma operação é negada.
  */
 @Service
@@ -31,6 +33,7 @@ public class GestaoDeAcessos {
 
     private final RegistroAcessos registro;
     private final ConsumoDeRecursos consumo;
+    private final VagasInstitucionais vagas;
     private final Clock clock;
 
     public record BeneficioItem(Recurso recurso, String rotulo, Janela janela, Modo modo, Integer limite) {
@@ -52,6 +55,9 @@ public class GestaoDeAcessos {
 
     public record SegmentoDaConta(long id, String nome, List<Origem> origens) {}
 
+    /** Vaga numa instituição. Sem contrato vigente, {@code vigente} é falso e a vaga não dá acesso. {@code fim} é exclusivo. */
+    public record VagaDaConta(long id, String nome, boolean vigente, Instant fim) {}
+
     public record ConcessaoItem(long id, long plano, String nomePlano, Concessao.Tipo tipo, String situacao,
                                 String motivo, Instant inicio, Instant fim, Long autor, Instant revogadaEm,
                                 Long revogadaPor, String motivoRevogacao) {}
@@ -59,7 +65,8 @@ public class GestaoDeAcessos {
     /** Por que a conta tem o acesso que tem. Na versão do próprio usuário, motivos e autores ficam de fora. */
     public record Diagnostico(long conta, Publico publico, Instant criadaEm, boolean observacao,
                               List<RecursoDaConta> recursos, List<SegmentoDaConta> segmentos,
-                              List<ConcessaoItem> concessoes, List<Evento> historico) {}
+                              List<ConcessaoItem> concessoes, List<Evento> historico,
+                              VagaDaConta instituicao) {}
 
     public record Liberacao(long plano, LocalDate ate, String motivo) {}
 
@@ -178,6 +185,7 @@ public class GestaoDeAcessos {
         for (Publico publico : Publico.values()) {
             Plano gratuito = registro.gratuito(publico);
             var vigentes = registro.vigentes(publico, agora);
+            var vagasDasContas = new HashMap<Long, Optional<Direitos.Vaga>>();
             for (Recurso r : Recurso.de(publico)) {
                 Beneficio base = gratuito.beneficio(r);
                 long acima = 0, cobertas = 0, operacoes = 0;
@@ -187,7 +195,8 @@ public class GestaoDeAcessos {
                     acima++;
                     var concedidos = vigentes.getOrDefault(uso.getKey(), List.of()).stream()
                             .map(c -> new Concedido(c, planos.get(c.plano()))).toList();
-                    Beneficio efetivo = Direitos.de(gratuito, concedidos, agora).recurso(r).beneficio();
+                    var ocupada = vagasDasContas.computeIfAbsent(uso.getKey(), c -> vaga(c, agora)).orElse(null);
+                    Beneficio efetivo = Direitos.de(gratuito, concedidos, ocupada, agora).recurso(r).beneficio();
                     if (efetivo.excedidoPor(uso.getValue())) operacoes += uso.getValue() - efetivo.permitidas();
                     else cobertas++;
                 }
@@ -202,6 +211,7 @@ public class GestaoDeAcessos {
         return registro.papel(usuario).map(papel -> switch (papel) {
             case "STUDENT" -> Publico.ALUNO;
             case "PROFESSOR" -> Publico.PROFESSOR;
+            case "GESTOR" -> throw new ConflitoDeAcesso("O gestor de instituição fica fora do catálogo de planos.");
             default -> throw new ConflitoDeAcesso("A administração fica fora do catálogo de planos.");
         }).map(publico -> registro.garantirConta(usuario, publico));
     }
@@ -213,7 +223,9 @@ public class GestaoDeAcessos {
             var planos = registro.planos().stream().collect(Collectors.toMap(Plano::id, Function.identity()));
             Plano gratuito = registro.gratuito(conta.publico());
             var concessoes = registro.concessoes(usuario);
-            var direitos = Direitos.de(gratuito, concessoes.stream().map(c -> new Concedido(c, planos.get(c.plano()))).toList(), agora);
+            var participacao = vagas.daConta(usuario, agora).filter(v -> publico(v) == conta.publico());
+            var direitos = Direitos.de(gratuito, concessoes.stream().map(c -> new Concedido(c, planos.get(c.plano()))).toList(),
+                    participacao.flatMap(v -> vaga(v, agora)).orElse(null), agora);
             var recursos = direitos.recursos().stream().map(d -> {
                 ZonedDateTime inicio = d.recurso().janela().inicio(hoje);
                 ZonedDateTime fim = d.recurso().janela().fim(hoje);
@@ -236,8 +248,23 @@ public class GestaoDeAcessos {
                                 c.fim(), null, c.revogadaEm(), null, null);
             }).toList();
             return new Diagnostico(usuario, conta.publico(), conta.criadaEm(), true, recursos, segmentos, itens,
-                    completo ? registro.historico(Alvo.CONTA, usuario, HISTORICO) : List.of());
+                    completo ? registro.historico(Alvo.CONTA, usuario, HISTORICO) : List.of(),
+                    participacao.map(v -> new VagaDaConta(v.instituicao(), v.nome(), v.vigente(agora), v.fim())).orElse(null));
         });
+    }
+
+    /** A vaga da conta, se o contrato está vigente. */
+    private Optional<Direitos.Vaga> vaga(long usuario, Instant agora) {
+        return vagas.daConta(usuario, agora).flatMap(v -> vaga(v, agora));
+    }
+
+    private static Optional<Direitos.Vaga> vaga(VagasInstitucionais.Vaga v, Instant agora) {
+        return v.vigente(agora) ? Optional.of(new Direitos.Vaga(v.instituicao(), v.nome(), publico(v), v.fim(), v.segmentos()))
+                : Optional.empty();
+    }
+
+    private static Publico publico(VagasInstitucionais.Vaga v) {
+        return v.tipo() == VagasInstitucionais.Tipo.PROFESSOR ? Publico.PROFESSOR : Publico.ALUNO;
     }
 
     private String ate(Instant fim) {

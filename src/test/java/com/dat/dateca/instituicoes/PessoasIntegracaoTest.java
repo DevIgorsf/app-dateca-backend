@@ -41,7 +41,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Gestores, convites por e-mail, aceite e saída (M6, I2). Cada teste é desfeito no fim. */
+/** Gestores, convites por e-mail, aceite e saída (M6, I2) e o acesso que a vaga dá (I3). Cada teste é desfeito no fim. */
 @SpringBootTest(properties = "DATECA_METRICS_TOKEN=teste-coleta")
 @Transactional
 class PessoasIntegracaoTest {
@@ -278,5 +278,55 @@ class PessoasIntegracaoTest {
         doThrow(new RuntimeException("smtp")).when(correio).enviar(any());
         convidar(admin, base, email("caio"), "ALUNO").andExpect(status().isBadGateway())
                 .andExpect(jsonPath("$.message", startsWith("Não foi possível enviar o e-mail do convite")));
+    }
+
+    @Test
+    void vagaAceitaDaOAcessoDoContratoEnquantoEleVigora() throws Exception {
+        String base = "/instituicoes/" + instituicao;
+        String nome = "Hospital " + sufixo;
+        String simulado = "$.recursos[?(@.recurso=='SIMULADO')]";
+        db.update("""
+                update plano_beneficio set modo='LIMITADO', limite=1 where recurso='SIMULADO'
+                and plano_id=(select id from plano where gratuito and publico='ALUNO')""");
+        var ana = aluno(email("ana"));
+        pedir(ana, HttpMethod.GET, "/acessos/me", null).andExpect(status().isOk())
+                .andExpect(jsonPath(simulado + ".modo", contains("LIMITADO")))
+                .andExpect(jsonPath("$.instituicao").value(nullValue()));
+
+        convidar(admin, base, email("ana"), "ALUNO").andExpect(status().isOk());
+        pedir(ana, HttpMethod.GET, "/acessos/me", null).andExpect(jsonPath(simulado + ".modo", contains("LIMITADO")));
+        int convite = idDoConvite(admin, base + "/pessoas");
+        pedir(ana, HttpMethod.POST, "/convites/" + convite + "/aceitar", null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.participacao.acessoAte").value(hoje.plusDays(30).toString()));
+
+        String fim = hoje.plusDays(31).atStartOfDay(ClockConfig.FUSO).toInstant().toString();
+        pedir(ana, HttpMethod.GET, "/acessos/me", null).andExpect(status().isOk())
+                .andExpect(jsonPath(simulado + ".modo", contains("LIVRE")))
+                .andExpect(jsonPath(simulado + ".origem.tipo", contains("INSTITUICAO")))
+                .andExpect(jsonPath(simulado + ".origem.nome", contains(nome)))
+                .andExpect(jsonPath("$.recursos[*].modo", everyItem(is("LIVRE"))))
+                .andExpect(jsonPath("$.segmentos[0].origens[*].tipo", hasItem("INSTITUICAO")))
+                .andExpect(jsonPath("$.instituicao.nome").value(nome))
+                .andExpect(jsonPath("$.instituicao.vigente").value(true))
+                .andExpect(jsonPath("$.instituicao.fim").value(fim));
+        pedir(admin, HttpMethod.GET, "/acessos/contas/" + ana.getId(), null).andExpect(status().isOk())
+                .andExpect(jsonPath(simulado + ".origem.instituicao", contains((int) instituicao)))
+                .andExpect(jsonPath("$.instituicao.id").value((int) instituicao));
+
+        long contrato = db.queryForObject("select id from contrato_institucional where instituicao_id=?", Long.class, instituicao);
+        pedir(admin, HttpMethod.POST, base + "/contratos/" + contrato + "/encerrar", "{\"motivo\":\"Fim do semestre\"}")
+                .andExpect(status().isOk());
+        pedir(ana, HttpMethod.GET, "/acessos/me", null).andExpect(status().isOk())
+                .andExpect(jsonPath(simulado + ".modo", contains("LIMITADO")))
+                .andExpect(jsonPath(simulado + ".origem.tipo", contains("GRATUITO")))
+                .andExpect(jsonPath("$.segmentos[0].origens[*].tipo", not(hasItem("INSTITUICAO"))))
+                .andExpect(jsonPath("$.instituicao.vigente").value(false))
+                .andExpect(jsonPath("$.instituicao.fim").value(nullValue()));
+        pedir(ana, HttpMethod.GET, "/convites", null)
+                .andExpect(jsonPath("$.participacao.nome").value(nome))
+                .andExpect(jsonPath("$.participacao.acessoAte").value(nullValue()));
+
+        pedir(ana, HttpMethod.POST, "/convites/sair", null).andExpect(status().isOk());
+        pedir(ana, HttpMethod.GET, "/acessos/me", null).andExpect(jsonPath("$.instituicao").value(nullValue()));
     }
 }

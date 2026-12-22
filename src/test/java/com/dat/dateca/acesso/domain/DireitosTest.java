@@ -84,4 +84,37 @@ class DireitosTest {
         assertThatThrownBy(() -> new Plano(1, Publico.ALUNO, "G", "", true, true, true, 0, Map.of(), Set.of()))
                 .hasMessageContaining("piloto");
     }
+
+    @Test
+    void vagaDaInstituicaoLiberaTudoEOsSegmentosDoContratoAteOFim() {
+        var gratuito = plano(1, true, Map.of(Recurso.SIMULADO, new Beneficio(Recurso.SIMULADO, Modo.LIMITADO, 5)), Set.of(1L));
+        var vaga = new Direitos.Vaga(9, "Hospital", Publico.ALUNO, AGORA.plusSeconds(3600), Set.of(1L, 3L));
+        var direitos = Direitos.de(gratuito, List.of(), vaga, AGORA);
+
+        assertThat(direitos.recursos()).allSatisfy(r -> {
+            assertThat(r.beneficio().modo()).isEqualTo(Modo.LIVRE);
+            assertThat(r.origem().tipo()).isEqualTo(TipoOrigem.INSTITUICAO);
+            assertThat(r.origem().instituicao()).isEqualTo(9L);
+            assertThat(r.origem().nome()).isEqualTo("Hospital");
+        });
+        assertThat(direitos.segmentos().get(1L)).extracting(Direitos.Origem::tipo).containsExactly(TipoOrigem.GRATUITO, TipoOrigem.INSTITUICAO);
+        assertThat(direitos.segmentos()).containsKey(3L);
+
+        assertThat(Direitos.de(gratuito, List.of(), vaga, vaga.fim()).recurso(Recurso.SIMULADO).beneficio().limite())
+                .as("o fim é exclusivo").isEqualTo(5);
+        var professor = new Direitos.Vaga(9, "Hospital", Publico.PROFESSOR, AGORA.plusSeconds(3600), Set.of(3L));
+        assertThat(Direitos.de(gratuito, List.of(), professor, AGORA).segmentos()).as("vaga de outro público").doesNotContainKey(3L);
+    }
+
+    @Test
+    void entreFontesIguaisADeFimMaisDistanteExplica() {
+        var gratuito = plano(1, true, Map.of(), Set.of());
+        var piloto = plano(2, false, Map.of(Recurso.QUIZ, Beneficio.livre(Recurso.QUIZ)), Set.of());
+        var curta = new Direitos.Vaga(9, "Hospital", Publico.ALUNO, AGORA.plusSeconds(60), Set.of());
+        var longa = new Direitos.Vaga(9, "Hospital", Publico.ALUNO, AGORA.plusSeconds(7200), Set.of());
+        var liberacao = List.of(concedido(piloto, Concessao.Tipo.MANUAL, AGORA.plusSeconds(3600)));
+
+        assertThat(Direitos.de(gratuito, liberacao, curta, AGORA).recurso(Recurso.QUIZ).origem().tipo()).isEqualTo(TipoOrigem.MANUAL);
+        assertThat(Direitos.de(gratuito, liberacao, longa, AGORA).recurso(Recurso.QUIZ).origem().tipo()).isEqualTo(TipoOrigem.INSTITUICAO);
+    }
 }

@@ -29,7 +29,8 @@ import java.util.*;
 /**
  * Gestores, convites, aceite e saída (M6, entrega I2). A administração e os gestores convidam por e-mail; a pessoa aceita
  * no aplicativo com a conta daquele e-mail, ou cria a conta pelo link. Um convite pendente reserva a vaga até vencer,
- * ser recusado ou cancelado; a saída libera a vaga. Participar ainda não dá acesso ao banco: isso é a I3.
+ * ser recusado ou cancelado; a saída libera a vaga. A vaga aceita dá o acesso do contrato, que o módulo Acesso lê em
+ * {@link com.dat.dateca.instituicoes.contracts.VagasInstitucionais} (I3).
  */
 @Service
 @RequiredArgsConstructor
@@ -66,7 +67,8 @@ public class PessoasDaInstituicao {
 
     public record MeuConvite(long id, String instituicao, PapelNaInstituicao papel, Instant expiraEm) {}
 
-    public record Participacao(long instituicao, String nome, PapelNaInstituicao papel, Instant desde) {}
+    /** {@code acessoAte} é o último dia do contrato vigente, nulo para o gestor e sem contrato vigente. */
+    public record Participacao(long instituicao, String nome, PapelNaInstituicao papel, Instant desde, LocalDate acessoAte) {}
 
     public record Minha(Participacao participacao, List<MeuConvite> convites) {}
 
@@ -156,7 +158,8 @@ public class PessoasDaInstituicao {
     public Minha minha(ContaAutenticada conta) {
         var agora = clock.instant();
         var participacao = pessoas.participacao(conta.contaId()).map(m -> new Participacao(m.instituicao(),
-                instituicoes.instituicao(m.instituicao()).map(Instituicao::nome).orElse(""), m.papel(), m.entrouEm())).orElse(null);
+                instituicoes.instituicao(m.instituicao()).map(Instituicao::nome).orElse(""), m.papel(), m.entrouEm(),
+                m.papel().ocupaVaga() ? vigente(m.instituicao()).map(Contrato::fim).orElse(null) : null)).orElse(null);
         var papel = papel(conta);
         var email = email(conta);
         if (papel.isEmpty() || email.isEmpty()) return new Minha(participacao, List.of());

@@ -68,7 +68,7 @@ class ContratosDosAplicativosTest {
         assertThat(campos(GestaoDeAcessos.ConcessaoItem.class)).contains("id", "nomePlano", "tipo", "situacao", "inicio", "fim");
         assertThat(nomes(Modo.values())).containsExactlyInAnyOrder("LIVRE", "LIMITADO", "BLOQUEADO");
         assertThat(nomes(Janela.values())).containsExactlyInAnyOrder("DIA", "MES", "TOTAL");
-        assertThat(nomes(Direitos.TipoOrigem.values())).containsExactlyInAnyOrder("GRATUITO", "LEGADO", "MANUAL");
+        assertThat(nomes(Direitos.TipoOrigem.values())).containsExactlyInAnyOrder("GRATUITO", "LEGADO", "MANUAL", "INSTITUICAO");
     }
 
     /** Cartão da pesquisa do piloto no início do aplicativo do aluno. */
