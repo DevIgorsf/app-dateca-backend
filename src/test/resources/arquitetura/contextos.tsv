@@ -35,3 +35,4 @@ instituicoes	identidade	ALVO	Administrador autenticado registra cadastros e cont
 instituicoes	academico	ALVO	E-mail e nome do perfil de quem aceita; professor cria a conta pelo convite; implementa a porta das turmas da instituição e encerra as matrículas de quem sai.
 instituicoes	comunicacao	ALVO	Convite enviado por e-mail.
 acesso	instituicoes	ALVO	A vaga aceita numa instituição soma o acesso do contrato.
+gamificacao	questoes	ALVO	Duelo ao vivo sorteia e corrige questões do quiz.

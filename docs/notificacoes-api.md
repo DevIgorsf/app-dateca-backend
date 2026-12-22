@@ -38,6 +38,7 @@ O texto já vem pronto do servidor. `link` é uma rota do app do aluno.
 | `PROVA_INICIADA` | `ProvaAberturaJob`, quando a prova agendada abre | público da prova | `ABERTA:{prova}` |
 | `AMIGO_SUPEROU_PROVA` | `ProvaRespondidaEvent` | amigos com pontuação menor na prova | `SUPEROU:{aluno}:PROVA:{prova}` |
 | `AMIGO_SUPEROU_SEMANA` | `DesempenhoRegistrado` | amigos que o aluno passou nos acertos da semana | `SUPEROU:{aluno}:SEMANA:{2026-W51}` |
+| `DUELO_CONVITE` | `POST /duelos` | o amigo chamado para o duelo ao vivo | `duelo:{duelo}` |
 
 **Público da prova (`VisibilidadeProva`):**
 - `TODOS` e `GRUPO`: todos os alunos, menos o autor.

@@ -199,6 +199,17 @@ class PermissoesIntegracaoTest {
     }
 
     @Test
+    void dueloEDosAlunos() throws Exception {
+        String duelo = "/duelos/" + UUID.randomUUID();
+        for (String perfil : List.of(professor, admin)) {
+            assertThat(status(get("/duelos/atual"), perfil)).isEqualTo(PROIBIDO);
+            assertThat(status(post("/duelos"), perfil)).isEqualTo(PROIBIDO);
+            assertThat(status(post(duelo + "/responder"), perfil)).isEqualTo(PROIBIDO);
+        }
+        assertLiberado(status(get("/duelos/atual"), aluno));
+    }
+
+    @Test
     void revisaoAtribuidaEDoProfessor() throws Exception {
         String aplicacao = "/turmas/" + UUID.randomUUID() + "/aplicacoes/" + UUID.randomUUID();
         assertThat(status(get(aplicacao + "/topicos"), aluno)).isEqualTo(PROIBIDO);

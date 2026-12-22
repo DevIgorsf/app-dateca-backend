@@ -153,6 +153,8 @@ Recursos além do banco, priorizados na análise de mercado de dezembro de 2026.
 - [x] G5 · Gestor: placar entre turmas e relatório semanal por e-mail.
 - [x] G6 · Placar faculdade contra faculdade, na semana e no mês. O aluno informa a faculdade no perfil, pelo catálogo
   do painel ou por sugestão aprovada pela administração. Veja [Progresso](../progresso-api.md#faculdade-do-aluno).
+- [x] G7 · Duelo ao vivo entre dois amigos: as mesmas questões do quiz ao mesmo tempo, 20 segundos cada. Veja
+  [Duelo ao vivo](../duelo-ao-vivo-api.md).
 
 ## Cobertura do banco
 
