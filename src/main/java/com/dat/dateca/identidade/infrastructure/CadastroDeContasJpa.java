@@ -36,6 +36,21 @@ class CadastroDeContasJpa implements CadastroDeContas {
     }
 
     @Override
+    public long criarProfessor(String login, String senha) {
+        return contas.save(new User(null, login, encoder.encode(senha), RoleEnum.PROFESSOR)).getId();
+    }
+
+    @Override
+    public long criarGestor(String login, String senha) {
+        return contas.save(new User(null, login, encoder.encode(senha), RoleEnum.GESTOR)).getId();
+    }
+
+    @Override
+    public boolean loginEmUso(String login) {
+        return contas.existsByLogin(login);
+    }
+
+    @Override
     public void invalidarConvitePendente(long contaId) {
         var conta = contas.findById(contaId).orElseThrow();
         if (conta.isConvitePendente()) conta.revogar();

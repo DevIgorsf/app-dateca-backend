@@ -5,7 +5,7 @@ M6 do [MVP](roadmap/mvp.md), depois do piloto. A instituição contrata vagas de
 | Entrega | Conteúdo | Situação |
 |---|---|---|
 | I1 | Cadastro da instituição e do contrato pela administração | Implementada |
-| I2 | Gestores (papel próprio no painel), convites por e-mail com aceite, saída. Convite pendente reserva a vaga | A fazer |
+| I2 | Gestores (papel próprio no painel), convites por e-mail com aceite, saída. Convite pendente reserva a vaga | Implementada |
 | I3 | A vaga aceita dá o acesso do contrato, visível no diagnóstico da conta | A fazer |
 | I4 | Turmas da instituição, que só aceitam alunos com vaga dela, e relatórios para o gestor | A fazer |
 
@@ -34,3 +34,31 @@ Cadastros, contratos, alterações e encerramentos ficam em `instituicao_histori
 | `POST /instituicoes/{id}/contratos/{contrato}/encerrar` | `{ motivo }` |
 
 Todas são da administração. Regras recusadas respondem 409 com o motivo.
+
+## I2 · Gestores, convites e saída
+
+| Conceito | Regra |
+|---|---|
+| Gestor | Papel `GESTOR`. Entra no painel com o e-mail como login e só vê a área da própria instituição. A administração convida o primeiro; gestores convidam outros, até 10 entre participantes e convites pendentes. Não ocupa vaga |
+| Convite | Por e-mail, para gestor, professor ou aluno. Vale 7 dias. Só o resumo SHA-256 do token é gravado. Uma falha no envio desfaz o convite e responde 502 |
+| Vaga | Professor e aluno precisam de contrato vigente com vaga livre. Ocupam a vaga os participantes e os convites pendentes no prazo. Vencido, recusado ou cancelado deixa de reservar. O contrato vigente não reduz as vagas abaixo das ocupadas |
+| Aceite | No aplicativo, pela conta do mesmo papel cujo e-mail é o do convite: o do perfil do aluno ou do professor, o login do gestor. Exige instituição ativa e, para professor e aluno, contrato vigente |
+| Conta nova | Pelo link: o professor informa nome, telefone, matrícula (o login) e senha; o gestor, nome e senha. O aluno usa o cadastro do aplicativo com o e-mail do convite e aceita depois de entrar |
+| Uma por vez | Uma conta participa de uma instituição por vez. Para aceitar outro convite, sai antes |
+| Saída | A pessoa sai pelo aplicativo; o gestor e a administração removem. O gestor não remove a si mesmo e o único gestor não sai. A saída libera a vaga |
+
+Convites, aceites, recusas, cancelamentos, saídas e remoções entram no histórico da instituição. Participar ainda não dá acesso ao banco: isso chega com a I3. Os links levam a `/convite#token=…` no aplicativo do aluno ou no painel; a página tira o token da barra de endereço.
+
+| Rota | Quem | Faz |
+|---|---|---|
+| `GET /instituicoes/{id}/pessoas` | Administração | Vagas do contrato vigente, participantes e convites que não foram aceitos |
+| `POST /instituicoes/{id}/convites` | Administração | `{ email, papel }` |
+| `POST /instituicoes/{id}/convites/{convite}/cancelar` | Administração | Cancela um convite pendente |
+| `POST /instituicoes/{id}/membros/{membro}/remover` | Administração | Remove quem participa |
+| `GET /gestao` e as mesmas três ações sob `/gestao` | Gestor | A própria instituição |
+| `GET /convites` | Aluno, professor ou gestor | Convites pendentes para a conta e a participação atual |
+| `POST /convites/{id}/aceitar`, `/convites/{id}/recusar`, `/convites/sair` | Aluno, professor ou gestor | Responde ao convite ou sai |
+| `POST /convites/abrir` | Público, com o token | `{ token }`: instituição, papel, e-mail e situação do convite |
+| `POST /convites/cadastro` | Público, com o token | `{ token, nome, senha, telefone, matricula }`: cria a conta de professor ou gestor e aceita |
+
+As rotas públicas têm limite de tentativas por IP, como o cadastro de alunos.

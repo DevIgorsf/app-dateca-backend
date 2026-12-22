@@ -34,4 +34,10 @@ class VinculosAcademicosJdbc implements VinculosAcademicos {
         return db.queryForList("select email from " + tabela(perfil) + " where usuario_id=? for update",
                 String.class, contaId).stream().findFirst();
     }
+
+    @Override
+    public Optional<String> nome(long contaId, PerfilAcademico perfil) {
+        return db.queryForList("select name from " + tabela(perfil) + " where usuario_id=?", String.class, contaId)
+                .stream().filter(java.util.Objects::nonNull).findFirst();
+    }
 }

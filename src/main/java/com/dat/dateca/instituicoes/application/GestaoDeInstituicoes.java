@@ -4,6 +4,7 @@ import com.dat.dateca.instituicoes.application.RegistroInstituicoes.Evento;
 import com.dat.dateca.instituicoes.domain.ConflitoInstitucional;
 import com.dat.dateca.instituicoes.domain.Contrato;
 import com.dat.dateca.instituicoes.domain.Instituicao;
+import com.dat.dateca.instituicoes.domain.PapelNaInstituicao;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +26,7 @@ public class GestaoDeInstituicoes {
     static final int HISTORICO = 50;
 
     private final RegistroInstituicoes registro;
+    private final RegistroPessoas pessoas;
     private final Clock clock;
 
     public record Segmento(long id, String nome) {}
@@ -102,6 +104,7 @@ public class GestaoDeInstituicoes {
             var novo = atual.editar(p.inicio(), p.fim(), p.vagasProfessor(), p.vagasAluno(), p.segmentos(), p.observacao());
             if (novo.fim().isBefore(hoje))
                 throw new ConflitoInstitucional("Para terminar o contrato antes do previsto, use Encerrar.");
+            if (situacao == Contrato.Situacao.VIGENTE) vagasOcupadas(id, novo);
             conferir(novo, registro.contratos(id).stream().filter(c -> c.id() != contratoId).toList());
             if (!novo.equals(atual)) {
                 var nomes = registro.segmentos();
@@ -131,6 +134,19 @@ public class GestaoDeInstituicoes {
 
     private Optional<Contrato> contrato(long instituicao, long id) {
         return registro.contratos(instituicao).stream().filter(c -> c.id() == id).findFirst();
+    }
+
+    private void vagasOcupadas(long id, Contrato novo) {
+        var agora = clock.instant();
+        int professores = PessoasDaInstituicao.ocupadas(pessoas, id, PapelNaInstituicao.PROFESSOR, agora);
+        int alunos = PessoasDaInstituicao.ocupadas(pessoas, id, PapelNaInstituicao.ALUNO, agora);
+        if (novo.vagasProfessor() < professores) throw reducao(professores, "professor", "professores");
+        if (novo.vagasAluno() < alunos) throw reducao(alunos, "aluno", "alunos");
+    }
+
+    private static ConflitoInstitucional reducao(int ocupadas, String um, String varios) {
+        return new ConflitoInstitucional("Há " + ocupadas + " " + (ocupadas == 1 ? um : varios)
+                + " entre participantes e convites pendentes. Remova pessoas ou cancele convites antes de reduzir as vagas.");
     }
 
     private void conferir(Contrato contrato, List<Contrato> outros) {

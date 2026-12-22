@@ -123,7 +123,7 @@ public class GestaoDeAcessos {
 
     /** O plano e o consumo de quem está logado. A administração fica fora do catálogo. */
     public Optional<Diagnostico> meu(ContaAutenticada usuario) {
-        if (usuario == null || usuario.papel() == Papel.ADMIN) return Optional.empty();
+        if (usuario == null || (usuario.papel() != Papel.STUDENT && usuario.papel() != Papel.PROFESSOR)) return Optional.empty();
         return conta(usuario.contaId(), false);
     }
 

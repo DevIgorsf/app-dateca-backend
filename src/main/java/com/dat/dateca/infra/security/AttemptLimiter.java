@@ -16,7 +16,8 @@ import java.util.Map;
 @RequiredArgsConstructor
 class AttemptLimiter implements HandlerInterceptor {
     private static final Map<String, Integer> LIMITS = Map.of(
-            "/aluno/cadastrar", 5, "/login/recuperar", 5, "/login/redefinir", 10);
+            "/aluno/cadastrar", 5, "/login/recuperar", 5, "/login/redefinir", 10,
+            "/convites/abrir", 30, "/convites/cadastro", 10);
     private final JdbcTemplate db;
     /** Só a jornada do CI aumenta: todas as telas entram pelo mesmo IP. */
     @Value("${dateca.limite.login:10}") private int limiteLogin;

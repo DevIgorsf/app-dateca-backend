@@ -1,24 +1,21 @@
 package com.dat.dateca.instituicoes.api;
 
 import com.dat.dateca.identidade.contracts.ContaAutenticada;
-import com.dat.dateca.infra.exception.StandardError;
 import com.dat.dateca.instituicoes.application.GestaoDeInstituicoes;
 import com.dat.dateca.instituicoes.application.GestaoDeInstituicoes.Ficha;
 import com.dat.dateca.instituicoes.application.GestaoDeInstituicoes.Item;
 import com.dat.dateca.instituicoes.application.GestaoDeInstituicoes.Pedido;
-import com.dat.dateca.instituicoes.domain.ConflitoInstitucional;
+import com.dat.dateca.instituicoes.application.PessoasDaInstituicao;
+import com.dat.dateca.instituicoes.application.PessoasDaInstituicao.Pessoas;
 import com.dat.dateca.instituicoes.domain.Instituicao;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 
@@ -28,6 +25,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class InstituicaoController {
     private final GestaoDeInstituicoes instituicoes;
+    private final PessoasDaInstituicao pessoas;
 
     public record Nova(@NotBlank @Size(max = 120) String nome, @Size(max = 20) String documento) {}
     public record Mudanca(@NotBlank @Size(max = 120) String nome, @Size(max = 20) String documento, @NotNull Instituicao.Situacao situacao) {}
@@ -78,13 +76,29 @@ public class InstituicaoController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
-    private static Pedido pedido(ContratoPedido p) {
-        return new Pedido(p.inicio(), p.fim(), p.vagasProfessor(), p.vagasAluno(), new HashSet<>(p.segmentos()), p.observacao());
+    @GetMapping("/{id}/pessoas")
+    public Pessoas pessoas(@PathVariable long id) {
+        return pessoas.pessoas(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
-    @ExceptionHandler(ConflitoInstitucional.class)
-    ResponseEntity<StandardError> conflito(ConflitoInstitucional e, HttpServletRequest request) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(new StandardError(LocalDateTime.now(), 409,
-                "Conflict", e.getMessage(), request.getRequestURI()));
+    @PostMapping("/{id}/convites")
+    public Pessoas convidar(ContaAutenticada conta, @PathVariable long id, @RequestBody @Valid GestaoController.NovoConvite c) {
+        return pessoas.convidar(id, c.email(), c.papel(), conta.contaId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    @PostMapping("/{id}/convites/{convite}/cancelar")
+    public Pessoas cancelar(ContaAutenticada conta, @PathVariable long id, @PathVariable long convite) {
+        return pessoas.cancelar(id, convite, conta.contaId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    @PostMapping("/{id}/membros/{membro}/remover")
+    public Pessoas remover(ContaAutenticada conta, @PathVariable long id, @PathVariable long membro) {
+        return pessoas.remover(id, membro, conta.contaId(), false)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    private static Pedido pedido(ContratoPedido p) {
+        return new Pedido(p.inicio(), p.fim(), p.vagasProfessor(), p.vagasAluno(), new HashSet<>(p.segmentos()), p.observacao());
     }
 }

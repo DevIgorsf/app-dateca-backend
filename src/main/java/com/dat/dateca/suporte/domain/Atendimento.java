@@ -35,6 +35,7 @@ public final class Atendimento {
             case STUDENT -> PerfilAcademico.ALUNO;
             case PROFESSOR -> PerfilAcademico.PROFESSOR;
             case ADMIN -> throw new IllegalArgumentException("Conta administrativa não é atendida pelo suporte.");
+            case GESTOR -> throw new IllegalArgumentException("Conta de gestor é atendida na ficha da instituição.");
         };
     }
 
