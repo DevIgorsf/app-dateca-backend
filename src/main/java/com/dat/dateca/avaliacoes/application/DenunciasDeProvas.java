@@ -11,6 +11,7 @@ import com.dat.dateca.domain.prova.ProvaConflitoException;
 import com.dat.dateca.domain.prova.ProvaInvalidaException;
 import com.dat.dateca.domain.prova.ProvaNaoEncontradaException;
 import com.dat.dateca.identidade.contracts.ContaAutenticada;
+import com.dat.dateca.identidade.contracts.Papel;
 import com.dat.dateca.social.contracts.Amizades;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -87,6 +89,9 @@ public class DenunciasDeProvas {
                 LocalDateTime.now(clock), RegistroDenuncias.Situacao.PENDENTE))) {
             throw new ProvaConflitoException("Você já denunciou esta prova. A administração vai analisar.");
         }
+        avisos.enviarAoPapel(Papel.ADMIN, new Aviso(CategoriaAviso.DENUNCIA_DE_PROVA, "Prova denunciada",
+                prova.getTitulo() + ": " + pedido.motivo().rotulo() + ".", "/admin/denuncias",
+                "DENUNCIA:" + provaId + ":" + LocalDate.now(clock)));
     }
 
     @Transactional(readOnly = true)

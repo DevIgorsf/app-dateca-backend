@@ -9,7 +9,7 @@ gravada. Ela é calculada a partir do aceite e das respostas, então as duas tel
 ## Como funciona
 
 1. Quem desafia escolhe um amigo com amizade aceita e 5 ou 10 questões. O servidor sorteia questões abertas ao quiz
-   para os dois. O amigo recebe o aviso `DUELO_CONVITE` e tem **5 minutos** para aceitar.
+   para os dois. O amigo recebe o aviso `DUELO_CONVITE`, também no celular se ativou (ver [Notificações](notificacoes-api.md)), e tem **5 minutos** para aceitar.
 2. Depois do aceite, há uma contagem de **5 segundos**. Cada questão fica **20 segundos** em pergunta e fecha antes se
    os dois já responderam. O resultado fica à mostra por **5 segundos**, e a próxima começa.
 3. Um acerto vale de 1000 a 500 pontos. O aluno perde 25 pontos por segundo desde o início da pergunta, até o mínimo.

@@ -4,6 +4,10 @@ import com.dat.dateca.academico.contracts.AlunoDaTurma;
 import com.dat.dateca.academico.contracts.AlunosDaConta;
 import com.dat.dateca.academico.contracts.InstituicoesDasTurmas;
 import com.dat.dateca.academico.contracts.PerfilAcademico;
+import com.dat.dateca.academico.contracts.PerfisDeAlunos;
+import com.dat.dateca.avisos.contracts.Aviso;
+import com.dat.dateca.avisos.contracts.CategoriaAviso;
+import com.dat.dateca.avisos.contracts.EnvioAvisos;
 import com.dat.dateca.academico.contracts.VinculosAcademicos;
 import com.dat.dateca.academico.contracts.MovimentoDaTurma;
 import com.dat.dateca.academico.contracts.TurmaDocente;
@@ -45,6 +49,8 @@ public class GestaoDeTurmas implements Turmas {
     private final AlunosDaConta alunos;
     private final InstituicoesDasTurmas instituicoes;
     private final VinculosAcademicos vinculos;
+    private final PerfisDeAlunos perfis;
+    private final EnvioAvisos avisos;
     private final Clock clock;
 
     public record Cadastro(@NotBlank @Size(max = 120) String nome, @NotBlank @Size(max = 120) String disciplina,
@@ -178,7 +184,15 @@ public class GestaoDeTurmas implements Turmas {
                 throw new ConflitoException("Esta turma é de " + nome + " e só aceita alunos com vaga nela e contrato vigente.");
             }
         }
-        matricular(conta, turma.id(), aluno, true);
+        if (matricular(conta, turma.id(), aluno, true)) avisarEntrada(turma, aluno);
+    }
+
+    /** Uma vez por aluno e turma: quem sai e volta não gera outro aviso. */
+    private void avisarEntrada(TurmaDocente turma, UUID aluno) {
+        registro.docente(turma.id()).ifPresent(docente -> avisos.enviarAsContas(List.of(docente), new Aviso(
+                CategoriaAviso.ALUNO_ENTROU_NA_TURMA, "Aluno novo na turma",
+                perfis.primeiroNome(aluno) + " entrou na turma " + turma.nome() + " pelo convite.", "/admin/turmas",
+                "TURMA:" + turma.id() + ":ENTROU:" + aluno)));
     }
 
     public void remover(ContaAutenticada conta, UUID turma, UUID aluno) {
@@ -192,11 +206,13 @@ public class GestaoDeTurmas implements Turmas {
         matricular(conta, turma, aluno, false);
     }
 
-    private void matricular(ContaAutenticada conta, UUID turma, UUID aluno, boolean entrada) {
+    /** @return se a matrícula mudou */
+    private boolean matricular(ContaAutenticada conta, UUID turma, UUID aluno, boolean entrada) {
         var atual = registro.travarMatricula(turma, aluno);
         if (atual.isEmpty() && !entrada) throw new RequisicaoInvalidaException("Matrícula inexistente.");
-        if (atual.isPresent() && atual.get() == entrada) return;
+        if (atual.isPresent() && atual.get() == entrada) return false;
         registro.matricular(turma, aluno, conta.contaId(), entrada);
+        return true;
     }
 
     @Override

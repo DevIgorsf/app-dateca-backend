@@ -1,6 +1,9 @@
 package com.dat.dateca.avisos.contracts;
 
-/** Os nomes são gravados com a notificação e lidos pelo aplicativo do aluno. */
+/**
+ * Os nomes são gravados com a notificação e lidos pelos fronts. As do aluno vão a perfis acadêmicos; as do painel, a
+ * contas de professor, gestor e administração.
+ */
 public enum CategoriaAviso {
     PROVA_PUBLICADA,
     PROVA_AGENDADA,
@@ -10,5 +13,15 @@ public enum CategoriaAviso {
     AMIGO_SUPEROU_PROVA,
     AMIGO_SUPEROU_SEMANA,
     PROVA_RETIRADA,
-    DUELO_CONVITE
+    DUELO_CONVITE,
+    /** Painel: um aluno entrou pelo convite na turma do professor. */
+    ALUNO_ENTROU_NA_TURMA,
+    /** Painel: chegaram respostas numa prova aplicada à turma do professor. */
+    RESPOSTAS_NA_APLICACAO,
+    /** Painel: um aluno denunciou uma prova. */
+    DENUNCIA_DE_PROVA,
+    /** Painel: um aluno sugeriu uma faculdade para o catálogo. */
+    FACULDADE_SUGERIDA,
+    /** Painel: uma pessoa aceitou o convite da instituição do gestor. */
+    CONVITE_ACEITO
 }

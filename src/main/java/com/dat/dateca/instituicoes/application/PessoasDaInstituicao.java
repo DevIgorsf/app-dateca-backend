@@ -4,6 +4,9 @@ import com.dat.dateca.academico.contracts.CadastroDeProfessores;
 import com.dat.dateca.academico.contracts.PerfilAcademico;
 import com.dat.dateca.academico.contracts.Turmas;
 import com.dat.dateca.academico.contracts.VinculosAcademicos;
+import com.dat.dateca.avisos.contracts.Aviso;
+import com.dat.dateca.avisos.contracts.CategoriaAviso;
+import com.dat.dateca.avisos.contracts.EnvioAvisos;
 import com.dat.dateca.comunicacao.contracts.Email;
 import com.dat.dateca.comunicacao.contracts.EntregaEmail;
 import com.dat.dateca.identidade.contracts.AcessoContas;
@@ -43,6 +46,7 @@ public class PessoasDaInstituicao {
     private final RegistroInstituicoes instituicoes;
     private final RegistroPessoas pessoas;
     private final EntregaEmail correio;
+    private final EnvioAvisos avisos;
     private final VinculosAcademicos vinculos;
     private final AcessoContas acessos;
     private final CadastroDeContas contas;
@@ -263,6 +267,11 @@ public class PessoasDaInstituicao {
         var membro = pessoas.entrar(convite, conta, nome, agora);
         pessoas.responder(convite.id(), Convite.Situacao.ACEITO, agora, conta);
         instituicoes.registrar(inst.id(), conta, "ACEITAR", "", membro.resumo());
+        var gestores = pessoas.membros(inst.id()).stream()
+                .filter(m -> m.papel() == PapelNaInstituicao.GESTOR && m.conta() != conta).map(Membro::conta).toList();
+        avisos.enviarAsContas(gestores, new Aviso(CategoriaAviso.CONVITE_ACEITO, "Convite aceito",
+                nome + " entrou em " + inst.nome() + " como " + convite.papel().rotulo() + ".", "/admin/minha-instituicao",
+                "CONVITE:" + convite.id() + ":ACEITO"));
     }
 
     private void pendente(Convite convite) {

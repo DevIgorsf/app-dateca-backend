@@ -231,6 +231,11 @@ class PessoasIntegracaoTest {
         assertEquals(prof, db.queryForObject("select email from professors where usuario_id=?", String.class, professor.getId()));
         pedir(professor, HttpMethod.GET, "/convites", null).andExpect(status().isOk())
                 .andExpect(jsonPath("$.participacao.papel").value("PROFESSOR"));
+        pedir(gestor, HttpMethod.GET, "/notificacoes", null).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].tipo").value("CONVITE_ACEITO"))
+                .andExpect(jsonPath("$[0].link").value("/admin/minha-instituicao"));
+        assertEquals(0, db.queryForObject("select count(*) from notificacao where conta_id=? and tipo='CONVITE_ACEITO'",
+                Integer.class, professor.getId()), "quem aceitou não se avisa");
 
         var corpo = pedir(gestor, HttpMethod.GET, "/gestao", null).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         java.util.List<Integer> gestores = JsonPath.read(corpo, "$.membros[?(@.papel=='GESTOR')].id");

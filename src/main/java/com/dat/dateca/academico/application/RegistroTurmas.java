@@ -23,6 +23,9 @@ public interface RegistroTurmas {
 
     void travar(UUID turma);
 
+    /** Conta do professor dono da turma. */
+    Optional<Long> docente(UUID turma);
+
     List<TurmaDocente> doDocente(long conta);
 
     /** {@code instituicao} nula na turma do próprio professor. */

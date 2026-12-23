@@ -101,22 +101,6 @@ DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanal	jakarta.persistence.Enti
 DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanal	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanal	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.gamificacao.MetaSemanalRepository	org.springframework.data.jpa.repository.JpaRepository	ACEITA	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.EnumType	ACEITA	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Enumerated	ACEITA	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.GeneratedValue	ACEITA	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.GenerationType	ACEITA	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Id	ACEITA	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacao	jakarta.persistence.Table	ACEITA	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.domain.Pageable	ACEITA	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.jpa.repository.JpaRepository	ACEITA	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.jpa.repository.Modifying	ACEITA	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.jpa.repository.Query	ACEITA	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoRepository	org.springframework.data.repository.query.Param	ACEITA	Contrato do Spring Data no domínio legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.NotificacaoService	org.springframework.data.domain.PageRequest	ACEITA	Paginação exposta pelo Spring Data
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacoes	jakarta.persistence.EntityManager	ACEITA	Mapeamento ORM no modelo legado
-DOM_BANCO	com.dat.dateca.domain.notificacao.Notificacoes	jakarta.persistence.Query	ACEITA	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.professor.Professor	jakarta.persistence.Column	ACEITA	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.professor.Professor	jakarta.persistence.Entity	ACEITA	Mapeamento ORM no modelo legado
 DOM_BANCO	com.dat.dateca.domain.professor.Professor	jakarta.persistence.GeneratedValue	ACEITA	Mapeamento ORM no modelo legado
@@ -418,10 +402,6 @@ DOM_SPRING	com.dat.dateca.domain.gamificacao.GamificacaoService	org.springframew
 DOM_SPRING	com.dat.dateca.domain.gamificacao.GamificacaoService	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
 DOM_SPRING	com.dat.dateca.domain.gamificacao.SuperacaoSemanal	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
 DOM_SPRING	com.dat.dateca.domain.gamificacao.SuperacaoSemanal	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.notificacao.NotificacaoService	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.notificacao.NotificacaoService	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
-DOM_SPRING	com.dat.dateca.domain.notificacao.Notificacoes	org.springframework.stereotype.Component	ACEITA	Serviço ou contrato Spring no domínio legado
-DOM_SPRING	com.dat.dateca.domain.notificacao.Notificacoes	org.springframework.transaction.annotation.Transactional	ACEITA	Transações no serviço legado
 DOM_SPRING	com.dat.dateca.domain.professor.ProfessorService	org.springframework.beans.factory.annotation.Autowired	ACEITA	Serviço ou contrato Spring no domínio legado
 DOM_SPRING	com.dat.dateca.domain.professor.ProfessorService	org.springframework.http.HttpStatus	ACEITA	Serviço ou contrato Spring no domínio legado
 DOM_SPRING	com.dat.dateca.domain.professor.ProfessorService	org.springframework.stereotype.Service	ACEITA	Serviço ou contrato Spring no domínio legado

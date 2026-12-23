@@ -72,8 +72,6 @@ class ArquiteturaTest {
             Map.entry("comunicacao", "comunicacao"),
             Map.entry("domain.email", "comunicacao"),
             Map.entry("avisos", "avisos"),
-            Map.entry("domain.notificacao", "avisos"),
-            Map.entry("controller.NotificacaoController", "avisos"),
             Map.entry("operacao", "operacao"),
             Map.entry("suporte", "suporte"),
             Map.entry("auditoria", "auditoria"),

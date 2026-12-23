@@ -1,4 +1,4 @@
-package com.dat.dateca.domain.notificacao;
+package com.dat.dateca.avisos;
 
 import com.dat.dateca.domain.friendship.Friendship;
 import com.dat.dateca.domain.friendship.FriendshipRepository;
@@ -14,7 +14,7 @@ import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.data.domain.PageRequest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.List;
@@ -31,7 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class NotificacaoAposCommitTest {
 
     @Autowired ProvaService provaService;
-    @Autowired NotificacaoRepository repository;
+    @Autowired JdbcTemplate db;
     @Autowired StudentRepository alunos;
     @Autowired FriendshipRepository amizades;
     @Autowired TransactionTemplate transacao;
@@ -53,10 +53,11 @@ class NotificacaoAposCommitTest {
             provaService.criar(form, autora.getId());
             provaId = provaService.listarMinhas(autora.getId()).getFirst().id();
 
-            assertThat(repository.findByDestinatarioIdOrderByCriadaEmDescIdDesc(amiga.getId(), PageRequest.of(0, 5)))
-                    .singleElement().satisfies(n -> {
-                        assertThat(n.getTipo()).isEqualTo(TipoNotificacao.PROVA_PUBLICADA);
-                        assertThat(n.getChaveDedup()).isEqualTo("ABERTA:" + n.getLink().substring(n.getLink().lastIndexOf('/') + 1));
+            assertThat(db.queryForList("select tipo, link, chave_dedup from notificacao where destinatario_id = uuid_to_bin(?)",
+                    amiga.getId().toString())).singleElement().satisfies(n -> {
+                        String link = (String) n.get("link");
+                        assertThat(n.get("tipo")).isEqualTo("PROVA_PUBLICADA");
+                        assertThat(n.get("chave_dedup")).isEqualTo("ABERTA:" + link.substring(link.lastIndexOf('/') + 1));
                     });
         } finally {
             UUID prova = provaId;

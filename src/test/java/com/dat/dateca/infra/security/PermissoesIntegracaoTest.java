@@ -210,6 +210,20 @@ class PermissoesIntegracaoTest {
     }
 
     @Test
+    void centralDeAvisosEDeTodosEOCelularSoDoAluno() throws Exception {
+        for (String perfil : List.of(professor, admin, aluno)) {
+            assertLiberado(status(get("/notificacoes"), perfil));
+            assertLiberado(status(get("/notificacoes/nao-lidas/contagem"), perfil));
+            assertLiberado(status(get("/notificacoes/preferencias"), perfil));
+        }
+        for (String perfil : List.of(professor, admin)) {
+            assertThat(status(get("/notificacoes/push/chave"), perfil)).isEqualTo(PROIBIDO);
+            assertThat(status(post("/notificacoes/push/inscricoes"), perfil)).isEqualTo(PROIBIDO);
+        }
+        assertLiberado(status(get("/notificacoes/push/chave"), aluno));
+    }
+
+    @Test
     void revisaoAtribuidaEDoProfessor() throws Exception {
         String aplicacao = "/turmas/" + UUID.randomUUID() + "/aplicacoes/" + UUID.randomUUID();
         assertThat(status(get(aplicacao + "/topicos"), aluno)).isEqualTo(PROIBIDO);

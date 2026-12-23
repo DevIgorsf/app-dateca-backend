@@ -102,6 +102,7 @@ public class SecurityConfigurations implements WebMvcConfigurer {
                         .requestMatchers(HttpMethod.GET, "/faculdades").hasAuthority("STUDENT")
                         .requestMatchers("/aluno/faculdade", "/progresso/faculdades").hasAuthority("STUDENT")
                         .requestMatchers("/duelos", "/duelos/**").hasAuthority("STUDENT")
+                        .requestMatchers("/notificacoes/push", "/notificacoes/push/**").hasAuthority("STUDENT")
                         .requestMatchers("/turmas/minhas", "/turmas/entrar", "/turmas/{id}/matricula").hasAuthority("STUDENT")
                         .requestMatchers("/ao-vivo", "/ao-vivo/**").hasAuthority("STUDENT")
                         .requestMatchers(HttpMethod.GET, "/progresso/liga/meta").hasAuthority("STUDENT")

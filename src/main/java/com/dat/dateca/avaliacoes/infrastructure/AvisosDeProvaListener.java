@@ -25,5 +25,7 @@ class AvisosDeProvaListener {
     void aoResponderProva(ProvaRespondidaEvent evento) {
         aposCommit.executar("avisos de superação na prova " + evento.provaId(),
                 () -> avisos.avisarSuperacaoNaProva(evento.provaId(), evento.studentId()));
+        aposCommit.executar("aviso ao professor das respostas na prova " + evento.provaId(),
+                () -> avisos.avisarRespostasNaAplicacao(evento.provaId()));
     }
 }

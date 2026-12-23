@@ -114,6 +114,14 @@ class RegistroAplicacoesSql implements RegistroAplicacoes {
     }
 
     @Override
+    public List<Long> docentes(UUID prova) {
+        return db.queryForList("""
+                select distinct t.docente_id from turma_aplicacao a join turma t on t.id=a.turma_id
+                where a.prova_id=uuid_to_bin(?) order by t.docente_id
+                """, Long.class, prova.toString());
+    }
+
+    @Override
     public java.util.Map<UUID, Integer> acertos(UUID prova) {
         java.util.Map<UUID, Integer> acertos = new java.util.HashMap<>();
         db.query("select bin_to_uuid(student_id), acertos from prova_submissao where prova_id=uuid_to_bin(?)",

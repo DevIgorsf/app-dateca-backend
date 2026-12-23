@@ -38,6 +38,7 @@ class ProvasDeAlunosIntegracaoTest {
     @Autowired ProvaRepository provas;
     @Autowired StudentRepository alunos;
     @Autowired EntityManager em;
+    @Autowired org.springframework.jdbc.core.JdbcTemplate db;
 
     private final String disciplina = "Desafio " + UUID.randomUUID().toString().substring(0, 8);
     private final LocalDate hoje = LocalDate.now(ClockConfig.FUSO);
@@ -142,7 +143,13 @@ class ProvasDeAlunosIntegracaoTest {
         assertThatThrownBy(() -> denuncias.denunciar(desafio, new DenunciasDeProvas.Pedido(DenunciasDeProvas.Motivo.OUTRO, " "),
                 ana.getId())).isInstanceOf(ProvaInvalidaException.class);
         assertThatThrownBy(() -> denuncias.denunciar(oficial.getId(), pedido, ana.getId())).isInstanceOf(ProvaConflitoException.class);
+        var administrador = new com.dat.dateca.domain.user.User(null, "adm-" + UUID.randomUUID(), "x",
+                com.dat.dateca.domain.user.RoleEnum.ADMIN);
+        em.persist(administrador);
+        em.flush();
         denuncias.denunciar(desafio, pedido, ana.getId());
+        assertThat(db.queryForList("select mensagem from notificacao where conta_id = ? and tipo = 'DENUNCIA_DE_PROVA'",
+                String.class, administrador.getId())).as("a administração é avisada").hasSize(1);
         assertThatThrownBy(() -> denuncias.denunciar(desafio, pedido, ana.getId())).isInstanceOf(ProvaConflitoException.class);
 
         var fila = denunciada(desafio);

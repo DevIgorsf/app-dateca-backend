@@ -36,3 +36,4 @@ instituicoes	academico	ALVO	E-mail e nome do perfil de quem aceita; professor cr
 instituicoes	comunicacao	ALVO	Convite enviado por e-mail.
 acesso	instituicoes	ALVO	A vaga aceita numa instituição soma o acesso do contrato.
 gamificacao	questoes	ALVO	Duelo ao vivo sorteia e corrige questões do quiz.
+instituicoes	avisos	ALVO	Avisa os gestores quando um convite da instituição é aceito.

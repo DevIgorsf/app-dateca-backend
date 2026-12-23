@@ -43,6 +43,11 @@ class RegistroTurmasSql implements RegistroTurmas {
     }
 
     @Override
+    public Optional<Long> docente(UUID turma) {
+        return db.queryForList("select docente_id from turma where id=?", Long.class, turma.toString()).stream().findFirst();
+    }
+
+    @Override
     public Optional<TurmaDocente> travarPorId(UUID turma) {
         return db.query(BASE + "where t.id=? for update", MAPA, turma.toString()).stream().findFirst();
     }

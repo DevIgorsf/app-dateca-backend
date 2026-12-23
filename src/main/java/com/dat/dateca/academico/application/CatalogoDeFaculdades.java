@@ -6,6 +6,10 @@ import com.dat.dateca.academico.application.RegistroFaculdades.Faculdade;
 import com.dat.dateca.academico.application.RegistroFaculdades.Situacao;
 import com.dat.dateca.academico.contracts.AlunosDaConta;
 import com.dat.dateca.academico.contracts.FaculdadesDosAlunos;
+import com.dat.dateca.avisos.contracts.Aviso;
+import com.dat.dateca.avisos.contracts.CategoriaAviso;
+import com.dat.dateca.avisos.contracts.EnvioAvisos;
+import com.dat.dateca.identidade.contracts.Papel;
 import com.dat.dateca.identidade.contracts.ContaAutenticada;
 import com.dat.dateca.shared.erro.AcessoNegadoException;
 import com.dat.dateca.shared.erro.ConflitoException;
@@ -39,6 +43,7 @@ public class CatalogoDeFaculdades implements FaculdadesDosAlunos {
 
     private final RegistroFaculdades registro;
     private final AlunosDaConta alunos;
+    private final EnvioAvisos avisos;
     private final Clock clock;
 
     /** Para o aluno. {@code aprovada} é falso enquanto a sugestão espera a administração. */
@@ -76,8 +81,13 @@ public class CatalogoDeFaculdades implements FaculdadesDosAlunos {
     public Escolha sugerir(ContaAutenticada conta, Dados sugestao) {
         UUID aluno = aluno(conta);
         Dados dados = normalizar(sugestao);
-        long id = registro.porNome(dados.nome()).map(Faculdade::id)
-                .orElseGet(() -> registro.criar(dados, Situacao.SUGERIDA, aluno, clock.instant()));
+        long id = registro.porNome(dados.nome()).map(Faculdade::id).orElseGet(() -> {
+            long criada = registro.criar(dados, Situacao.SUGERIDA, aluno, clock.instant());
+            avisos.enviarAoPapel(Papel.ADMIN, new Aviso(CategoriaAviso.FACULDADE_SUGERIDA, "Faculdade sugerida",
+                    dados.nome() + (dados.uf() == null ? "" : " (" + dados.uf() + ")") + " aguarda aprovação no catálogo.", "/admin/faculdades",
+                    "FACULDADE:" + criada));
+            return criada;
+        });
         trocar(aluno, id);
         return escolha(aluno);
     }

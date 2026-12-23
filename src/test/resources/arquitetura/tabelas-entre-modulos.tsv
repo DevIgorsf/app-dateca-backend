@@ -2,7 +2,7 @@ classe	tabela	tipo	motivo
 com.dat.dateca.avaliacoes.infrastructure.RegistroRevisoesSql	turma	LEITURA	Nome da turma na prévia e no histórico da decisão.
 com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	prova	LEITURA	Oculta o desempenho de prova com gabarito retido, na mesma agregação.
 com.dat.dateca.domain.desempenho.DesempenhoQuestaoRepository	tax_questao	LEITURA	Agrupa a evolução pela taxonomia atual, na mesma agregação.
-com.dat.dateca.domain.notificacao.Notificacoes	student	LEITURA	Grava em um único comando o aviso destinado a todos os alunos.
+com.dat.dateca.avisos.infrastructure.RegistroNotificacoesSql	student	LEITURA	Grava em um único comando o aviso destinado a todos os alunos.
 com.dat.dateca.domain.professor.ProfessorRepository	usuarios	LEITURA	Localiza o perfil pelo login da conta vinculada.
 com.dat.dateca.domain.question.BancoEditorialService	prova	LEITURA	Fila de relatos com prova, turma e última decisão, limitada no banco.
 com.dat.dateca.domain.question.BancoEditorialService	prova_questao	LEITURA	Fila de relatos com prova, turma e última decisão, limitada no banco.
@@ -35,3 +35,4 @@ com.dat.dateca.avaliacoes.infrastructure.CoberturaSql	tax_questao	LEITURA	Área 
 com.dat.dateca.avaliacoes.infrastructure.CoberturaSql	banco_editorial	LEITURA	Comentário editorial conta como questão comentada na cobertura.
 com.dat.dateca.instituicoes.infrastructure.RegistroInstituicoesSql	segmento	LEITURA	Nomes e existência dos segmentos do contrato.
 com.dat.dateca.aprendizado.infrastructure.EstudoDoAlunoJpa	prova	LEITURA	Pontos do mês e da liga: tira provas de alunos e gabarito retido, na mesma agregação.
+com.dat.dateca.avaliacoes.infrastructure.RegistroAplicacoesSql	turma	LEITURA	Professor das turmas que receberam a prova, para o aviso de respostas.

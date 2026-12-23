@@ -156,6 +156,15 @@ Recursos além do banco, priorizados na análise de mercado de dezembro de 2026.
 - [x] G7 · Duelo ao vivo entre dois amigos: as mesmas questões do quiz ao mesmo tempo, 20 segundos cada. Veja
   [Duelo ao vivo](../duelo-ao-vivo-api.md).
 
+## Notificações
+
+Detalhes em [Notificações](../notificacoes-api.md). Módulo Avisos com domínio, casos de uso, portas e adaptadores.
+
+- [x] N1 · Central de avisos também no painel, para professor, gestor e administração: aluno novo na turma, respostas em prova aplicada, denúncia de prova, faculdade sugerida e convite aceito.
+- [x] N2 · O que receber: cada pessoa desliga as categorias opcionais; prazo, revisão, prova retirada e denúncia são obrigatórias.
+- [x] N3 · Convite de duelo e último dia de prova no celular, por Web Push com VAPID, sem serviço pago. Desligado sem as chaves.
+- [x] N4 · Limpeza: lidas saem depois de 90 dias e não lidas depois de 180.
+
 ## Cobertura do banco
 
 O valor do MVP depende do conteúdo. Antes do piloto, definir e acompanhar no painel, em Cobertura do banco:

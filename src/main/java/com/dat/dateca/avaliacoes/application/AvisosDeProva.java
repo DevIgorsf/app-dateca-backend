@@ -125,6 +125,22 @@ public class AvisosDeProva {
                 "SUPEROU:" + alunoId + ":PROVA:" + provaId));
     }
 
+    /** Avisa o professor das turmas que receberam a prova: um aviso por prova e por dia, não um por resposta. */
+    @Transactional
+    public int avisarRespostasNaAplicacao(UUID provaId) {
+        Prova prova = registro.prova(provaId).orElse(null);
+        if (prova == null || prova.getVisibilidade() != VisibilidadeProva.TURMA) {
+            return 0;
+        }
+        List<Long> docentes = aplicacoes.docentes(provaId);
+        if (docentes.isEmpty()) {
+            return 0;
+        }
+        return avisos.enviarAsContas(docentes, new Aviso(CategoriaAviso.RESPOSTAS_NA_APLICACAO,
+                "Respostas na prova da turma", prova.getTitulo() + " recebeu respostas hoje. Veja o relatório na turma.",
+                "/admin/turmas", "RESPOSTAS:" + provaId + ":" + LocalDate.now(clock)));
+    }
+
     /**
      * TODOS: todos os alunos menos o autor. AMIGOS e provas de alunos, mesmo os desafios públicos: só os amigos do
      * autor, para que um aluno não envie avisos a toda a plataforma.

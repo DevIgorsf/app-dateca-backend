@@ -328,8 +328,9 @@ public class DueloAoVivo {
         return alunos.alunoDaConta(conta).orElseThrow(() -> new AcessoNegadoException("O duelo é para alunos."));
     }
 
+    /** Em microssegundos, como o banco grava: o MySQL arredondaria os nanossegundos e a resposta ficaria no futuro. */
     private LocalDateTime agora() {
-        return LocalDateTime.now(clock);
+        return LocalDateTime.now(clock).truncatedTo(java.time.temporal.ChronoUnit.MICROS);
     }
 
     /**

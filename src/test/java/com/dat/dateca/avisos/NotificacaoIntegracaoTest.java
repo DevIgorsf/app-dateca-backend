@@ -1,4 +1,4 @@
-package com.dat.dateca.domain.notificacao;
+package com.dat.dateca.avisos;
 
 import com.dat.dateca.domain.desempenho.DesempenhoQuestao;
 import com.dat.dateca.aprendizado.contracts.DesempenhoRegistrado;
@@ -7,6 +7,11 @@ import com.dat.dateca.domain.desempenho.FonteDesempenho;
 import com.dat.dateca.domain.friendship.Friendship;
 import com.dat.dateca.domain.gamificacao.SuperacaoSemanal;
 import com.dat.dateca.shared.erro.AcessoNegadoException;
+import com.dat.dateca.avisos.application.CaixaDeAvisos;
+import com.dat.dateca.avisos.application.Destinatarios;
+import com.dat.dateca.avisos.domain.Destinatario;
+import com.dat.dateca.avisos.domain.Notificacao;
+import org.springframework.jdbc.core.JdbcTemplate;
 import com.dat.dateca.domain.friendship.FriendshipRepository;
 import com.dat.dateca.domain.prova.Prova;
 import com.dat.dateca.domain.prova.ProvaForm;
@@ -47,8 +52,9 @@ class NotificacaoIntegracaoTest {
 
     @Autowired AvisosDeProva avisos;
     @Autowired SuperacaoSemanal superacao;
-    @Autowired NotificacaoService notificacoes;
-    @Autowired NotificacaoRepository repository;
+    @Autowired CaixaDeAvisos notificacoes;
+    @Autowired Destinatarios destinatarios;
+    @Autowired JdbcTemplate db;
     @Autowired ProvaService provaService;
     @Autowired com.dat.dateca.avaliacoes.application.TentativasProva tentativas;
     @Autowired ProvaRepository provas;
@@ -71,8 +77,8 @@ class NotificacaoIntegracaoTest {
         assertThat(avisos.avisarPublicacao(prova.getId())).as("a chave de deduplicação descarta a repetição").isZero();
 
         assertThat(doAluno(amiga)).singleElement().satisfies(n -> {
-            assertThat(n.getTipo()).isEqualTo(TipoNotificacao.PROVA_PUBLICADA);
-            assertThat(n.getLink()).isEqualTo("/client/provas/responder/" + prova.getId());
+            assertThat(n.tipo()).isEqualTo("PROVA_PUBLICADA");
+            assertThat(n.link()).isEqualTo("/client/provas/responder/" + prova.getId());
         });
         assertThat(doAluno(estranha)).isEmpty();
         assertThat(doAluno(autora)).isEmpty();
@@ -132,8 +138,8 @@ class NotificacaoIntegracaoTest {
         assertThat(avisos.avisarAbertura(antiga.getId()))
                 .as("publicada já aberta e aberta pelo job usam a mesma chave").isZero();
 
-        assertThat(doAluno(amiga)).extracting(Notificacao::getTipo).containsExactlyInAnyOrder(
-                TipoNotificacao.PROVA_INICIADA, TipoNotificacao.PROVA_AGENDADA, TipoNotificacao.PROVA_PUBLICADA);
+        assertThat(doAluno(amiga)).extracting(Linha::tipo).containsExactlyInAnyOrder(
+                "PROVA_INICIADA", "PROVA_AGENDADA", "PROVA_PUBLICADA");
     }
 
     @Test
@@ -153,9 +159,9 @@ class NotificacaoIntegracaoTest {
         assertThat(avisos.avisarSuperacaoNaProva(prova.getId(), ana.getId())).isEqualTo(1);
         assertThat(avisos.avisarSuperacaoNaProva(prova.getId(), ana.getId())).isZero();
 
-        assertThat(doAluno(bia)).filteredOn(n -> n.getTipo() == TipoNotificacao.AMIGO_SUPEROU_PROVA).hasSize(1);
+        assertThat(doAluno(bia)).filteredOn(n -> "AMIGO_SUPEROU_PROVA".equals(n.tipo())).hasSize(1);
         assertThat(doAluno(caio)).as("empatou, não foi superado")
-                .noneMatch(n -> n.getTipo() == TipoNotificacao.AMIGO_SUPEROU_PROVA);
+                .noneMatch(n -> "AMIGO_SUPEROU_PROVA".equals(n.tipo()));
         assertThat(doAluno(estranho)).isEmpty();
     }
 
@@ -185,8 +191,8 @@ class NotificacaoIntegracaoTest {
         assertThat(superacao.avisar(ana.getId(), linhas(ana))).isEqualTo(1);
         assertThat(superacao.avisar(ana.getId(), linhas(ana))).isZero();
 
-        assertThat(doAluno(bia)).filteredOn(n -> n.getTipo() == TipoNotificacao.AMIGO_SUPEROU_SEMANA)
-                .singleElement().satisfies(n -> assertThat(n.getChaveDedup()).startsWith("SUPEROU:" + ana.getId()));
+        assertThat(doAluno(bia)).filteredOn(n -> "AMIGO_SUPEROU_SEMANA".equals(n.tipo()))
+                .singleElement().satisfies(n -> assertThat(n.chave()).startsWith("SUPEROU:" + ana.getId()));
         assertThat(doAluno(caio)).as("sem acertos na semana, não recebe aviso").isEmpty();
     }
 
@@ -198,28 +204,33 @@ class NotificacaoIntegracaoTest {
         amizade(autora, ana);
         avisos.avisarPublicacao(prova(autora, VisibilidadeProva.AMIGOS, null, null, 3, false, null).getId());
         avisos.avisarPublicacao(prova(autora, VisibilidadeProva.AMIGOS, null, null, 3, false, null).getId());
-        List<NotificacaoDTO> lista = notificacoes.listar(ana.getId(), null);
+        var caixaDaAna = new Destinatario.Aluno(ana.getId());
+        var caixaDaBia = new Destinatario.Aluno(bia.getId());
+        List<Notificacao> lista = notificacoes.listar(caixaDaAna, null);
         assertThat(lista).hasSize(2);
-        assertThat(notificacoes.contarNaoLidas(ana.getId())).isEqualTo(2);
+        assertThat(notificacoes.naoLidas(caixaDaAna)).isEqualTo(2);
 
-        notificacoes.marcarLida(lista.getFirst().id(), bia.getId());
-        assertThat(notificacoes.contarNaoLidas(ana.getId())).as("o id de outra aluna não altera nada").isEqualTo(2);
-        assertThat(notificacoes.listar(bia.getId(), null)).isEmpty();
+        notificacoes.marcarLida(caixaDaBia, lista.getFirst().id());
+        assertThat(notificacoes.naoLidas(caixaDaAna)).as("o id de outra aluna não altera nada").isEqualTo(2);
+        assertThat(notificacoes.listar(caixaDaBia, null)).isEmpty();
 
-        notificacoes.marcarLida(lista.getFirst().id(), ana.getId());
+        notificacoes.marcarLida(caixaDaAna, lista.getFirst().id());
         em.clear();
-        assertThat(notificacoes.contarNaoLidas(ana.getId())).isEqualTo(1);
-        assertThat(notificacoes.listar(ana.getId(), 1)).hasSize(1);
+        assertThat(notificacoes.naoLidas(caixaDaAna)).isEqualTo(1);
+        assertThat(notificacoes.listar(caixaDaAna, 1)).hasSize(1);
 
-        notificacoes.marcarTodasLidas(ana.getId());
+        notificacoes.marcarTodasLidas(caixaDaAna);
         em.clear();
-        assertThat(notificacoes.contarNaoLidas(ana.getId())).isZero();
-        assertThatThrownBy(() -> notificacoes.listar(null, null)).isInstanceOf(AcessoNegadoException.class);
+        assertThat(notificacoes.naoLidas(caixaDaAna)).isZero();
+        assertThatThrownBy(() -> destinatarios.da(null)).isInstanceOf(AcessoNegadoException.class);
     }
 
-    private List<Notificacao> doAluno(Student aluno) {
-        return repository.findByDestinatarioIdOrderByCriadaEmDescIdDesc(aluno.getId(),
-                org.springframework.data.domain.PageRequest.of(0, 50));
+    record Linha(String tipo, String link, String chave) {}
+
+    private List<Linha> doAluno(Student aluno) {
+        return db.query("select tipo, link, chave_dedup from notificacao where destinatario_id = uuid_to_bin(?) "
+                        + "order by criada_em desc, id desc",
+                (r, i) -> new Linha(r.getString(1), r.getString(2), r.getString(3)), aluno.getId().toString());
     }
 
     private List<DesempenhoRegistrado.Resposta> linhas(Student aluno) {

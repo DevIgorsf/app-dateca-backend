@@ -44,6 +44,7 @@ class TurmaIntegracaoTest {
     @Autowired BancoEditorialService editorial;
     @Autowired RevisaoAplicacao revisoes;
     @Autowired CorrecoesPublicadas banco;
+    @Autowired com.dat.dateca.avaliacoes.application.AvisosDeProva avisosDeProva;
 
     @Test
     void simulaAnulacaoERecalculaUmaVezSemReenviarTentativas() {
@@ -64,6 +65,12 @@ class TurmaIntegracaoTest {
             tentativas.responder(id,new ProvaResponderForm(respostas),lista.get(i).aluno().getId());
         }
         em.flush();
+        assertThat(avisosDeProva.avisarRespostasNaAplicacao(id)).as("um aviso ao professor por prova e dia").isEqualTo(1);
+        assertThat(avisosDeProva.avisarRespostasNaAplicacao(id)).isZero();
+        assertThat(db.queryForList("select tipo from notificacao where conta_id=?",String.class,dono.contaId()))
+                .filteredOn("RESPOSTAS_NA_APLICACAO"::equals).hasSize(1);
+        assertThat(db.queryForObject("select count(*) from notificacao where conta_id=? and tipo='ALUNO_ENTROU_NA_TURMA'",
+                Integer.class,dono.contaId())).isEqualTo(20);
         editorial.relatar(primeiro.conta(),q.getId().toString(),new BancoEditorialService.Relato("Gabarito","Rever questão"));
         var relato=editorial.fila(dono,"ABERTA").getFirst().id();
         var proposta=new RevisaoAplicacao.Proposta(RevisaoAplicacao.Tipo.ANULAR,null,null,"Interno","Ponto para todos");
