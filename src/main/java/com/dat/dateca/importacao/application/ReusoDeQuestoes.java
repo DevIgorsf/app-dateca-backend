@@ -3,7 +3,6 @@ package com.dat.dateca.importacao.application;
 import java.util.List;
 import com.dat.dateca.avaliacoes.contracts.PublicacaoExames;
 import com.dat.dateca.identidade.contracts.ContaAutenticada;
-import com.dat.dateca.identidade.contracts.Papel;
 import com.dat.dateca.importacao.application.dto.ExamDraftReviewView;
 import com.dat.dateca.importacao.domain.AlternativeDraft;
 import com.dat.dateca.importacao.domain.QuestionDraft;
@@ -50,9 +49,9 @@ public class ReusoDeQuestoes {
     }
 
     private void exigirVersaoAtual(ContaAutenticada conta, UUID jobId, UUID provaId) {
-        if (conta.papel() != Papel.ADMIN) throw new AccessDeniedException("Edição restrita.");
         var prova = publicacao.reservarVersao(provaId)
                 .orElseThrow(() -> new ImportJobNotFoundException("Prova não encontrada"));
+        if (!prova.editavelPor(conta)) throw new AccessDeniedException("Edição restrita.");
         if (!prova.importada() || prova.substituida() || !jobId.equals(prova.importacaoId())) {
             throw new ImportJobStateConflictException("Abra a versão atual da prova.");
         }

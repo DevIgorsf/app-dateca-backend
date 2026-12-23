@@ -13,12 +13,14 @@
 
 ## P1 · Minhas avaliações e autonomia
 
-- [ ] Abrir o painel na agenda do professor. Destacar rascunhos pendentes, próximas aplicações, provas em andamento e avaliações encerradas sem revisão.
-- [ ] Criar uma lista própria com busca, origem, turma, período, situação e versão. Exibir ações conforme autoria e tipo. Manter a visão global exclusiva da administração.
-- [ ] Autorizar pelo usuário autenticado cada leitura, impressão, exportação e alteração. Para importadas, reutilizar o editor e o histórico. Para montadas, permitir duplicar a composição e revisar antes de publicar.
-- [ ] Preservar resultados e tentativas da versão aplicada. Impedir que a edição silenciosa de uma pergunta mude a correção de quem já respondeu.
+- [x] Abrir o painel na agenda do professor. Destacar rascunhos pendentes, próximas aplicações, provas em andamento e avaliações encerradas sem revisão.
+- [x] Criar uma lista própria com busca, origem, turma, período, situação e versão. Exibir ações conforme autoria e tipo. Manter a visão global exclusiva da administração.
+- [x] Autorizar pelo usuário autenticado cada leitura, impressão, exportação e alteração. Para importadas, reutilizar o editor e o histórico. Para montadas, permitir duplicar a composição e revisar antes de publicar.
+- [x] Preservar resultados e tentativas da versão aplicada. Impedir que a edição silenciosa de uma pergunta mude a correção de quem já respondeu.
 
 **Aceite.** Professor A encontra e duplica a própria prova. Professor B não obtém o conteúdo privado nem por URL direta. A versão anterior continua consultável por quem a respondeu.
+
+**Como ficou.** Em **Minhas provas**, cada prova mostra as ações do tipo. A importada atual abre no editor de versões, e publicar cria a versão seguinte. A montada é duplicada: o montador abre com as questões, o título, a disciplina, a dificuldade, a duração e as opções da original, e o professor revisa datas e destinatários antes de publicar a cópia. A leitura, a impressão, o relatório, o editor e a composição conferem a autoria no servidor. Uma prova publicada guarda cópias das questões, e a edição sempre publica outra versão. Assim, as tentativas, as respostas e os rankings da versão anterior ficam como estavam. O gabarito só muda por uma revisão registrada (C3). Copiar questões do banco dentro do editor continua só com a administração.
 
 ## P2 · Preparação e distribuição
 

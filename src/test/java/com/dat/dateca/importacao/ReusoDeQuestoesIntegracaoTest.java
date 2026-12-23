@@ -53,6 +53,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @SpringBootTest
 @Transactional
 class ReusoDeQuestoesIntegracaoTest {
+    private static final com.dat.dateca.identidade.contracts.ContaAutenticada ADMIN =
+            new com.dat.dateca.identidade.contracts.ContaAutenticada(0, com.dat.dateca.identidade.contracts.Papel.ADMIN);
     private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', 1, 2};
 
     @Autowired WebApplicationContext contexto;
@@ -152,12 +154,19 @@ class ReusoDeQuestoesIntegracaoTest {
         String questao = em.find(Prova.class, prova).getQuestoes().getFirst().getId().toString();
         UUID original = em.find(Prova.class, prova).getQuestoes().getFirst().getOrigem().getExam().getSourceImportJobId();
 
+        // P1: o editor de versões abre para o professor autor e recusa outro professor, inclusive pela URL direta.
+        assertThat(chamar(get("/prova/admin/" + prova + "/edicao"), autor).getStatus()).isEqualTo(200);
+        assertThat(chamar(get("/prova/admin/" + prova + "/edicao"), conta(RoleEnum.PROFESSOR)).getStatus()).isEqualTo(403);
+        assertThat(chamar(get("/prova/admin/" + prova + "/edicao/original"), conta(RoleEnum.PROFESSOR)).getStatus())
+                .isEqualTo(403);
+
         assertThat(reutilizar(autor, questao, rascunho(autor), null).getStatus()).isEqualTo(403);
         assertThat(reutilizar(admin, questao, rascunho(autor), null).getStatus()).isEqualTo(403);
+        // O professor edita a própria prova, mas copiar questões do banco para o editor continua com a administração.
         assertThat(reutilizar(autor, questao, original, prova).getStatus()).isEqualTo(403);
         assertThat(reutilizar(admin, questao, original, prova).getStatus()).isEqualTo(200);
 
-        UUID nova = edicao.salvar(prova, comando("Corrigida"), true).provaId();
+        UUID nova = edicao.salvar(ADMIN, prova, comando("Corrigida"), true).provaId();
         em.flush();
         em.clear();
         var substituida = reutilizar(admin, questao, original, prova);
@@ -180,13 +189,13 @@ class ReusoDeQuestoesIntegracaoTest {
         chaves.add(em.find(ImportJob.class, job).getStorageKey());
         importacao.updateDraft(job, comando("Primeira"));
         UUID prova = importacao.publish(job, admin.getId(), true).provaId();
-        assertThat(edicao.pdf(prova)).isEqualTo(pdf);
+        assertThat(edicao.pdf(ADMIN, prova)).isEqualTo(pdf);
 
-        UUID nova = edicao.salvar(prova, comando("Segunda"), true).provaId();
+        UUID nova = edicao.salvar(ADMIN, prova, comando("Segunda"), true).provaId();
         em.flush();
         em.clear();
-        assertThat(edicao.pdf(nova)).isEqualTo(pdf);
-        assertThat(edicao.abrir(nova).pdf()).isTrue();
+        assertThat(edicao.pdf(ADMIN, nova)).isEqualTo(pdf);
+        assertThat(edicao.abrir(ADMIN, nova).pdf()).isTrue();
         assertThat(em.find(Prova.class, prova).getQuestoes().getFirst().getStatement()).isEqualTo("Primeira");
         assertThat(em.find(Prova.class, nova).getQuestoes().getFirst().getStatement()).isEqualTo("Segunda");
     }

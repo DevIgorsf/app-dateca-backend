@@ -17,6 +17,9 @@ public interface ProvaRepository extends JpaRepository<Prova, UUID> {
 
     List<Prova> findByCriadorIdOrderByCriadaEmDesc(UUID criadorId);
 
+    /** Provas montadas ou importadas pela conta do painel, das mais recentes para as mais antigas. */
+    List<Prova> findByUsuarioImportadorIdOrderByCriadaEmDesc(Long usuarioId);
+
     @Query("""
             select p from Prova p where p.publicada = true and (
                 (p.proximaVersaoId is null and (p.oficial = false or p.segmentoId in :segmentos))

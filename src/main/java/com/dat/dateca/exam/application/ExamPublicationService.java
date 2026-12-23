@@ -80,7 +80,8 @@ class ExamPublicationService implements PublicacaoExames {
     private static VersaoImportada versao(Prova prova) {
         Exam exam = prova.importadaComOrigem() ? prova.getQuestoes().getFirst().getOrigem().getExam() : null;
         return new VersaoImportada(prova.getId(), prova.getVersao(), prova.getProximaVersaoId() != null,
-                exam == null ? null : exam.getId(), exam == null ? null : exam.getSourceImportJobId());
+                exam == null ? null : exam.getId(), exam == null ? null : exam.getSourceImportJobId(),
+                prova.getUsuarioImportadorId());
     }
 
     @Override

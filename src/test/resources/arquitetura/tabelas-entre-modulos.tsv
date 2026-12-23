@@ -36,3 +36,4 @@ com.dat.dateca.avaliacoes.infrastructure.CoberturaSql	banco_editorial	LEITURA	Co
 com.dat.dateca.instituicoes.infrastructure.RegistroInstituicoesSql	segmento	LEITURA	Nomes e existência dos segmentos do contrato.
 com.dat.dateca.aprendizado.infrastructure.EstudoDoAlunoJpa	prova	LEITURA	Pontos do mês e da liga: tira provas de alunos e gabarito retido, na mesma agregação.
 com.dat.dateca.avaliacoes.infrastructure.RegistroAplicacoesSql	turma	LEITURA	Professor das turmas que receberam a prova, para o aviso de respostas.
+com.dat.dateca.avaliacoes.infrastructure.RegistroProvasDoProfessorSql	questao_revisao	LEITURA	Relatos de alunos sem parecer na agenda do professor.

@@ -144,9 +144,12 @@ class PermissoesIntegracaoTest {
         assertLiberado(status(get(base + "/relatorio"), admin));
         assertThat(status(get(base + "/relatorio"), aluno)).isEqualTo(PROIBIDO);
         assertThat(status(get(base + "/relatorio"), null)).isEqualTo(PROIBIDO);
-        for (String rota : List.of(base, base + "/ranking", base + "/edicao")) {
+        for (String rota : List.of(base, base + "/ranking")) {
             assertThat(status(get(rota), professor)).as(rota).isEqualTo(PROIBIDO);
         }
+        // P1: o editor de versões passa pela segurança para o professor; o serviço confere a autoria.
+        assertLiberado(status(get(base + "/edicao"), professor));
+        assertThat(status(get(base + "/edicao"), aluno)).isEqualTo(PROIBIDO);
     }
 
     @Test

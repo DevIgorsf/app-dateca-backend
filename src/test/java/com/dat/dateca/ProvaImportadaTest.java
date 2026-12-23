@@ -32,6 +32,8 @@ import static org.assertj.core.api.Assertions.*;
 @SpringBootTest
 @Transactional
 class ProvaImportadaTest {
+    private static final com.dat.dateca.identidade.contracts.ContaAutenticada ADMIN =
+            new com.dat.dateca.identidade.contracts.ContaAutenticada(0, com.dat.dateca.identidade.contracts.Papel.ADMIN);
     @Autowired ImportJobApplicationService importacao;
     @Autowired com.dat.dateca.importacao.application.EdicaoProvaService edicao;
     @Autowired ImportJobRepository jobs;
@@ -117,14 +119,14 @@ class ProvaImportadaTest {
         var aluno = tentativas.abrir(id, null);
         assertThat(aluno.questoes()).allMatch(q -> base.equals(q.sharedText()));
         assertThat(aluno.questoes().getFirst().statement()).isEqualTo("Caso clínico\n\nPrimeira");
-        assertThat(edicao.abrir(id).draft().questions().getFirst().statement()).isEqualTo("Primeira");
+        assertThat(edicao.abrir(ADMIN, id).draft().questions().getFirst().statement()).isEqualTo("Primeira");
         var avulsa = new UpdateQuestionDraftCommand(null, 1, "Independente", false, 'A', 1, alternativas);
-        edicao.salvar(id, new UpdateExamDraftCommand("Caso", null, 2026, null, null, List.of(avulsa, dois)), false);
+        edicao.salvar(ADMIN, id, new UpdateExamDraftCommand("Caso", null, 2026, null, null, List.of(avulsa, dois)), false);
         em.flush();
         em.clear();
-        assertThat(edicao.abrir(id).draft().questions().getFirst().sharedText()).isNull();
-        assertThat(edicao.abrir(id).publicada().questions().getFirst().statement()).isEqualTo("Primeira");
-        assertThat(edicao.abrir(id).publicada().questions().getFirst().sharedText()).isEqualTo(base);
+        assertThat(edicao.abrir(ADMIN, id).draft().questions().getFirst().sharedText()).isNull();
+        assertThat(edicao.abrir(ADMIN, id).publicada().questions().getFirst().statement()).isEqualTo("Primeira");
+        assertThat(edicao.abrir(ADMIN, id).publicada().questions().getFirst().sharedText()).isEqualTo(base);
         assertThat(tentativas.abrir(id, null).questoes().getFirst().sharedText()).isEqualTo(base);
     }
 
@@ -139,16 +141,16 @@ class ProvaImportadaTest {
             var id = publicado.provaId();
             em.flush();
             em.clear();
-            var original = edicao.abrir(id).draft().questions().getFirst();
+            var original = edicao.abrir(ADMIN, id).draft().questions().getFirst();
             var alternativas = List.of(new UpdateAlternativeDraftCommand('A', "Sim"),
                     new UpdateAlternativeDraftCommand('B', "Não"));
             var atualizada = new UpdateQuestionDraftCommand(original.id(), 1, "Corrigida", false, 'B', 1, alternativas);
             var nova = new UpdateQuestionDraftCommand(null, 2, "Adicionada", false, 'A', 2, alternativas);
             var comando = new UpdateExamDraftCommand("Título editado", null, 2026, null, "Física", List.of(atualizada, nova));
-            edicao.salvar(id, comando, false);
+            edicao.salvar(ADMIN, id, comando, false);
             em.flush();
             em.clear();
-            var revisao = edicao.abrir(id);
+            var revisao = edicao.abrir(ADMIN, id);
             assertThat(revisao.draft().questions()).hasSize(2);
             assertThat(revisao.publicada().questions()).hasSize(1);
             var referencia = revisao.publicada().questions().getFirst();
@@ -162,15 +164,15 @@ class ProvaImportadaTest {
             var marcadas = List.of(new ProvaRespostaForm(antiga.questoes().getFirst().id(), 'A'));
             tentativas.salvarRascunho(id, new ProvaRascunhoForm(marcadas), aluno.getId());
             var anterior = tentativas.responder(id, new ProvaResponderForm(marcadas), outro.getId());
-            var atual = edicao.salvar(id, comando, true).provaId();
+            var atual = edicao.salvar(ADMIN, id, comando, true).provaId();
             em.flush();
             em.clear();
 
             assertThat(atual).isNotEqualTo(id);
             assertThat(provas.buscarDetalheAdmin(id).proximaVersaoId()).isEqualTo(atual);
             assertThat(provas.buscarDetalheAdmin(atual).versaoAnteriorId()).isEqualTo(id);
-            assertThat(edicao.abrir(atual).versao()).isEqualTo(2);
-            assertThat(edicao.abrir(atual).publicada().questions()).extracting(q -> q.statement())
+            assertThat(edicao.abrir(ADMIN, atual).versao()).isEqualTo(2);
+            assertThat(edicao.abrir(ADMIN, atual).publicada().questions()).extracting(q -> q.statement())
                     .containsExactly("Corrigida", "Adicionada");
             assertThat(tentativas.abrir(id, aluno.getId()).tentativa().respostas()).isEqualTo(marcadas);
             assertThat(tentativas.resultado(id, outro.getId())).isEqualTo(anterior);
@@ -187,16 +189,16 @@ class ProvaImportadaTest {
             var resposta = new ProvaRespostaForm(prova.questoes().getFirst().id(), 'B');
             assertThat(tentativas.responder(atual, new ProvaResponderForm(List.of(resposta)), aluno.getId()).acertos()).isOne();
             assertThat(tentativas.resultado(id, aluno.getId()).totalQuestoes()).isOne();
-            var terceira = edicao.salvar(atual, comando, true).provaId();
+            var terceira = edicao.salvar(ADMIN, atual, comando, true).provaId();
             em.flush();
             em.clear();
-            assertThat(edicao.abrir(terceira).versao()).isEqualTo(3);
+            assertThat(edicao.abrir(ADMIN, terceira).versao()).isEqualTo(3);
             assertThat(provas.buscarDetalheAdmin(atual).proximaVersaoId()).isEqualTo(terceira);
             assertThat(provas.ranking(atual, aluno.getId())).hasSize(1);
             var novo = alunos.save(new Student(new StudentCadastro(987654330L, "Novo", "123", "novo@example.org")));
             assertThat(provas.listarPublicas(novo.getId())).extracting(ProvaResumoDTO::id).contains(terceira).doesNotContain(atual, id);
             assertThatThrownBy(() -> tentativas.abrir(id, novo.getId())).isInstanceOf(ProvaConflitoException.class);
-            assertThatThrownBy(() -> edicao.salvar(id, comando, true))
+            assertThatThrownBy(() -> edicao.salvar(ADMIN, id, comando, true))
                     .isInstanceOf(com.dat.dateca.importacao.domain.exceptions.ImportJobStateConflictException.class);
         } finally {
             storage.delete(imagem);

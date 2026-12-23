@@ -73,6 +73,11 @@ Em **Questões → Montar prova**, o professor pode selecionar questões de vár
 
 O POST `/prova/montar` recebe as referências `origem` e `id` de até 100 questões em ordem. O servidor busca os enunciados e gabaritos e confere o acesso a cada questão. O professor pode usar o banco oficial e as próprias questões. O administrador pode usar todas, exceto as de um segmento ainda em rascunho. Quando `embaralharAlternativas` está ativo, cada aluno vê uma ordem estável por questão. O rascunho e o resultado usam as letras exibidas ao aluno. A submissão salva as letras originais para a análise por alternativa.
 
+O GET `/prova/professor` lista só as provas de que o professor autenticado é autor: as montadas e as importadas por ele, com origem, turma da aplicação, situação, versão, período, questões, entregas, tentativas em andamento e relatos de alunos ainda sem parecer. A rota é exclusiva de PROFESSOR. A lista de todas as provas continua em `/prova/admin`, só para a administração. No painel, a tela **Minhas provas** filtra essa lista por busca, origem, turma, período, situação e versão, e a área do professor abre na agenda: provas em andamento, próximas aplicações, encerradas com relatos pendentes e rascunhos.
+
+O GET `/prova/professor/{id}/composicao` devolve as questões e os dados de uma prova montada pelo próprio professor, para o montador publicar uma cópia (botão **Duplicar**). Datas e destinatários não são copiados. O editor de versões em `/prova/admin/{id}/edicao` também atende o PROFESSOR autor da prova importada. Outro professor recebe 403 nessas rotas, como na impressão e no relatório. Publicar a edição cria a versão seguinte e preserva as tentativas, as respostas e os rankings da anterior.
+
+
 ## Sessão, recuperação de senha e auditoria
 
 Aplique a migração Flyway V15 antes de subir a API com validação de esquema. Atualize os dois aplicativos junto com a API. Os tokens anteriores deixam de ser aceitos e os usuários precisam entrar novamente.
