@@ -3,6 +3,7 @@ package com.dat.dateca;
 import com.dat.dateca.acesso.api.PilotoController;
 import com.dat.dateca.acesso.application.AcompanhamentoDoPiloto;
 import com.dat.dateca.acesso.application.GestaoDeAcessos;
+import com.dat.dateca.acesso.application.GruposDoPlano;
 import com.dat.dateca.acesso.application.RegistroPiloto;
 import com.dat.dateca.acesso.domain.Direitos;
 import com.dat.dateca.acesso.domain.Janela;
@@ -68,7 +69,11 @@ class ContratosDosAplicativosTest {
         assertThat(campos(GestaoDeAcessos.ConcessaoItem.class)).contains("id", "nomePlano", "tipo", "situacao", "inicio", "fim");
         assertThat(nomes(Modo.values())).containsExactlyInAnyOrder("LIVRE", "LIMITADO", "BLOQUEADO");
         assertThat(nomes(Janela.values())).containsExactlyInAnyOrder("DIA", "MES", "TOTAL");
-        assertThat(nomes(Direitos.TipoOrigem.values())).containsExactlyInAnyOrder("GRATUITO", "LEGADO", "MANUAL", "INSTITUICAO");
+        assertThat(nomes(Direitos.TipoOrigem.values())).containsExactlyInAnyOrder("GRATUITO", "LEGADO", "MANUAL", "INSTITUICAO", "GRUPO");
+        assertThat(campos(GruposDoPlano.VisaoDoGrupo.class)).contains(
+                "posicao", "titular", "planos", "vigente", "fim", "codigo", "pessoas", "maximo", "integrantes");
+        assertThat(campos(GruposDoPlano.Integrante.class)).contains("conta", "nome", "titular", "entrouEm");
+        assertThat(campos(GruposDoPlano.Convite.class)).contains("titular", "planos", "vigente", "pessoas", "maximo");
     }
 
     /** Cartão da pesquisa do piloto no início do aplicativo do aluno. */

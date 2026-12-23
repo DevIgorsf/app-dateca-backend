@@ -17,6 +17,8 @@ public enum Categoria {
     AMIGO_SUPEROU_SEMANA(Publico.ALUNO, true, false, "Amigo passou você na semana"),
     PROVA_RETIRADA(Publico.ALUNO, false, false, "Prova retirada pela administração"),
     DUELO_CONVITE(Publico.ALUNO, true, true, "Convite para duelo ao vivo"),
+    GRUPO_MEMBROS(Publico.ALUNO, true, false, "Entradas e saídas no seu grupo do plano"),
+    GRUPO_REMOVIDO(Publico.ALUNO, false, false, "Saída do grupo do plano"),
     ALUNO_ENTROU_NA_TURMA(Publico.PAINEL, true, false, "Aluno entrou na turma"),
     RESPOSTAS_NA_APLICACAO(Publico.PAINEL, true, false, "Respostas em prova aplicada"),
     DENUNCIA_DE_PROVA(Publico.PAINEL, false, false, "Denúncia de prova"),
@@ -42,7 +44,7 @@ public enum Categoria {
         return publico;
     }
 
-    /** Obrigatória quando falar dela atrasa uma tarefa da pessoa: prazo, revisão e prova retirada. */
+    /** Obrigatória quando falar dela atrasa uma tarefa da pessoa ou muda o acesso dela: prazo, revisão, prova retirada e saída do grupo. */
     public boolean opcional() {
         return opcional;
     }

@@ -20,7 +20,8 @@ import java.util.stream.Collectors;
 
 /**
  * Planos sem pagamento, liberação manual e diagnóstico de acesso (etapas B1 e B2 de docs/roadmap/cobranca.md). A vaga
- * aceita numa instituição soma o acesso do contrato (M6, entrega I3).
+ * aceita numa instituição soma o acesso do contrato (M6, entrega I3), e o membro de um grupo recebe os planos em grupo
+ * do titular ({@link GruposDoPlano}).
  * A política está em observação: o consumo é medido e comparado com os limites, mas nenhuma operação é negada.
  */
 @Service
@@ -34,6 +35,7 @@ public class GestaoDeAcessos {
     private final RegistroAcessos registro;
     private final ConsumoDeRecursos consumo;
     private final VagasInstitucionais vagas;
+    private final RegistroGrupos grupos;
     private final Clock clock;
 
     public record BeneficioItem(Recurso recurso, String rotulo, Janela janela, Modo modo, Integer limite) {
@@ -43,10 +45,10 @@ public class GestaoDeAcessos {
     }
 
     public record PlanoItem(long id, Publico publico, String nome, String descricao, boolean gratuito, boolean ativo,
-                            boolean piloto, long revisao, List<BeneficioItem> beneficios, List<Long> segmentos, long contas) {}
+                            boolean piloto, boolean grupo, long revisao, List<BeneficioItem> beneficios, List<Long> segmentos, long contas) {}
 
-    /** {@code piloto} nulo mantém a marcação atual. */
-    public record Edicao(String nome, String descricao, boolean ativo, Boolean piloto, long revisao, List<Beneficio> beneficios,
+    /** {@code piloto} e {@code grupo} nulos mantêm a marcação atual. */
+    public record Edicao(String nome, String descricao, boolean ativo, Boolean piloto, Boolean grupo, long revisao, List<Beneficio> beneficios,
                          Set<Long> segmentos) {}
 
     public record RecursoDaConta(Recurso recurso, String rotulo, Janela janela, Modo modo, Integer limite,
@@ -105,6 +107,7 @@ public class GestaoDeAcessos {
             var nomes = registro.segmentos();
             if (!nomes.keySet().containsAll(e.segmentos())) throw new ConflitoDeAcesso("Um dos segmentos escolhidos não existe mais. Atualize a página.");
             var novo = atual.editar(e.nome(), e.descricao(), e.ativo(), e.piloto() == null ? atual.piloto() : e.piloto(),
+                    e.grupo() == null ? atual.grupo() : e.grupo(),
                     e.beneficios(), e.segmentos(), e.revisao());
             registro.salvar(novo);
             registro.registrar(Alvo.PLANO, id, autor, "EDITAR", atual.resumo(nomes), novo.resumo(nomes));
@@ -142,6 +145,8 @@ public class GestaoDeAcessos {
         if (plano.gratuito()) throw new ConflitoDeAcesso("Toda conta já tem o plano gratuito.");
         if (!plano.ativo()) throw new ConflitoDeAcesso("O plano " + plano.nome() + " está inativo e não aceita novas liberações.");
         if (plano.publico() != conta.get().publico()) throw new ConflitoDeAcesso("O plano " + plano.nome() + " é de outro público.");
+        if (plano.grupo() && grupos.titularDe(usuario).isPresent())
+            throw new ConflitoDeAcesso("A conta faz parte do grupo de outro aluno. Ela precisa sair do grupo antes de receber um plano em grupo.");
         Instant agora = clock.instant();
         LocalDate hoje = LocalDate.ofInstant(agora, clock.getZone());
         if (pedido.ate().isBefore(hoje) || pedido.ate().isAfter(hoje.plusYears(ANOS_DE_PRAZO)))
@@ -186,6 +191,7 @@ public class GestaoDeAcessos {
             Plano gratuito = registro.gratuito(publico);
             var vigentes = registro.vigentes(publico, agora);
             var vagasDasContas = new HashMap<Long, Optional<Direitos.Vaga>>();
+            var titularesDasContas = new HashMap<Long, List<Concedido>>();
             for (Recurso r : Recurso.de(publico)) {
                 Beneficio base = gratuito.beneficio(r);
                 long acima = 0, cobertas = 0, operacoes = 0;
@@ -196,7 +202,8 @@ public class GestaoDeAcessos {
                     var concedidos = vigentes.getOrDefault(uso.getKey(), List.of()).stream()
                             .map(c -> new Concedido(c, planos.get(c.plano()))).toList();
                     var ocupada = vagasDasContas.computeIfAbsent(uso.getKey(), c -> vaga(c, agora)).orElse(null);
-                    Beneficio efetivo = Direitos.de(gratuito, concedidos, ocupada, agora).recurso(r).beneficio();
+                    var doTitular = titularesDasContas.computeIfAbsent(uso.getKey(), c -> doTitular(c, planos));
+                    Beneficio efetivo = Direitos.de(gratuito, concedidos, ocupada, doTitular, agora).recurso(r).beneficio();
                     if (efetivo.excedidoPor(uso.getValue())) operacoes += uso.getValue() - efetivo.permitidas();
                     else cobertas++;
                 }
@@ -225,7 +232,7 @@ public class GestaoDeAcessos {
             var concessoes = registro.concessoes(usuario);
             var participacao = vagas.daConta(usuario, agora).filter(v -> publico(v) == conta.publico());
             var direitos = Direitos.de(gratuito, concessoes.stream().map(c -> new Concedido(c, planos.get(c.plano()))).toList(),
-                    participacao.flatMap(v -> vaga(v, agora)).orElse(null), agora);
+                    participacao.flatMap(v -> vaga(v, agora)).orElse(null), doTitular(usuario, planos), agora);
             var recursos = direitos.recursos().stream().map(d -> {
                 ZonedDateTime inicio = d.recurso().janela().inicio(hoje);
                 ZonedDateTime fim = d.recurso().janela().fim(hoje);
@@ -253,6 +260,12 @@ public class GestaoDeAcessos {
         });
     }
 
+    /** Concessões do titular do grupo de que a conta é membro. Direitos escolhe as que o grupo compartilha. */
+    private List<Concedido> doTitular(long usuario, Map<Long, Plano> planos) {
+        return grupos.titularDe(usuario).map(t -> registro.concessoes(t).stream()
+                .map(c -> new Concedido(c, planos.get(c.plano()))).toList()).orElse(List.of());
+    }
+
     /** A vaga da conta, se o contrato está vigente. */
     private Optional<Direitos.Vaga> vaga(long usuario, Instant agora) {
         return vagas.daConta(usuario, agora).flatMap(v -> vaga(v, agora));
@@ -273,7 +286,7 @@ public class GestaoDeAcessos {
     }
 
     private static PlanoItem item(Plano p, long contas) {
-        return new PlanoItem(p.id(), p.publico(), p.nome(), p.descricao(), p.gratuito(), p.ativo(), p.piloto(), p.revisao(),
+        return new PlanoItem(p.id(), p.publico(), p.nome(), p.descricao(), p.gratuito(), p.ativo(), p.piloto(), p.grupo(), p.revisao(),
                 p.beneficios().values().stream().map(BeneficioItem::de).toList(),
                 p.segmentos().stream().sorted().toList(), contas);
     }

@@ -57,12 +57,42 @@ Dia e mês seguem o fuso dos alunos. O mês começa no dia 1 e o fim é exclusiv
 - Painel, Contas e suporte: a seção "Plano e acesso" da ficha mostra o diagnóstico e permite liberar e revogar.
 - Painel, Meu plano (professor) e aplicativo, Meu plano (aluno): planos vigentes, segmentos e uso no período.
 
+## Plano em grupo
+
+Um plano de aluno marcado como **em grupo** é compartilhado por quem recebe a liberação, o titular, com até 4 colegas: 5 pessoas no total. Os colegas entram pelo código do grupo. Não há pagamento: o grupo vale enquanto a liberação do titular vale.
+
+| Regra | Como funciona |
+|---|---|
+| Plano | Só de aluno e não gratuito. A marcação é editada em Planos, como a do piloto |
+| Grupo | Criado na primeira consulta do titular com plano em grupo vigente. Código de 8 letras e números, sem 0, O, 1, I e L. Aceita hífen, espaços e minúsculas |
+| Entrada | Pelo código ou pelo link `/client/plano?grupo=CODIGO`. Recusa o próprio titular, quem já está em um grupo, quem tem plano em grupo próprio e o grupo cheio ou sem plano vigente. Quem tinha um grupo vazio o perde ao entrar em outro |
+| Direitos do membro | Os planos em grupo vigentes do titular entram em Direitos com a origem `GRUPO`, sem concessão própria. Terminam com a liberação do titular e voltam com uma nova. Valem também na simulação |
+| Saída | O membro sai, o titular remove. Um código novo invalida o anterior, e quem já entrou continua |
+| Liberação | Um plano em grupo não é liberado a quem é membro de outro grupo: a conta sai do grupo antes |
+| Avisos | `GRUPO_MEMBROS` (opcional) ao titular quando alguém entra ou sai. `GRUPO_REMOVIDO` (obrigatório) a quem é removido |
+| Histórico | `GRUPO_ENTRAR`, `GRUPO_SAIR`, `GRUPO_REMOVER` e `GRUPO_CODIGO` na ficha do titular e do membro, com a conta do aluno como autor |
+
+Tabelas `grupo_acesso` (titular e código) e `grupo_membro` (uma linha por membro), da V43.
+
+| Rota | Uso |
+|---|---|
+| GET /acessos/me/grupo | Aluno. O grupo de que é titular ou membro, ou 204. O código só aparece para o titular |
+| GET /acessos/me/grupo/convites/{codigo} | Aluno. Primeiro nome do titular, planos, se vale e quantas pessoas, antes de entrar. 404 sem grupo |
+| POST /acessos/me/grupo/entrar | Aluno. `{codigo}` |
+| POST /acessos/me/grupo/sair | Aluno membro. 204 |
+| DELETE /acessos/me/grupo/membros/{conta} | Aluno titular |
+| POST /acessos/me/grupo/codigo | Aluno titular. Novo código |
+| GET /acessos/contas/{id}/grupo | ADMIN. O grupo da conta sem o código, ou 204 |
+
+Telas: no aplicativo, Meu plano ganhou a seção "Plano em grupo". No painel, a ficha de Contas e suporte mostra o grupo e os integrantes.
+
 ## Ainda não faz
 
 - Negar operações acima do limite. Antes, definir os limites do gratuito com o relatório 3 do inventário no ambiente de uso e adaptar os aplicativos para a resposta 403 com motivo.
 - Restringir busca, quiz e simulado aos segmentos do plano. Hoje todos veem os segmentos ativos. Isso passa a importar quando houver um segundo segmento ativo.
 - Marcar contas em revisão e impedir contratação, que ainda não existe.
+- Cobrar o titular do plano em grupo. A contagem de contas do plano em grupo, em Planos, conta só os titulares.
 
 ## Verificação
 
-[AcessosIntegracaoTest](../src/test/java/com/dat/dateca/acesso/AcessosIntegracaoTest.java) muda um limite pela API e confere o diagnóstico, a simulação e o histórico. Também libera e revoga com prazo e motivo, confere o acesso por público e repete duas vezes os comandos de transição da V32 sem duplicar contas. [DireitosTest](../src/test/java/com/dat/dateca/acesso/domain/DireitosTest.java) cobre o melhor benefício, o fim exclusivo e os períodos.
+[AcessosIntegracaoTest](../src/test/java/com/dat/dateca/acesso/AcessosIntegracaoTest.java) muda um limite pela API e confere o diagnóstico, a simulação e o histórico. Também libera e revoga com prazo e motivo, confere o acesso por público e repete duas vezes os comandos de transição da V32 sem duplicar contas. [DireitosTest](../src/test/java/com/dat/dateca/acesso/domain/DireitosTest.java) cobre o melhor benefício, o fim exclusivo e os períodos. [GrupoIntegracaoTest](../src/test/java/com/dat/dateca/acesso/GrupoIntegracaoTest.java) percorre o grupo inteiro: código, cinco pessoas, remoção, saída, código novo e o fim da liberação do titular. [GrupoTest](../src/test/java/com/dat/dateca/acesso/domain/GrupoTest.java) cobre o código, o tamanho e os direitos do membro.

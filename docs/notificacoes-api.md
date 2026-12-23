@@ -66,6 +66,8 @@ painel. O painel só segue links que começam com `/admin`.
 | `AMIGO_SUPEROU_SEMANA` | `DesempenhoRegistrado` | amigos que o aluno passou nos acertos da semana | `SUPEROU:{aluno}:SEMANA:{2026-W51}` | sim | não |
 | `PROVA_RETIRADA` | denúncia aceita | quem respondeu a prova | por prova | **não** | não |
 | `DUELO_CONVITE` | `POST /duelos` | o amigo chamado para o duelo ao vivo | `duelo:{duelo}` | sim | **sim** |
+| `GRUPO_MEMBROS` | `POST /acessos/me/grupo/entrar` e `/sair` | o titular do grupo do plano | `GRUPO:{titular}:ENTROU\|SAIU:{conta}:{instante}` | sim | não |
+| `GRUPO_REMOVIDO` | `DELETE /acessos/me/grupo/membros/{conta}` | quem o titular tirou do grupo | `GRUPO:{titular}:REMOVEU:{conta}:{instante}` | não | não |
 
 ### Painel
 

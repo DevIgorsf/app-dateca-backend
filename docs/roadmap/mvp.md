@@ -165,6 +165,15 @@ Detalhes em [Notificações](../notificacoes-api.md). Módulo Avisos com domíni
 - [x] N3 · Convite de duelo e último dia de prova no celular, por Web Push com VAPID, sem serviço pago. Desligado sem as chaves.
 - [x] N4 · Limpeza: lidas saem depois de 90 dias e não lidas depois de 180.
 
+## Plano em grupo
+
+Detalhes em [Acessos e planos](../acessos-api.md#plano-em-grupo). Decidido em 22/12/2026.
+
+- [x] PG1 · Plano de aluno marcado como em grupo no painel. A administração libera o plano ao titular, como as outras liberações, enquanto não há pagamento.
+- [x] PG2 · O titular compartilha um código ou link com até 4 colegas (5 pessoas no total), troca o código e remove membros. O membro sai quando quiser. Uma conta é membro de um só grupo.
+- [x] PG3 · O membro recebe os benefícios dos planos em grupo do titular enquanto a liberação dele vale, com a origem GRUPO no diagnóstico e na simulação. Avisos de entrada, saída e remoção.
+- [ ] Com a cobrança ([B3](cobranca.md#7-sequência-de-implementação)), o titular passa a ser quem paga o plano em grupo.
+
 ## Cobertura do banco
 
 O valor do MVP depende do conteúdo. Antes do piloto, definir e acompanhar no painel, em Cobertura do banco:

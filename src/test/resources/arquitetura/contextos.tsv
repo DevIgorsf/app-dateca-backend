@@ -30,6 +30,8 @@ social	identidade	ALVO	Autorização pela conta autenticada.
 suporte	academico	ALVO	Atendimento confere vínculo e e-mail do perfil pelo contrato de Acadêmico.
 suporte	auditoria	ALVO	Atendimento registra e consulta o histórico pelo contrato de Auditoria.
 suporte	identidade	ALVO	Atendimento solicita ações de acesso ao dono da conta.
+acesso	academico	ALVO	Nome e perfil do aluno no grupo do plano.
+acesso	avisos	ALVO	Avisa entradas e saídas no grupo do plano.
 acesso	identidade	ALVO	Conta autenticada e papel definem o público do plano.
 instituicoes	identidade	ALVO	Administrador autenticado registra cadastros e contratos.
 instituicoes	academico	ALVO	E-mail e nome do perfil de quem aceita; professor cria a conta pelo convite; implementa a porta das turmas da instituição e encerra as matrículas de quem sai.

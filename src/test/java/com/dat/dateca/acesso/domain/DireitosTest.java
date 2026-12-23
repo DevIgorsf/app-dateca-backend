@@ -18,7 +18,7 @@ class DireitosTest {
     private static final Instant AGORA = Instant.parse("2027-02-28T15:00:00Z");
 
     private static Plano plano(long id, boolean gratuito, Map<Recurso, Beneficio> beneficios, Set<Long> segmentos) {
-        return new Plano(id, Publico.ALUNO, "P" + id, "", gratuito, true, false, 0, beneficios, segmentos);
+        return new Plano(id, Publico.ALUNO, "P" + id, "", gratuito, true, false, false, 0, beneficios, segmentos);
     }
 
     private static Concedido concedido(Plano plano, Concessao.Tipo tipo, Instant fim) {
@@ -72,16 +72,16 @@ class DireitosTest {
 
     @Test
     void planoGratuitoNaoPodeSerDesativadoEEdicaoConfereARevisao() {
-        assertThatThrownBy(() -> new Plano(1, Publico.ALUNO, "G", "", true, false, false, 0, Map.of(), Set.of()))
+        assertThatThrownBy(() -> new Plano(1, Publico.ALUNO, "G", "", true, false, false, false, 0, Map.of(), Set.of()))
                 .isInstanceOf(ConflitoDeAcesso.class);
         var p = plano(2, false, Map.of(), Set.of());
         var todos = Recurso.de(Publico.ALUNO).stream().map(Beneficio::livre).toList();
-        assertThatThrownBy(() -> p.editar("N", "", true, false, todos, Set.of(), 3)).hasMessageContaining("mudou");
-        assertThatThrownBy(() -> p.editar("N", "", true, false, List.of(Beneficio.livre(Recurso.TURMA)), Set.of(), 0))
+        assertThatThrownBy(() -> p.editar("N", "", true, false, false, todos, Set.of(), 3)).hasMessageContaining("mudou");
+        assertThatThrownBy(() -> p.editar("N", "", true, false, false, List.of(Beneficio.livre(Recurso.TURMA)), Set.of(), 0))
                 .hasMessageContaining("não faz parte");
-        assertThat(p.editar("N", "", true, false, todos, Set.of(1L), 0).revisao()).isEqualTo(1);
-        assertThat(p.editar("N", "", true, true, todos, Set.of(1L), 0).piloto()).isTrue();
-        assertThatThrownBy(() -> new Plano(1, Publico.ALUNO, "G", "", true, true, true, 0, Map.of(), Set.of()))
+        assertThat(p.editar("N", "", true, false, false, todos, Set.of(1L), 0).revisao()).isEqualTo(1);
+        assertThat(p.editar("N", "", true, true, false, todos, Set.of(1L), 0).piloto()).isTrue();
+        assertThatThrownBy(() -> new Plano(1, Publico.ALUNO, "G", "", true, true, true, false, 0, Map.of(), Set.of()))
                 .hasMessageContaining("piloto");
     }
 

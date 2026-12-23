@@ -14,6 +14,10 @@ public enum CategoriaAviso {
     AMIGO_SUPEROU_SEMANA,
     PROVA_RETIRADA,
     DUELO_CONVITE,
+    /** Aluno: um colega entrou ou saiu do grupo do plano de que ele é titular. */
+    GRUPO_MEMBROS,
+    /** Aluno: o titular tirou o aluno do grupo do plano. */
+    GRUPO_REMOVIDO,
     /** Painel: um aluno entrou pelo convite na turma do professor. */
     ALUNO_ENTROU_NA_TURMA,
     /** Painel: chegaram respostas numa prova aplicada à turma do professor. */
